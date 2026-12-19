@@ -1,44 +1,53 @@
 @import url("https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap");
 
 /* ==========================================================================
-   Phantom Stream v5 — Netflix × Persona 5 Royal Theme for Jellyfin 10.11 / 12.x
-   Compatible with: Windows Jellyfin Media Player (QtWebEngine), Android S25 Ultra, Web
-   Host on GitHub and load via Dashboard -> Branding -> Custom CSS code:
-     @import url("https://cdn.jsdelivr.net/gh/jadenl1998-collab/jellyfin-p5r-netflix@main/p5r-netflix-theme.css");
+   Phantom Stream v6 — Modern Minimalist Streaming × Persona 5 Royal Theme
+   Compatible with: Jellyfin 10.11 / 12.x, Windows Jellyfin Media Player
+   (Qt 5.15 / Chromium 83 safe — no flex gap reliance, no CSS nesting),
+   official Android Jellyfin app, and modern desktop browsers.
+   Host via GitHub Pages:
+     @import url("https://jadenl1998-collab.github.io/jellyfin-p5r-netflix/p5r-netflix-theme.css");
    ========================================================================== */
 
 :root {
     --p5-red: #e60012;
-    --p5-red-bright: #ff1a2c;
+    --p5-red-bright: #ff2438;
     --p5-red-deep: #9e000c;
-    --p5-black: #08080b;
-    --p5-panel: #101016;
-    --p5-panel-2: #171720;
+    --p5-obsidian: #09090d;
+    --p5-surface: rgba(18, 18, 26, 0.82);
+    --p5-surface-solid: #12121a;
+    --p5-surface-2: rgba(255, 255, 255, 0.07);
     --p5-white: #ffffff;
+    --p5-text: #f2f2f7;
+    --p5-muted: #a8a8ba;
     --p5-gold: #f5c518;
-    --p5-muted: #c6c6d6;
-    --p5-border-dim: rgba(255, 255, 255, 0.16);
+    --p5-border-hairline: rgba(255, 255, 255, 0.10);
+    --p5-border-soft: rgba(255, 255, 255, 0.16);
+    --p5-radius-sm: 8px;
+    --p5-radius-md: 10px;
+    --p5-radius-lg: 14px;
+    --p5-radius-pill: 999px;
     --p5-font-impact: "Anton", "Barlow Condensed", "Impact", "Noto Sans JP", "Noto Sans TC", sans-serif;
     --p5-font-display: "Barlow Condensed", "Inter", "Noto Sans JP", "Noto Sans TC", sans-serif;
     --p5-font-body: "Inter", "Noto Sans JP", "Noto Sans TC", "Segoe UI", system-ui, -apple-system, sans-serif;
     /* Override Jellyfin / MUI theme variables to eliminate blue/purple bleed */
     --theme-primary-color: #e60012;
     --theme-accent-text-color: #ff4a58;
-    --theme-primary-color-light: #ff1a2c;
+    --theme-primary-color-light: #ff2438;
     --theme-primary-color-dark: #9e000c;
     --accent: #e60012;
 }
 
-/* --- 1. Full-Viewport Bold Phan-Site Canvas & Detail-Only Backdrop Guard --- */
+/* --- 1. Atmospheric Obsidian Canvas & Detail-Only Backdrop Guard --- */
 html,
 body {
-    background-color: #07070a !important;
-    color: var(--p5-white) !important;
+    background-color: var(--p5-obsidian) !important;
+    color: var(--p5-text) !important;
     font-family: var(--p5-font-body);
     overflow-x: hidden !important;
 }
 
-/* Permanently stop show/movie backdrops from bleeding or cropping behind Home & Library rows */
+/* Stop show/movie backdrops from bleeding or cropping behind Home & Library rows */
 body:not(.p5-allow-backdrop) .backdropContainer {
     display: none !important;
     opacity: 0 !important;
@@ -56,21 +65,20 @@ body:not(.p5-allow-backdrop) .backgroundContainer.withBackdrop {
     height: 100vh !important;
     min-height: 100vh !important;
     z-index: -2 !important;
-    background-color: #07070a !important;
+    background-color: #09090d !important;
     background-image:
-        linear-gradient(124deg, transparent 0% 50%, rgba(230, 0, 18, 0.28) 50.2% 62%, rgba(255, 255, 255, 0.08) 62.1% 62.4%, transparent 62.6%),
-        linear-gradient(124deg, transparent 0% 65.5%, rgba(158, 0, 12, 0.26) 65.7% 72.5%, rgba(255, 255, 255, 0.05) 72.6% 72.9%, transparent 73.1%),
-        linear-gradient(304deg, transparent 0% 76%, rgba(158, 0, 12, 0.30) 76.2% 86%, rgba(255, 255, 255, 0.06) 86.1% 86.4%, transparent 86.6%),
-        radial-gradient(circle at 92% 10%, transparent 0 58px, rgba(230, 0, 18, 0.22) 59px 72px, transparent 73px 118px, rgba(230, 0, 18, 0.16) 119px 132px, transparent 133px 178px, rgba(230, 0, 18, 0.11) 179px 192px, transparent 193px 238px, rgba(255, 255, 255, 0.04) 239px 241px, transparent 242px),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cpolygon points='40,18 46,34 63,34 49,44 54,60 40,50 26,60 31,44 17,34 34,34' fill='%23e60012' fill-opacity='0.18'/%3E%3Cpolygon points='190,46 194,58 206,62 194,66 190,78 186,66 174,62 186,58' fill='%23ffffff' fill-opacity='0.09'/%3E%3Cpolygon points='124,148 129,161 143,161 132,169 136,182 124,174 112,182 116,169 105,161 119,161' fill='%23e60012' fill-opacity='0.13' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.2'/%3E%3Cpolygon points='38,196 41,204 49,207 41,210 38,218 35,210 27,207 35,204' fill='%23ffffff' fill-opacity='0.08'/%3E%3C/svg%3E"),
-        radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1.2px) !important;
-    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 240px 240px, 18px 18px !important;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat !important;
-    background-position: center, center, center, top right, 0 0, 0 0 !important;
+        radial-gradient(ellipse 64% 48% at 92% 0%, rgba(230, 0, 18, 0.16) 0%, rgba(158, 0, 12, 0.06) 46%, transparent 78%),
+        radial-gradient(ellipse 46% 36% at 6% 100%, rgba(230, 0, 18, 0.08) 0%, transparent 72%),
+        linear-gradient(126deg, transparent 0% 56%, rgba(255, 255, 255, 0.018) 56.2% 68%, transparent 68.3%),
+        linear-gradient(306deg, transparent 0% 74%, rgba(230, 0, 18, 0.045) 74.2% 84%, transparent 84.4%),
+        radial-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1.2px) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 22px 22px !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat !important;
+    background-position: center, center, center, center, 0 0 !important;
     pointer-events: none !important;
 }
 
-/* Keep scrolling page containers transparent so fixed canvas never clips */
+/* Keep scrolling page containers transparent so fixed ambient canvas never clips */
 .page,
 .mainAnimatedPage,
 .view,
@@ -83,49 +91,48 @@ body:not(.p5-allow-backdrop) .backgroundContainer.withBackdrop {
     background-image: none !important;
 }
 
-/* Dramatic P5R diagonal obsidian-to-crimson cut ONLY on Show / Movie Detail pages */
+/* Clean dark cinema scrim ONLY on Show / Movie Detail pages */
 body.p5-allow-backdrop .backgroundContainer.withBackdrop {
     background-color: transparent !important;
     background-image:
         linear-gradient(
-            116deg,
-            rgba(7, 7, 10, 0.96) 0%,
-            rgba(7, 7, 10, 0.86) 44%,
-            rgba(158, 0, 12, 0.34) 76%,
-            rgba(7, 7, 10, 0.52) 100%
+            180deg,
+            rgba(9, 9, 13, 0.72) 0%,
+            rgba(9, 9, 13, 0.88) 42%,
+            rgba(9, 9, 13, 0.97) 78%,
+            #09090d 100%
         ),
-        linear-gradient(116deg, transparent 58%, rgba(255, 255, 255, 0.08) 58.2%, transparent 58.6%),
-        radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1.2px) !important;
-    background-size: 100% 100%, 100% 100%, 16px 16px !important;
-    background-repeat: no-repeat, no-repeat, repeat !important;
+        radial-gradient(ellipse 70% 55% at 78% 12%, rgba(230, 0, 18, 0.14) 0%, transparent 72%) !important;
+    background-size: 100% 100%, 100% 100% !important;
+    background-repeat: no-repeat, no-repeat !important;
 }
 
 body.p5-allow-backdrop .backdropImage {
-    filter: contrast(1.08) saturate(1.1) brightness(0.86);
+    filter: contrast(1.06) saturate(1.08) brightness(0.76);
 }
 
-/* --- 2. High-Contrast Links & Kill Leftover Purple / Blue Theme Bleed --- */
+/* --- 2. High-Contrast Links & Modern Rounded Controls --- */
 a,
 .button-link,
 .MuiLink-root {
-    color: #f0f0f6 !important;
-    transition: color 0.14s ease, text-decoration-color 0.14s ease;
+    color: var(--p5-text) !important;
+    transition: color 0.16s ease, opacity 0.16s ease;
 }
 
 a:hover,
 .button-link:hover,
 .MuiLink-root:hover {
-    color: #ffffff !important;
+    color: var(--p5-white) !important;
 }
 
-/* Reserve crimson strictly for intentional active icons & chevrons (never resting body text!) */
+/* Reserve crimson strictly for active icons, chevrons & highlights */
 .emby-tab-button-active,
 .sectionTitleTextButton .chevron_right,
 .sectionTitleTextButton:hover > .sectionTitle,
 .playstatebutton-icon-played,
 .ratingbutton-icon-withrating,
 .MuiTypography-colorPrimary {
-    color: var(--p5-red) !important;
+    color: var(--p5-red-bright) !important;
 }
 
 .textActionButton:hover,
@@ -133,7 +140,7 @@ a:hover,
     color: var(--p5-white) !important;
 }
 
-/* Primary Buttons (including MUI Dialog Retry / Got It / Play / Save) */
+/* Primary Buttons */
 .button-submit,
 .raised.button-submit,
 .fab,
@@ -141,18 +148,17 @@ a:hover,
 .MuiButton-containedPrimary,
 .MuiButton-contained,
 .emby-button.raised.button-submit {
-    background-color: var(--p5-red) !important;
-    background-image: none !important;
+    background: linear-gradient(135deg, #e60012 0%, #c4000f 100%) !important;
     color: var(--p5-white) !important;
     font-family: var(--p5-font-display) !important;
     font-weight: 700 !important;
-    letter-spacing: 0.06em !important;
+    letter-spacing: 0.055em !important;
     text-transform: uppercase !important;
-    border: 2px solid var(--p5-white) !important;
-    border-radius: 2px !important;
-    box-shadow: 4px 4px 0 #000000 !important;
-    transform: skewX(-6deg);
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-radius: var(--p5-radius-md) !important;
+    box-shadow: 0 6px 20px rgba(230, 0, 18, 0.34) !important;
+    transform: none !important;
+    transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease !important;
 }
 
 .button-submit:hover,
@@ -161,69 +167,73 @@ a:hover,
 .btnPlay:hover,
 .MuiButton-containedPrimary:hover,
 .MuiButton-contained:hover {
-    background-color: var(--p5-white) !important;
-    color: var(--p5-black) !important;
-    border-color: var(--p5-red) !important;
-    box-shadow: 4px 4px 0 var(--p5-red) !important;
+    background: linear-gradient(135deg, #ff1f33 0%, #d80012 100%) !important;
+    color: var(--p5-white) !important;
+    border-color: rgba(255, 255, 255, 0.38) !important;
+    box-shadow: 0 8px 26px rgba(230, 0, 18, 0.48) !important;
+    transform: translateY(-1px) !important;
 }
 
 /* Secondary Buttons */
 .raised:not(.button-submit):not(.btnPlay),
 .MuiButton-outlined,
 .MuiButton-outlinedPrimary {
-    background-color: rgba(16, 16, 22, 0.94) !important;
-    color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-radius: 2px !important;
-    box-shadow: 3px 3px 0 var(--p5-red) !important;
-    transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
+    background-color: rgba(255, 255, 255, 0.07) !important;
+    color: var(--p5-text) !important;
+    border: 1px solid var(--p5-border-soft) !important;
+    border-radius: var(--p5-radius-md) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3) !important;
+    transform: none !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease !important;
 }
 
 .raised:not(.button-submit):not(.btnPlay):hover,
 .MuiButton-outlined:hover,
 .MuiButton-outlinedPrimary:hover {
-    background-color: var(--p5-red) !important;
+    background-color: rgba(255, 255, 255, 0.13) !important;
+    border-color: rgba(230, 0, 18, 0.65) !important;
     color: var(--p5-white) !important;
-    box-shadow: 3px 3px 0 var(--p5-white) !important;
+    transform: translateY(-1px) !important;
 }
 
 /* Checkboxes, Radios, Switches, Inputs, Sliders */
 .emby-checkbox:checked + span + .checkboxOutline,
 .MuiCheckbox-root.Mui-checked,
 .MuiRadio-root.Mui-checked {
-    border-color: var(--p5-white) !important;
+    border-color: var(--p5-red) !important;
     background-color: var(--p5-red) !important;
     color: var(--p5-white) !important;
 }
 
 .MuiSwitch-colorPrimary.Mui-checked {
-    color: var(--p5-red) !important;
+    color: var(--p5-red-bright) !important;
 }
 
 .MuiSwitch-colorPrimary.Mui-checked + .MuiSwitch-track {
-    background-color: rgba(230, 0, 18, 0.55) !important;
+    background-color: rgba(230, 0, 18, 0.5) !important;
 }
 
 .emby-input,
 .emby-select-withcolor,
 .emby-textarea {
-    background-color: var(--p5-black) !important;
-    border: 2px solid rgba(255, 255, 255, 0.5) !important;
-    border-radius: 2px !important;
-    color: var(--p5-white) !important;
+    background-color: rgba(16, 16, 24, 0.9) !important;
+    border: 1px solid var(--p5-border-soft) !important;
+    border-radius: var(--p5-radius-sm) !important;
+    color: var(--p5-text) !important;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
 }
 
 .emby-input:focus,
 .emby-select-withcolor:focus,
 .emby-textarea:focus {
     border-color: var(--p5-red) !important;
-    box-shadow: 3px 3px 0 var(--p5-red) !important;
+    box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.42) !important;
     outline: none !important;
 }
 
 .mdl-slider-background-lower,
 .mdl-slider-background-flex {
-    background-color: rgba(255, 255, 255, 0.25) !important;
+    background-color: rgba(255, 255, 255, 0.22) !important;
 }
 
 .mdl-slider-background-lower {
@@ -246,20 +256,34 @@ a:hover,
     border-color: var(--p5-red) !important;
 }
 
-/* --- 3. Refined Dark-Glass Top Bar, Custom Phantom Emblem & Nav Icons --- */
+/* --- 3. Redesigned Floating Frosted-Glass Header --- */
 .skinHeader,
 .skinHeader-withBackground,
 .skinHeader.semiTransparent,
 header.MuiAppBar-root {
-    background: linear-gradient(180deg, rgba(9, 9, 13, 0.94) 0%, rgba(9, 9, 13, 0.78) 100%) !important;
-    background-image: linear-gradient(180deg, rgba(9, 9, 13, 0.94) 0%, rgba(9, 9, 13, 0.78) 100%) !important;
+    background-color: rgba(10, 10, 15, 0.84) !important;
+    background-image: none !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55) !important;
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48) !important;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
 }
 
-/* Brand Server Button */
+/* Transparent floating state at top of Hero Banner and Detail Pages */
+body.p5-has-hero:not(.p5-scrolled) .skinHeader,
+body.p5-has-hero:not(.p5-scrolled) header.MuiAppBar-root,
+body.p5-allow-backdrop:not(.p5-scrolled) .skinHeader,
+body.p5-allow-backdrop:not(.p5-scrolled) header.MuiAppBar-root {
+    background-color: transparent !important;
+    background-image: linear-gradient(180deg, rgba(9, 9, 13, 0.82) 0%, rgba(9, 9, 13, 0.34) 68%, transparent 100%) !important;
+    border-bottom-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* Brand Wordmark & Jellyfin × P5R Hybrid Emblem */
 header.MuiAppBar-root a.MuiButton-sizeLarge,
 header.MuiAppBar-root a[href="#/"],
 header.MuiAppBar-root a[href="/"],
@@ -269,145 +293,191 @@ header.MuiAppBar-root a.p5-brand-link {
     font-size: 1.12rem !important;
     letter-spacing: 0.09em !important;
     text-transform: uppercase !important;
-    color: #ffffff !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: var(--p5-white) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
     border-radius: 0 !important;
-    padding-right: 1.1em !important;
-    margin-right: 0.45em !important;
+    padding-right: 18px !important;
+    margin-right: 10px !important;
     background-color: transparent !important;
 }
 
 header.MuiAppBar-root a.MuiButton-sizeLarge:hover,
 header.MuiAppBar-root a.p5-brand-link:hover {
-    color: #ffffff !important;
-    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: var(--p5-white) !important;
+    background-color: rgba(255, 255, 255, 0.05) !important;
 }
 
 .p5-brand-emblem {
-    width: 1.55em;
-    height: 1.55em;
+    width: 1.6em;
+    height: 1.6em;
     display: inline-block;
     vertical-align: middle;
     flex-shrink: 0;
-    filter: drop-shadow(0 2px 6px rgba(230, 0, 18, 0.45));
+    margin-right: 9px;
+    filter: drop-shadow(0 2px 8px rgba(230, 0, 18, 0.45));
 }
 
-/* Jellyfin 12 MUI Top Nav Links (Favorites, Airing, Anime, Anime Movies, Shows) */
+/* Minimal Pill Nav Links (Favorites, Airing, Anime, Anime Movies, Shows) */
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link),
 header.MuiAppBar-root button.MuiButton-root:not(.MuiButton-sizeLarge),
 .headerTabs .emby-tab-button {
     font-family: var(--p5-font-display) !important;
-    font-size: 0.96rem !important;
+    font-size: 0.94rem !important;
     font-weight: 700 !important;
-    letter-spacing: 0.06em !important;
+    letter-spacing: 0.055em !important;
     text-transform: uppercase !important;
-    color: #e4e4f0 !important;
-    padding: 0.42em 0.85em !important;
-    border-radius: 2px !important;
-    border: 1.5px solid transparent !important;
-    position: relative;
-    transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease !important;
+    color: rgba(255, 255, 255, 0.76) !important;
+    padding: 0.44em 0.95em !important;
+    margin-right: 6px !important;
+    border-radius: var(--p5-radius-pill) !important;
+    border: 1px solid transparent !important;
+    background-color: transparent !important;
+    position: relative !important;
+    transform: none !important;
+    box-shadow: none !important;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link) .MuiButton-startIcon {
+    margin-right: 7px !important;
+    margin-left: 0 !important;
 }
 
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link) .MuiButton-startIcon,
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link) svg {
-    color: rgba(255, 255, 255, 0.74) !important;
+    color: rgba(255, 255, 255, 0.72) !important;
     fill: currentColor !important;
-    transition: color 0.14s ease, transform 0.14s ease !important;
+    transition: color 0.18s ease, transform 0.18s ease !important;
 }
 
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link):hover,
 header.MuiAppBar-root button.MuiButton-root:not(.MuiButton-sizeLarge):hover,
 .headerTabs .emby-tab-button:not(.emby-tab-button-active):hover {
-    color: #ffffff !important;
+    color: var(--p5-white) !important;
     background-color: rgba(255, 255, 255, 0.08) !important;
-    box-shadow: inset 0 -2px 0 var(--p5-red) !important;
+    border-color: rgba(255, 255, 255, 0.10) !important;
 }
 
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link):hover .p5-lib-icon,
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link):hover svg {
-    color: var(--p5-red) !important;
-    transform: scale(1.08) rotate(-4deg);
+    color: var(--p5-red-bright) !important;
+    transform: scale(1.1) rotate(-5deg);
 }
 
-/* Active Nav Pill (Skewed P5R Calling Card) */
+/* Active Nav Pill — Subtle Tinted Crimson Pill + Glowing Slanted Underline */
 header.MuiAppBar-root a.MuiButton-textPrimary,
 header.MuiAppBar-root a[aria-current="page"]:not(.MuiButton-sizeLarge):not(.p5-brand-link),
 .headerTabs .emby-tab-button-active,
 .headerTabs .emby-tab-button[aria-selected="true"] {
-    background-color: var(--p5-red) !important;
-    color: #ffffff !important;
-    border: 1.5px solid #ffffff !important;
-    box-shadow: 3px 3px 0 #000000 !important;
-    transform: skewX(-8deg);
+    background-color: rgba(230, 0, 18, 0.16) !important;
+    color: var(--p5-white) !important;
+    border-radius: var(--p5-radius-pill) !important;
+    border: 1px solid rgba(230, 0, 18, 0.42) !important;
+    box-shadow: 0 4px 16px rgba(230, 0, 18, 0.22) !important;
+    transform: none !important;
+}
+
+header.MuiAppBar-root a.MuiButton-textPrimary::after,
+header.MuiAppBar-root a[aria-current="page"]:not(.MuiButton-sizeLarge):not(.p5-brand-link)::after,
+.headerTabs .emby-tab-button-active::after,
+.headerTabs .emby-tab-button[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    left: 18%;
+    right: 18%;
+    height: 3px;
+    background: var(--p5-red);
+    border-radius: 999px;
+    box-shadow: 0 0 10px rgba(230, 0, 18, 0.85);
+    transform: skewX(-18deg);
+    pointer-events: none;
 }
 
 header.MuiAppBar-root a.MuiButton-textPrimary .p5-lib-icon,
 header.MuiAppBar-root a.MuiButton-textPrimary svg,
 header.MuiAppBar-root a[aria-current="page"]:not(.MuiButton-sizeLarge):not(.p5-brand-link) .p5-lib-icon,
 header.MuiAppBar-root a[aria-current="page"]:not(.MuiButton-sizeLarge):not(.p5-brand-link) svg {
-    color: #ffffff !important;
+    color: var(--p5-red-bright) !important;
 }
 
 .headerTabs .emby-tab-button .emby-button-foreground {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 0.35em !important;
 }
 
-/* Right-side Toolbar Icons (Search, Cast, SyncPlay, Back) — Crisp White at Rest */
+.headerTabs .emby-tab-button .p5-lib-icon {
+    margin-right: 6px;
+}
+
+/* Right-side Toolbar Icons (Search, Cast, SyncPlay, Back) */
 header.MuiAppBar-root .MuiIconButton-root,
+header.MuiAppBar-root .headerButton {
+    border-radius: 50% !important;
+    margin-left: 2px;
+    color: rgba(255, 255, 255, 0.86) !important;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+}
+
 header.MuiAppBar-root .MuiIconButton-root svg,
-header.MuiAppBar-root .headerButton,
 header.MuiAppBar-root .headerButton .material-icons {
-    color: #ececf4 !important;
+    color: inherit !important;
     fill: currentColor !important;
-    transition: background-color 0.14s ease, color 0.14s ease !important;
 }
 
 header.MuiAppBar-root .MuiIconButton-root:hover,
 header.MuiAppBar-root .headerButton:hover {
-    background-color: rgba(230, 0, 18, 0.22) !important;
-    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    color: var(--p5-white) !important;
+    transform: scale(1.06);
 }
 
 /* Custom Injected P5R SVG Library Icons */
 .p5-lib-icon {
-    width: 1.22em;
-    height: 1.22em;
+    width: 1.18em;
+    height: 1.18em;
     flex-shrink: 0;
     display: inline-block;
     vertical-align: middle;
     color: inherit;
     fill: currentColor;
-    transition: color 0.14s ease, transform 0.14s ease;
+    transition: color 0.18s ease, transform 0.18s ease;
 }
 
 .headerTabs .emby-tab-button:hover .p5-lib-icon,
 .navMenuOption:hover .p5-lib-icon {
-    color: var(--p5-red);
-    transform: scale(1.1) rotate(-4deg);
+    color: var(--p5-red-bright);
+    transform: scale(1.1) rotate(-5deg);
 }
 
 .headerTabs .emby-tab-button-active .p5-lib-icon,
 .navMenuOption-selected .p5-lib-icon {
-    color: var(--p5-white) !important;
+    color: var(--p5-red-bright) !important;
 }
 
 .navMenuOption .p5-lib-icon {
-    margin-right: 0.85em;
-    color: var(--p5-red);
+    margin-right: 12px;
+    color: var(--p5-red-bright);
 }
 
-/* Avatar Ring */
+/* Minimal Circular Avatar */
 .headerUserButton,
 .headerUserButtonRound,
 header .MuiAvatar-root,
 .MuiAvatar-colorDefault {
-    background-color: var(--p5-panel) !important;
+    background-color: rgba(24, 24, 34, 0.9) !important;
     color: var(--p5-white) !important;
-    border: 2px solid rgba(255, 255, 255, 0.88) !important;
-    box-shadow: 2px 2px 0 var(--p5-red) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+.headerUserButton:hover,
+.headerUserButtonRound:hover,
+header .MuiAvatar-root:hover {
+    border-color: rgba(230, 0, 18, 0.85) !important;
+    box-shadow: 0 0 14px rgba(230, 0, 18, 0.45) !important;
 }
 
 .headerUserButton .material-icons,
@@ -415,17 +485,17 @@ header .MuiAvatar-root svg {
     color: var(--p5-white) !important;
 }
 
-/* --- 4. BIG CINEMATIC HERO BANNER (Seamless Netflix Fade × Pixel-Locked 6-Slot Stack) --- */
+/* --- 4. Modern Cinema Hero Banner (Top Logo + Bottom-Anchored Details) --- */
 .p5-hero {
     position: relative;
     width: 100%;
-    height: clamp(446px, 56vh, 535px);
-    min-height: 446px;
+    height: clamp(465px, 60vh, 570px);
+    min-height: 465px;
     overflow: hidden;
-    background-color: #07070a;
+    background-color: var(--p5-obsidian);
     border-bottom: none;
     box-shadow: none;
-    margin: 0 0 0.5em 0;
+    margin: 0 0 10px 0;
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
@@ -442,8 +512,8 @@ header .MuiAvatar-root svg {
     background-position: center 22%;
     background-repeat: no-repeat;
     opacity: 0;
-    transform: scale(1.03);
-    transition: opacity 0.65s ease, transform 6.5s ease-out;
+    transform: scale(1.04);
+    transition: opacity 0.7s ease, transform 7s ease-out;
     will-change: opacity, transform;
 }
 
@@ -452,7 +522,7 @@ header .MuiAvatar-root svg {
     transform: scale(1.0);
 }
 
-/* Clean Netflix-style left + bottom fade seamlessly into #07070a */
+/* Smooth full-bleed Netflix scrim fading seamlessly into obsidian */
 .p5-hero-scrim {
     position: absolute;
     top: 0;
@@ -463,23 +533,30 @@ header .MuiAvatar-root svg {
     z-index: 1;
     pointer-events: none;
     background:
-        linear-gradient(0deg, #07070a 0%, rgba(7, 7, 10, 0.88) 14%, rgba(7, 7, 10, 0.35) 36%, transparent 62%),
-        linear-gradient(104deg, rgba(7, 7, 10, 0.94) 0%, rgba(7, 7, 10, 0.78) 36%, rgba(7, 7, 10, 0.22) 68%, transparent 100%);
+        linear-gradient(0deg, #09090d 0%, rgba(9, 9, 13, 0.92) 22%, rgba(9, 9, 13, 0.45) 48%, rgba(9, 9, 13, 0.18) 76%, rgba(9, 9, 13, 0.42) 100%),
+        linear-gradient(100deg, rgba(9, 9, 13, 0.86) 0%, rgba(9, 9, 13, 0.52) 38%, transparent 72%);
 }
 
-/* Pixel-locked 6-slot stack so logos and action buttons sit identically across slides */
+/* Two-zone flex stack: Badge + Logo pinned top, standardized Metadata + Actions pinned bottom */
 .p5-hero-content {
     position: relative;
     z-index: 3;
     height: 100%;
-    max-width: min(650px, 70%);
-    padding: 40px 3% 44px clamp(74px, 6.2%, 104px);
+    max-width: min(680px, 72%);
+    padding: 30px 3% 38px clamp(72px, 6%, 100px);
     display: flex;
     flex-direction: column;
-    justify-content: flex-start !important;
+    justify-content: space-between !important;
     align-items: flex-start;
     box-sizing: border-box;
-    gap: 0;
+}
+
+.p5-hero-top {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-shrink: 0;
 }
 
 .p5-hero-slot-badge {
@@ -491,38 +568,39 @@ header .MuiAvatar-root svg {
     overflow: hidden;
 }
 
-/* Angled P5R comic category badge (e.g. LATEST EPISODE · S01 E11) */
+/* Sleek frosted status pill with glowing crimson dot */
 .p5-hero-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.45em;
-    background-color: var(--p5-red);
-    color: var(--p5-white);
-    border: 2px solid var(--p5-white);
-    border-left: 6px solid var(--p5-gold);
-    box-shadow: 3px 3px 0 #000000;
-    padding: 0.16em 0.8em 0.16em 0.65em;
-    transform: skewX(-8deg);
+    background-color: rgba(14, 14, 22, 0.74);
+    color: #f4f4fa;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--p5-radius-pill);
+    padding: 4px 13px;
     font-family: var(--p5-font-display);
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    line-height: 1.15;
+    line-height: 1.2;
     white-space: nowrap;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
 }
 
-.p5-hero-badge-inner {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-    transform: skewX(8deg);
+.p5-badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--p5-red);
+    box-shadow: 0 0 8px var(--p5-red);
+    margin-right: 8px;
+    display: inline-block;
+    flex-shrink: 0;
 }
 
-/* Fixed-height logo slot (Slot 2) so show logos never jump between slides */
 .p5-hero-slot-logo {
-    height: 110px;
-    margin-bottom: 14px;
+    height: 112px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -530,107 +608,128 @@ header .MuiAvatar-root svg {
     overflow: hidden;
 }
 
-/* ClearLogo art (Fanart plugin) or bold P5R title fallback */
 .p5-hero-logo {
     max-width: min(390px, 85%);
-    max-height: 104px;
+    max-height: 106px;
     width: auto;
     height: auto;
     object-fit: contain;
     object-position: left center;
-    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.32)) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.92));
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.82));
 }
 
-/* Auto-applied manga white sticker outline for dark/black-ink ClearLogos */
+/* Upgraded smooth luminous white halo for dark / mixed-ink ClearLogos */
 .p5-hero-logo.p5-logo-dark,
 .p5-detail-logo.p5-logo-dark,
 #itemDetailPage .detailLogo.p5-logo-dark {
     filter:
-        drop-shadow(1px 0 0 #ffffff)
-        drop-shadow(-1px 0 0 #ffffff)
-        drop-shadow(0 1px 0 #ffffff)
-        drop-shadow(0 -1px 0 #ffffff)
-        drop-shadow(0 0 6px rgba(255, 255, 255, 0.9))
-        drop-shadow(0 4px 14px rgba(0, 0, 0, 0.95)) !important;
+        drop-shadow(0 0 1px rgba(255, 255, 255, 0.96))
+        drop-shadow(0 0 3px rgba(255, 255, 255, 0.82))
+        drop-shadow(0 0 11px rgba(255, 255, 255, 0.48))
+        drop-shadow(0 6px 18px rgba(0, 0, 0, 0.92)) !important;
 }
 
 .p5-hero-title {
     margin: 0;
     font-family: var(--p5-font-impact);
-    font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+    font-size: clamp(1.85rem, 3.8vw, 3rem);
     font-weight: 400;
     line-height: 1.06;
     letter-spacing: 0.02em;
     color: var(--p5-white);
-    text-shadow: 3px 3px 0 var(--p5-red), 5px 5px 0 #000000;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85), 2px 2px 0 rgba(230, 0, 18, 0.85);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
-/* Slot 3: Rating & Meta row (always populated) */
+/* Bottom-anchored standardized details block */
+.p5-hero-bottom {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-shrink: 0;
+}
+
 .p5-hero-slot-meta {
     height: 28px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     display: flex;
     align-items: center;
-    gap: 10px;
     width: 100%;
     overflow: hidden;
 }
 
+/* Explicit margins (NO flex gap) so Qt 5.15 / Chromium 83 always spaces cleanly */
 .p5-hero-meta {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 10px;
     font-family: var(--p5-font-display);
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     font-weight: 600;
     letter-spacing: 0.04em;
-    color: #e4e4ee;
+    color: #e8e8f2;
     white-space: nowrap;
     overflow: hidden;
 }
 
+.p5-hero-meta > *:not(:last-child) {
+    margin-right: 12px;
+}
+
 .p5-hero-rating {
+    display: inline-flex;
+    align-items: center;
     color: var(--p5-gold);
     font-weight: 700;
-    background-color: rgba(8, 8, 11, 0.86);
-    border: 1.5px solid var(--p5-gold);
-    padding: 0.06em 0.48em;
-    transform: skewX(-6deg);
+    background-color: rgba(245, 197, 24, 0.14);
+    border: 1px solid rgba(245, 197, 24, 0.45);
+    border-radius: 6px;
+    padding: 2px 9px;
     white-space: nowrap;
     line-height: 1.2;
 }
 
-.p5-hero-genre {
-    background-color: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.26);
-    padding: 0.06em 0.5em;
-    font-size: 0.8rem;
-    text-transform: uppercase;
+.p5-hero-year {
+    color: #e8e8f2;
+    font-weight: 600;
     white-space: nowrap;
     line-height: 1.2;
 }
 
 .p5-hero-cert {
-    background-color: rgba(8, 8, 11, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.34);
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 6px;
     color: #f0f0f8;
-    padding: 0.06em 0.44em;
+    padding: 2px 7px;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+.p5-hero-genre {
+    background-color: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--p5-radius-pill);
+    color: #e4e4f0;
+    padding: 2px 10px;
     font-size: 0.78rem;
     text-transform: uppercase;
     white-space: nowrap;
     line-height: 1.2;
 }
 
-/* Slot 4: Guaranteed 1-line Episode / Watch-State indicator */
+/* Guaranteed 1-line translucent glass episode / watch-state strip */
 .p5-hero-slot-ep {
     height: 30px;
-    margin-bottom: 12px;
-    max-width: min(470px, 92%);
+    margin-bottom: 10px;
+    max-width: min(500px, 94%);
     display: flex;
     align-items: center;
     overflow: hidden;
@@ -639,23 +738,27 @@ header .MuiAvatar-root svg {
 .p5-hero-ep-sub {
     margin: 0;
     font-family: var(--p5-font-body);
-    font-size: clamp(0.86rem, 1.2vw, 0.96rem);
+    font-size: clamp(0.84rem, 1.15vw, 0.93rem);
     font-weight: 600;
     color: #f3f3f8;
-    background-color: rgba(8, 8, 12, 0.76);
-    border-left: 4px solid var(--p5-red);
-    padding: 0.22em 0.7em;
+    background-color: rgba(14, 14, 22, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-left: 3px solid var(--p5-red);
+    border-radius: var(--p5-radius-sm);
+    padding: 4px 12px;
     max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: 1.25;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
 }
 
-/* Slot 5: Fixed 2-line Description block */
+/* Fixed 2-line Description slot */
 .p5-hero-slot-desc {
-    height: 46px;
-    margin-bottom: 18px;
+    height: 44px;
+    margin-bottom: 16px;
     display: flex;
     align-items: flex-start;
     width: 100%;
@@ -664,18 +767,18 @@ header .MuiAvatar-root svg {
 
 .p5-hero-overview {
     margin: 0;
-    font-size: clamp(0.84rem, 1.1vw, 0.93rem);
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.86);
-    max-width: 54ch;
+    font-size: clamp(0.84rem, 1.08vw, 0.92rem);
+    line-height: 1.48;
+    color: #d4d4e2;
+    max-width: 56ch;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
 }
 
-/* Slot 6: Locked Action Button row */
+/* Action Buttons — Uniform 44px height + explicit margin-right (NO flex gap!) */
 .p5-hero-slot-actions {
     height: 44px;
     display: flex;
@@ -687,148 +790,287 @@ header .MuiAvatar-root svg {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 10px;
     margin: 0;
 }
 
 .p5-hero-btn {
+    position: relative;
+    height: 44px;
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4em;
-    padding: 0.52em 1.25em;
     font-family: var(--p5-font-display);
     font-size: 0.98rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     cursor: pointer;
-    border-radius: 2px;
-    transform: skewX(-7deg);
+    border-radius: var(--p5-radius-md);
     white-space: nowrap;
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+    overflow: hidden;
+    outline: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
 }
 
-.p5-hero-btn > span {
+.p5-hero-btn:not(:last-child) {
+    margin-right: 12px;
+}
+
+.p5-hero-btn:active {
+    transform: scale(0.97);
+}
+
+.p5-btn-inner {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
-    gap: 0.35em;
-    transform: skewX(7deg);
+    justify-content: center;
 }
 
+.p5-btn-svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    display: inline-block;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+.p5-hero-btn-play .p5-btn-svg,
+.p5-hero-btn-info .p5-btn-svg {
+    margin-right: 8px;
+}
+
+/* Signature Animation #1: Play / Start Watching / Resume — Diagonal Crimson Sheen + Triangle Slide */
 .p5-hero-btn-play {
-    background-color: var(--p5-red);
+    padding: 0 22px;
+    background: linear-gradient(135deg, #e60012 0%, #c4000f 100%);
     color: var(--p5-white);
-    border: 2px solid var(--p5-white);
-    box-shadow: 4px 4px 0 #000000;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 6px 20px rgba(230, 0, 18, 0.40);
+}
+
+.p5-hero-btn-play::before {
+    content: "";
+    position: absolute;
+    top: -10%;
+    left: 0;
+    width: 48%;
+    height: 120%;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.36) 50%, transparent 100%);
+    transform: translateX(-140%) skewX(-24deg);
+    transition: transform 0.55s ease;
+    z-index: 1;
+    pointer-events: none;
 }
 
 .p5-hero-btn-play:hover {
-    background-color: var(--p5-white);
-    color: var(--p5-black);
-    border-color: var(--p5-red);
-    box-shadow: 4px 4px 0 var(--p5-red);
-    transform: skewX(-7deg) translate(-1px, -2px);
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #ff1f33 0%, #d80012 100%);
+    border-color: rgba(255, 255, 255, 0.42);
+    box-shadow: 0 10px 28px rgba(230, 0, 18, 0.58);
 }
 
+.p5-hero-btn-play:hover::before {
+    transform: translateX(260%) skewX(-24deg);
+}
+
+.p5-hero-btn-play:hover .p5-svg-play {
+    transform: translateX(3px) scale(1.14);
+}
+
+/* Signature Animation #2: More Info — Glass Shimmer + Crimson Rim + Info SVG Spin-Pop */
 .p5-hero-btn-info {
-    background-color: rgba(8, 8, 12, 0.82);
-    color: var(--p5-white);
-    border: 1.5px solid rgba(255, 255, 255, 0.82);
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+    padding: 0 20px;
+    background-color: rgba(20, 20, 28, 0.72);
+    color: #f4f4fa;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.p5-hero-btn-info::before {
+    content: "";
+    position: absolute;
+    top: -10%;
+    left: 0;
+    width: 45%;
+    height: 120%;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.18) 50%, transparent 100%);
+    transform: translateX(-140%) skewX(-24deg);
+    transition: transform 0.5s ease;
+    z-index: 1;
+    pointer-events: none;
 }
 
 .p5-hero-btn-info:hover {
-    background-color: var(--p5-red);
+    transform: translateY(-2px);
+    background-color: rgba(34, 34, 46, 0.85);
+    border-color: rgba(230, 0, 18, 0.72);
     color: var(--p5-white);
-    border-color: var(--p5-white);
-    box-shadow: 4px 4px 0 var(--p5-white);
-    transform: skewX(-7deg) translate(-1px, -2px);
+    box-shadow: 0 0 18px rgba(230, 0, 18, 0.28), 0 6px 20px rgba(0, 0, 0, 0.42);
 }
 
+.p5-hero-btn-info:hover::before {
+    transform: translateX(270%) skewX(-24deg);
+}
+
+.p5-hero-btn-info:hover .p5-svg-info {
+    transform: rotate(18deg) scale(1.18);
+    color: var(--p5-red-bright);
+}
+
+/* Signature Animation #3: Favorite — Gentle Hover Heartbeat + Click Spring Pop & Ring Burst */
 .p5-hero-btn-fav {
-    padding: 0.52em 0.72em;
-    background-color: rgba(8, 8, 12, 0.82);
-    color: var(--p5-white);
-    border: 1.5px solid rgba(255, 255, 255, 0.72);
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.85);
+    width: 44px;
+    padding: 0;
+    background-color: rgba(20, 20, 28, 0.72);
+    color: #f4f4fa;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    overflow: visible;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.p5-hero-btn-fav::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    bottom: -1px;
+    left: -1px;
+    border-radius: var(--p5-radius-md);
+    border: 2px solid var(--p5-red-bright);
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+}
+
+.p5-hero-btn-fav:hover {
+    transform: translateY(-2px);
+    border-color: rgba(230, 0, 18, 0.65);
+    color: #ff4d5d;
+    box-shadow: 0 0 18px rgba(230, 0, 18, 0.26);
+}
+
+.p5-hero-btn-fav:hover .p5-svg-heart {
+    animation: p5HeartHover 0.65s ease;
 }
 
 .p5-hero-btn-fav.is-fav {
-    background-color: var(--p5-red);
-    border-color: var(--p5-gold);
-    color: var(--p5-gold);
+    background-color: rgba(230, 0, 18, 0.22);
+    border-color: rgba(230, 0, 18, 0.78);
+    color: #ff2438;
+    box-shadow: 0 0 18px rgba(230, 0, 18, 0.35);
 }
 
-/* Subtle Glass Prev / Next Arrows at Rest, Snappy Crimson on Hover */
+.p5-hero-btn-fav.p5-fav-burst .p5-svg-heart {
+    animation: p5HeartPop 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.p5-hero-btn-fav.p5-fav-burst::after {
+    animation: p5FavRing 0.54s ease-out;
+}
+
+@keyframes p5HeartHover {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.18); }
+    50% { transform: scale(1.04); }
+    75% { transform: scale(1.14); }
+    100% { transform: scale(1); }
+}
+
+@keyframes p5HeartPop {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.42); }
+    58% { transform: scale(0.88); }
+    80% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+@keyframes p5FavRing {
+    0% { opacity: 0.9; transform: scale(0.96); }
+    100% { opacity: 0; transform: scale(1.62); }
+}
+
+/* Rounded Frosted Glass Prev / Next Arrows */
 .p5-hero-nav {
     position: absolute;
     top: 50%;
     z-index: 4;
-    transform: translateY(-50%) skewX(-8deg);
-    width: 36px;
-    height: 52px;
-    background-color: rgba(8, 8, 12, 0.52);
+    transform: translateY(-50%);
+    width: 38px;
+    height: 50px;
+    background-color: rgba(14, 14, 22, 0.52);
     color: var(--p5-white);
-    border: 1.5px solid rgba(255, 255, 255, 0.28);
-    box-shadow: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--p5-radius-md);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: var(--p5-font-display);
-    font-size: 1.4rem;
-    font-weight: 700;
+    font-size: 1.55rem;
+    line-height: 1;
     cursor: pointer;
-    opacity: 0.72;
-    transition: opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    opacity: 0.55;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .p5-hero-nav:hover {
     opacity: 1;
-    background-color: var(--p5-red);
-    border-color: #ffffff;
-    box-shadow: 3px 3px 0 #ffffff;
+    background-color: rgba(230, 0, 18, 0.78);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 20px rgba(230, 0, 18, 0.45);
 }
 
 .p5-hero-prev {
-    left: 14px;
+    left: 16px;
 }
 
 .p5-hero-next {
-    right: 14px;
+    right: 16px;
 }
 
-/* Slanted Slide Indicator Bars (Bottom-Right) */
+/* Rounded Pill Slide Indicator Dots (Bottom-Right) */
 .p5-hero-dots {
     position: absolute;
-    right: 24px;
+    right: 26px;
     bottom: 20px;
     z-index: 4;
     display: flex;
     align-items: center;
-    gap: 7px;
 }
 
 .p5-hero-dot {
-    width: 22px;
-    height: 6px;
-    background-color: rgba(255, 255, 255, 0.30);
-    border: 1px solid rgba(0, 0, 0, 0.65);
-    transform: skewX(-18deg);
+    width: 18px;
+    height: 5px;
+    border-radius: var(--p5-radius-pill);
+    background-color: rgba(255, 255, 255, 0.26);
+    border: none;
     cursor: pointer;
     padding: 0;
-    transition: width 0.2s ease, background-color 0.2s ease;
+    transition: width 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.p5-hero-dot:not(:last-child) {
+    margin-right: 7px;
 }
 
 .p5-hero-dot.is-active {
-    width: 38px;
+    width: 34px;
     background-color: var(--p5-red);
-    border-color: var(--p5-white);
+    box-shadow: 0 0 10px rgba(230, 0, 18, 0.75);
 }
 
 /* Library Hero A-Z Jump Rail Clearance */
 #p5-hero-lib {
-    margin-top: 0.35em;
+    margin-top: 6px;
 }
 
 #p5-hero-lib .p5-hero-next {
@@ -843,156 +1085,200 @@ header .MuiAvatar-root svg {
     padding-right: 70px;
 }
 
-/* --- 5. True P5R Ransom / Cutout Block-Letter Titles --- */
+/* --- 5. Refined P5R Comic Headings with Interactive Hover Wave --- */
 .p5-blk-wrap {
+    position: relative;
     display: inline-flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 1px;
     line-height: 1.15;
-    padding: 0.04em 0;
+    padding: 2px 0;
     white-space: nowrap;
 }
 
 .p5-blk {
     display: inline-block;
     line-height: 1.05;
-    padding: 0.02em 0.04em;
+    padding: 0 1px;
     font-family: var(--p5-font-impact) !important;
     font-weight: 400 !important;
     text-transform: uppercase;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .p5-blk-odd {
-    transform: rotate(-3deg) translateY(-1px);
+    transform: rotate(-2.5deg) translateY(-0.5px);
 }
 
 .p5-blk-even {
-    transform: rotate(2deg) translateY(1px);
+    transform: rotate(1.8deg) translateY(0.5px);
 }
 
 .p5-blk-acc {
     background-color: var(--p5-red);
     color: var(--p5-white) !important;
-    padding: 0.04em 0.14em;
-    margin: 0 1px;
-    border: 1.5px solid var(--p5-white);
-    box-shadow: 2px 2px 0 #000000;
-    transform: rotate(-4deg) translateY(-1px);
-}
-
-.p5-blk-inv {
-    background-color: var(--p5-white);
-    color: var(--p5-black) !important;
-    padding: 0.03em 0.12em;
-    margin: 0 1px;
-    box-shadow: 2px 2px 0 var(--p5-red);
-    transform: rotate(3deg) translateY(1px);
+    padding: 0.03em 0.14em;
+    margin-right: 2px;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(230, 0, 18, 0.42);
+    transform: rotate(-3deg) translateY(-1px);
 }
 
 .p5-blk-sp {
     display: inline-block;
-    width: 0.34em;
+    width: 0.32em;
 }
 
-/* --- 6. Prominent Continue Watching Spotlight (Ambient Fade, No Harsh Red Lines) --- */
+.p5-d0 { transition-delay: 0ms; }
+.p5-d1 { transition-delay: 22ms; }
+.p5-d2 { transition-delay: 44ms; }
+.p5-d3 { transition-delay: 66ms; }
+.p5-d4 { transition-delay: 88ms; }
+.p5-d5 { transition-delay: 110ms; }
+.p5-d6 { transition-delay: 132ms; }
+.p5-d7 { transition-delay: 154ms; }
+.p5-d8 { transition-delay: 176ms; }
+.p5-d9 { transition-delay: 198ms; }
+.p5-d10 { transition-delay: 220ms; }
+.p5-d11 { transition-delay: 242ms; }
+
+/* Slim crimson underline sweep for clickable comic headings */
+.p5-blk-interactive::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--p5-red) 0%, #ff5a68 100%);
+    border-radius: 999px;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+}
+
+.sectionTitleTextButton .chevron_right {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease !important;
+}
+
+.p5-blk-interactive:hover .p5-blk,
+.sectionTitleTextButton:hover .p5-blk,
+a:hover .p5-blk-interactive .p5-blk,
+button:hover .p5-blk-interactive .p5-blk {
+    transform: translateY(-4px) rotate(0deg) scale(1.06);
+    color: var(--p5-white);
+}
+
+.p5-blk-interactive:hover .p5-blk-acc,
+.sectionTitleTextButton:hover .p5-blk-acc,
+a:hover .p5-blk-interactive .p5-blk-acc,
+button:hover .p5-blk-interactive .p5-blk-acc {
+    background-color: var(--p5-white);
+    color: var(--p5-red) !important;
+    box-shadow: 0 4px 16px rgba(255, 255, 255, 0.38);
+    transform: translateY(-5px) rotate(-6deg) scale(1.1);
+}
+
+.p5-blk-interactive:hover::after,
+.sectionTitleTextButton:hover .p5-blk-interactive::after,
+a:hover .p5-blk-interactive::after,
+button:hover .p5-blk-interactive::after {
+    transform: scaleX(1);
+}
+
+.sectionTitleTextButton:hover .chevron_right {
+    transform: translateX(6px);
+    color: var(--p5-red-bright) !important;
+}
+
+/* --- 6. Subtle Continue Watching Spotlight --- */
 .homeSectionsContainer .section0:not(.hide) {
-    background: linear-gradient(
-        180deg,
-        rgba(230, 0, 18, 0.11) 0%,
-        rgba(14, 14, 20, 0.68) 42%,
-        rgba(7, 7, 10, 0) 100%
-    ) !important;
+    background:
+        radial-gradient(ellipse 65% 80% at 15% 0%, rgba(230, 0, 18, 0.13) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(20, 20, 30, 0.52) 0%, rgba(9, 9, 13, 0) 100%) !important;
     border-top: none !important;
     border-bottom: none !important;
-    padding: 1.1em 0 0.85em 0 !important;
-    margin: 0 0 1em 0 !important;
+    padding: 18px 0 12px 0 !important;
+    margin: 0 0 14px 0 !important;
     box-shadow: none !important;
 }
 
 .homeSectionsContainer .section0 > .sectionTitle {
     display: inline-flex !important;
     align-items: center !important;
-    background-color: var(--p5-black) !important;
-    color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-left: 7px solid var(--p5-red) !important;
-    box-shadow: 4px 4px 0 var(--p5-red) !important;
-    padding: 0.18em 0.85em 0.18em 0.65em !important;
-    margin: 0 0 0.7em 3.3% !important;
-    transform: skewX(-7deg);
+    background: none !important;
+    border: none !important;
+    border-left: 3.5px solid var(--p5-red) !important;
+    box-shadow: none !important;
+    padding: 2px 0 2px 12px !important;
+    margin: 0 0 14px 3.3% !important;
+    transform: none !important;
     font-family: var(--p5-font-impact) !important;
-    font-size: clamp(1.05rem, 3.8vw, 1.32rem) !important;
+    font-size: clamp(1.1rem, 3.6vw, 1.38rem) !important;
     font-weight: 400 !important;
     letter-spacing: 0.05em !important;
     text-transform: uppercase !important;
     white-space: nowrap !important;
+    color: var(--p5-white) !important;
 }
 
 .homeSectionsContainer .section0 .cardScalable {
-    border: 2px solid var(--p5-white) !important;
-    box-shadow: 5px 5px 0 var(--p5-red) !important;
-    border-radius: 2px !important;
+    border-radius: var(--p5-radius-md) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.56) !important;
 }
 
 .homeSectionsContainer .section0 .card:hover .cardScalable,
 .homeSectionsContainer .section0 .card:focus-within .cardScalable {
-    border-color: var(--p5-gold) !important;
-    box-shadow: 6px 6px 0 var(--p5-white) !important;
-    transform: translate(-2px, -3px) !important;
+    border-color: rgba(230, 0, 18, 0.85) !important;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(230, 0, 18, 0.58) !important;
+    transform: translateY(-4px) scale(1.028) !important;
 }
 
-.homeSectionsContainer .section0 .cardOverlayFab-primary {
-    background-color: rgba(230, 0, 18, 0.92) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-radius: 2px !important;
-    box-shadow: 3px 3px 0 #000000 !important;
-}
-
-/* --- 7. Clean Netflix × P5R Browsing Rows, MY MEDIA Calling Cards & Library Grids --- */
+/* --- 7. Modern Rounded Browsing Rows, MY MEDIA Glass Cards & Library Grids --- */
 .sectionTitleContainer {
     display: flex !important;
     align-items: center !important;
-    margin: 0.95em 0 0.5em 0 !important;
+    margin: 18px 0 10px 0 !important;
     padding-top: 0 !important;
 }
 
 .sectionTitleContainer .sectionTitle,
 .sectionTitleContainer .sectionTitleTextButton > .sectionTitle {
     font-family: var(--p5-font-display) !important;
-    font-size: clamp(1rem, 3.5vw, 1.24rem) !important;
+    font-size: clamp(1.02rem, 3.2vw, 1.28rem) !important;
     font-weight: 700 !important;
-    letter-spacing: 0.055em !important;
+    letter-spacing: 0.05em !important;
     text-transform: uppercase !important;
     color: var(--p5-white) !important;
-    border-left: 4px solid var(--p5-red) !important;
+    border-left: 3.5px solid var(--p5-red) !important;
     margin-left: 0 !important;
-    padding-left: 0.5em !important;
+    padding-left: 11px !important;
     white-space: nowrap !important;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
 }
 
-/* Direct child section titles (e.g. MY MEDIA) must preserve 3.3% left margin */
+/* Preserve 3.3% alignment for direct-child section headings (e.g. MY MEDIA) */
 .verticalSection:not(.section0) > .sectionTitle {
     font-family: var(--p5-font-display) !important;
-    font-size: clamp(1rem, 3.5vw, 1.24rem) !important;
+    font-size: clamp(1.02rem, 3.2vw, 1.28rem) !important;
     font-weight: 700 !important;
-    letter-spacing: 0.055em !important;
+    letter-spacing: 0.05em !important;
     text-transform: uppercase !important;
     color: var(--p5-white) !important;
-    border-left: 4px solid var(--p5-red) !important;
-    margin: 0.95em 0 0.5em 3.3% !important;
-    padding-left: 0.5em !important;
+    border-left: 3.5px solid var(--p5-red) !important;
+    margin: 18px 0 12px 3.3% !important;
+    padding-left: 11px !important;
     white-space: nowrap !important;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
 }
 
-/* MY MEDIA (small) — P5R Calling-Card Tiles */
+/* MY MEDIA — Modern Rounded Frosted-Glass Calling-Card Tiles */
 .homeLibraryButtons {
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: stretch !important;
-    gap: 0.25em 0.35em;
 }
 
 a.homeLibraryButton,
@@ -1002,52 +1288,49 @@ a.homeLibraryButton,
     display: inline-flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    gap: 0.7em !important;
-    min-width: 12.5em !important;
-    min-height: 3.5em !important;
+    min-width: 12.2em !important;
+    min-height: 3.55em !important;
     padding: 0.8em 1.25em !important;
-    margin: 0.35em 0.5em 0.55em 0 !important;
-    background-color: #0b0b10 !important;
-    background-image:
-        linear-gradient(122deg, rgba(230, 0, 18, 0.24) 0%, rgba(230, 0, 18, 0.08) 28%, transparent 28.5%),
-        linear-gradient(302deg, rgba(230, 0, 18, 0.16) 0%, rgba(230, 0, 18, 0.16) 14%, transparent 14.5%) !important;
-    color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-left: 7px solid var(--p5-red) !important;
-    border-radius: 2px !important;
-    box-shadow: 5px 5px 0 var(--p5-red) !important;
-    transform: skewX(-7deg);
+    margin: 0 12px 12px 0 !important;
+    background-color: rgba(16, 16, 24, 0.88) !important;
+    background-image: linear-gradient(128deg, rgba(230, 0, 18, 0.16) 0%, rgba(16, 16, 24, 0.88) 46%, rgba(16, 16, 24, 0.92) 100%) !important;
+    color: var(--p5-text) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-left: 3.5px solid var(--p5-red) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42) !important;
+    transform: none !important;
     overflow: hidden !important;
     text-decoration: none !important;
-    transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease !important;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .homeLibraryButton .p5-lib-icon,
 .homeLibraryButton .p5-home-lib-icon,
 .homeLibraryButton .homeLibraryIcon,
 .homeLibraryButton .material-icons {
-    width: 1.75em !important;
-    height: 1.75em !important;
-    font-size: 1.65em !important;
-    color: var(--p5-red) !important;
+    width: 1.65em !important;
+    height: 1.65em !important;
+    font-size: 1.55em !important;
+    color: var(--p5-red-bright) !important;
     fill: currentColor !important;
     flex-shrink: 0 !important;
-    margin: 0 !important;
-    filter: drop-shadow(2px 2px 0 #000000);
-    transform: skewX(7deg);
-    transition: color 0.14s ease, transform 0.14s ease !important;
+    margin: 0 12px 0 0 !important;
+    transform: none !important;
+    transition: color 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .homeLibraryButton .homeLibraryText {
     font-family: var(--p5-font-display) !important;
-    font-size: 1.12rem !important;
+    font-size: 1.1rem !important;
     font-weight: 700 !important;
-    letter-spacing: 0.06em !important;
+    letter-spacing: 0.055em !important;
     text-transform: uppercase !important;
     color: var(--p5-white) !important;
     line-height: 1.1 !important;
-    transform: skewX(7deg);
-    text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.85);
+    transform: none !important;
 }
 
 a.homeLibraryButton:hover,
@@ -1056,12 +1339,12 @@ a.homeLibraryButton:focus,
 .homeLibraryButton:focus,
 .raised.homeLibraryButton:hover,
 .raised.homeLibraryButton:focus {
-    background-color: var(--p5-red) !important;
-    background-image: linear-gradient(122deg, rgba(255, 255, 255, 0.16) 0%, transparent 32%) !important;
-    border-color: var(--p5-white) !important;
+    background-color: rgba(230, 0, 18, 0.88) !important;
+    background-image: linear-gradient(128deg, rgba(255, 255, 255, 0.14) 0%, rgba(230, 0, 18, 0.82) 48%, rgba(168, 0, 14, 0.92) 100%) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
     border-left-color: var(--p5-white) !important;
-    box-shadow: 6px 6px 0 var(--p5-white) !important;
-    transform: skewX(-7deg) translate(-2px, -3px) !important;
+    box-shadow: 0 12px 28px rgba(230, 0, 18, 0.35), 0 4px 12px rgba(0, 0, 0, 0.5) !important;
+    transform: translateY(-3px) !important;
 }
 
 .homeLibraryButton:hover .p5-lib-icon,
@@ -1071,141 +1354,150 @@ a.homeLibraryButton:focus,
 .homeLibraryButton:focus .p5-lib-icon,
 .homeLibraryButton:focus .p5-home-lib-icon {
     color: var(--p5-white) !important;
-    transform: skewX(7deg) scale(1.12) rotate(-5deg) !important;
+    transform: scale(1.16) rotate(-6deg) !important;
 }
 
-/* Large MY MEDIA folder cards (if user switches from small to large cards) */
+/* Large MY MEDIA folder cards */
 .card[data-type="CollectionFolder"] .cardScalable {
-    border: 2px solid var(--p5-white) !important;
-    border-left: 6px solid var(--p5-red) !important;
-    border-radius: 2px !important;
-    box-shadow: 5px 5px 0 var(--p5-red) !important;
+    border-radius: var(--p5-radius-lg) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-left: 4px solid var(--p5-red) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
 }
 
 .card[data-type="CollectionFolder"]:hover .cardScalable,
 .card[data-type="CollectionFolder"]:focus-within .cardScalable {
-    border-color: var(--p5-gold) !important;
-    box-shadow: 6px 6px 0 var(--p5-white) !important;
-    transform: translate(-2px, -3px) !important;
+    border-color: rgba(230, 0, 18, 0.8) !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(230, 0, 18, 0.45) !important;
+    transform: translateY(-4px) scale(1.025) !important;
 }
 
-/* Calm cards at rest, sharp P5R comic pop on hover/focus */
+/* All Media Cards — Sleek Rounded Corners & Smooth Cinema Lift */
 .cardScalable {
-    border-radius: 3px !important;
-    border: 1px solid var(--p5-border-dim) !important;
-    background-color: var(--p5-panel) !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55) !important;
-    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+    border-radius: var(--p5-radius-md) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    background-color: var(--p5-surface-solid) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+    overflow: hidden !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease !important;
 }
 
 .cardImageContainer,
-.cardOverlayContainer {
-    border-radius: 2px !important;
+.cardOverlayContainer,
+.cardPadder {
+    border-radius: var(--p5-radius-md) !important;
 }
 
 .card:hover .cardScalable,
 .card:focus-within .cardScalable {
-    border-color: var(--p5-white) !important;
-    box-shadow: 5px 5px 0 var(--p5-red) !important;
-    transform: translate(-2px, -3px) !important;
+    border-color: rgba(230, 0, 18, 0.82) !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(230, 0, 18, 0.55) !important;
+    transform: translateY(-4px) scale(1.028) !important;
+}
+
+/* Left-aligned crisp streaming card typography */
+.cardText {
+    text-align: left !important;
+    padding-left: 2px !important;
+    padding-right: 2px !important;
 }
 
 .cardText-first,
 .cardText-first bdi,
 .cardText-first a {
-    color: #ffffff !important;
+    color: #f6f6fa !important;
     font-weight: 600 !important;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    font-size: 0.94em;
+    text-shadow: none !important;
 }
 
 .cardText-secondary,
 .cardText-secondary bdi,
 .cardText-secondary a {
-    color: #cfcfe0 !important;
+    color: var(--p5-muted) !important;
     font-weight: 500 !important;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    font-size: 0.84em;
+    text-shadow: none !important;
 }
 
+/* Circular Frosted Crimson Play Overlay */
 .cardOverlayFab-primary {
-    background-color: rgba(8, 8, 11, 0.88) !important;
+    background-color: rgba(230, 0, 18, 0.9) !important;
     color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-radius: 2px !important;
-    box-shadow: 3px 3px 0 var(--p5-red) !important;
-    transform: skewX(-6deg);
+    border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+    border-radius: 50% !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 16px rgba(230, 0, 18, 0.45) !important;
+    transform: none !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease !important;
 }
 
 .cardOverlayFab-primary:hover {
-    background-color: var(--p5-red) !important;
-    box-shadow: 3px 3px 0 var(--p5-white) !important;
+    background-color: var(--p5-red-bright) !important;
+    transform: scale(1.1) !important;
 }
 
-/* Sticky Library Filter / Sort Toolbar */
+/* Sticky Frosted Library Filter / Sort Toolbar */
 .viewSettings {
-    background-color: rgba(8, 8, 11, 0.82) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-    padding: 0.45em 3.3% !important;
-    margin-bottom: 0.75em !important;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background-color: rgba(10, 10, 15, 0.78) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 8px 3.3% !important;
+    margin-bottom: 12px !important;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
 }
 
-/* --- 8. Poll-Style Progress Bars, Badges & Royal Gold Stars --- */
+/* --- 8. Slim Glowing Progress Bars & Minimal Pill Counters --- */
 .innerCardFooter .itemProgressBar,
 .itemProgressBar {
-    height: 6px !important;
-    background-color: rgba(8, 8, 11, 0.92) !important;
-    border-top: 1.5px solid rgba(255, 255, 255, 0.78) !important;
+    height: 4px !important;
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    border-top: none !important;
     margin: 0 !important;
-}
-
-.homeSectionsContainer .section0 .itemProgressBar {
-    height: 8px !important;
 }
 
 .itemProgressBarForeground {
     background-color: var(--p5-red) !important;
-    border-right: 2.5px solid var(--p5-white) !important;
+    border-right: none !important;
+    box-shadow: 0 0 10px rgba(230, 0, 18, 0.75);
 }
 
 .countIndicator {
-    background-color: var(--p5-red) !important;
+    background-color: rgba(230, 0, 18, 0.92) !important;
     color: var(--p5-white) !important;
-    font-family: var(--p5-font-display) !important;
+    font-family: var(--p5-font-body) !important;
     font-weight: 700 !important;
-    font-size: 0.92em !important;
-    border: 2px solid var(--p5-white) !important;
-    border-radius: 2px !important;
-    box-shadow: 3px 3px 0 #000000 !important;
-    transform: skewX(-8deg);
-    padding: 0 0.35em !important;
+    font-size: 0.78em !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-radius: var(--p5-radius-pill) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6) !important;
+    transform: none !important;
+    padding: 2px 8px !important;
 }
 
 .playedIndicator,
 .playedIndicator .material-icons,
 .playedIndicator svg {
-    background-color: var(--p5-black) !important;
+    background-color: rgba(12, 12, 18, 0.92) !important;
     color: var(--p5-gold) !important;
     fill: currentColor !important;
 }
 
 .playedIndicator {
-    border: 2px solid var(--p5-gold) !important;
-    border-radius: 2px !important;
-    box-shadow: 2px 2px 0 #000000 !important;
-    transform: skewX(-8deg);
+    border: 1.5px solid var(--p5-gold) !important;
+    border-radius: 50% !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55) !important;
+    transform: none !important;
 }
 
 .starIcon {
     color: var(--p5-gold) !important;
 }
 
-/* --- 9. Show / Movie Details Page — Netflix × Crunchyroll Above-the-Fold Layout --- */
+/* --- 9. Show / Movie Details Page — Episodes First, Smart Seasons & Clean Spacing --- */
 #itemDetailPage {
     position: relative;
 }
 
-/* JS-mounted widescreen show artwork fading cleanly into obsidian (even if Backdrops toggle is off) */
 .p5-detail-backdrop {
     position: absolute;
     top: 0;
@@ -1230,8 +1522,8 @@ a.homeLibraryButton:focus,
     left: 0;
     inset: 0;
     background:
-        linear-gradient(180deg, rgba(7, 7, 10, 0.35) 0%, rgba(7, 7, 10, 0.58) 46%, rgba(7, 7, 10, 0.94) 84%, #07070a 100%),
-        linear-gradient(95deg, rgba(7, 7, 10, 0.92) 0%, rgba(7, 7, 10, 0.62) 48%, rgba(7, 7, 10, 0.25) 100%);
+        linear-gradient(180deg, rgba(9, 9, 13, 0.36) 0%, rgba(9, 9, 13, 0.56) 46%, rgba(9, 9, 13, 0.94) 84%, #09090d 100%),
+        linear-gradient(95deg, rgba(9, 9, 13, 0.9) 0%, rgba(9, 9, 13, 0.56) 48%, rgba(9, 9, 13, 0.22) 100%);
 }
 
 #itemDetailPage .detailPageWrapperContainer,
@@ -1245,12 +1537,12 @@ a.homeLibraryButton:focus,
     background-image: none !important;
 }
 
-/* Hide Jellyfin's misplaced floating top-right logo (JS renders real ClearLogo inline in title slot) */
+/* Hide Jellyfin's misplaced floating logo (JS renders real ClearLogo inline) */
 #itemDetailPage .detailLogo {
     display: none !important;
 }
 
-/* Eliminate Jellyfin's giant empty backdrop spacer and broken float:left poster collision */
+/* Clean poster + text column alignment on Desktop */
 .layout-desktop #itemDetailPage .itemBackdrop {
     height: 18px !important;
     min-height: 18px !important;
@@ -1288,22 +1580,25 @@ a.homeLibraryButton:focus,
     height: auto !important;
     min-height: 0 !important;
     padding: 24px 3.3% 12px calc(3.3% + 220px) !important;
-    gap: 12px !important;
+}
+
+.layout-desktop #itemDetailPage .detailRibbon > *:not(:last-child) {
+    margin-bottom: 12px !important;
 }
 
 .layout-desktop #itemDetailPage .detailPagePrimaryContent,
 .layout-desktop [dir="ltr"] #itemDetailPage .detailPagePrimaryContent {
-    padding: 4px 3.3% 16px calc(3.3% + 220px) !important;
+    padding: 4px 3.3% 14px calc(3.3% + 220px) !important;
     margin: 0 !important;
 }
 
 #itemDetailPage .detailImageContainer .cardScalable {
-    border: 2px solid var(--p5-white) !important;
-    border-radius: 2px !important;
-    box-shadow: 6px 6px 0 var(--p5-red) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72) !important;
 }
 
-/* Real inline ClearLogo sitting right in the Show/Movie title slot */
+/* Inline ClearLogo inside title slot */
 .p5-detail-logo-wrap {
     margin: 0 0 10px 0;
     min-height: 54px;
@@ -1319,10 +1614,9 @@ a.homeLibraryButton:focus,
     height: auto;
     object-fit: contain;
     object-position: left center;
-    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.32)) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.92));
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.85));
 }
 
-/* Only hide plain text title when real ClearLogo has successfully loaded */
 #itemDetailPage .infoWrapper.p5-has-detail-logo .nameContainer .itemName {
     display: none !important;
 }
@@ -1334,12 +1628,12 @@ a.homeLibraryButton:focus,
     font-family: var(--p5-font-impact) !important;
     font-weight: 400 !important;
     letter-spacing: 0.02em;
-    color: #ffffff !important;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92), 2px 2px 0 rgba(0, 0, 0, 0.85);
+    color: var(--p5-white) !important;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.88);
 }
 
 #itemDetailPage .nameContainer .itemName {
-    font-size: clamp(1.5rem, 2.5vw, 2.15rem) !important;
+    font-size: clamp(1.55rem, 2.5vw, 2.2rem) !important;
     line-height: 1.15 !important;
     margin: 0 0 6px 0 !important;
 }
@@ -1353,16 +1647,16 @@ a.homeLibraryButton:focus,
 }
 
 #itemDetailPage .mediaInfoOfficialRating {
-    background-color: var(--p5-black) !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
     color: var(--p5-white) !important;
-    border: 1.5px solid var(--p5-white) !important;
-    border-radius: 2px !important;
-    box-shadow: 2px 2px 0 var(--p5-red) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
     font-family: var(--p5-font-display) !important;
     font-weight: 700 !important;
     letter-spacing: 0.05em !important;
-    padding: 0.08em 0.45em !important;
-    transform: skewX(-7deg);
+    padding: 1px 7px !important;
+    transform: none !important;
 }
 
 #itemDetailPage .mediaInfoStarRating,
@@ -1371,17 +1665,34 @@ a.homeLibraryButton:focus,
     font-weight: 700 !important;
 }
 
-/* Generous 2-line synopsis collapsed by default, full text when expanded */
+/* Generous 2-line synopsis + left-aligned controls */
 #itemDetailPage .overview {
-    color: #e6e6f2 !important;
+    color: #dcdce8 !important;
     max-width: 68ch;
-    line-height: 1.6 !important;
-    margin: 6px 0 10px 0 !important;
+    line-height: 1.62 !important;
+    margin: 6px 0 8px 0 !important;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+#itemDetailPage .overview-controls {
+    text-align: left !important;
+    margin: 2px 0 8px 0 !important;
+}
+
+#itemDetailPage .overview-controls a,
+#itemDetailPage .overview-expand {
+    color: var(--p5-muted) !important;
+    font-size: 0.86rem !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+}
+
+#itemDetailPage .overview-controls a:hover {
+    color: var(--p5-white) !important;
 }
 
 #itemDetailPage.p5-details-expanded .overview,
@@ -1391,7 +1702,7 @@ a.homeLibraryButton:focus,
     overflow: visible !important;
 }
 
-/* Clean Expandable Toggle — hides secondary metadata clutter cleanly instead of clipping half-tags */
+/* Clean Expandable Toggle */
 #itemDetailPage:not(.p5-details-expanded) .itemTags,
 #itemDetailPage:not(.p5-details-expanded) .itemExternalLinks,
 #itemDetailPage:not(.p5-details-expanded) .itemDetailsGroup {
@@ -1410,29 +1721,30 @@ a.homeLibraryButton:focus,
 .p5-more-info-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
     background-color: rgba(255, 255, 255, 0.08);
-    color: #dcdceb;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    border-radius: 3px;
-    padding: 5px 12px;
-    margin: 4px 0 6px 0;
+    color: #e4e4f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--p5-radius-pill);
+    padding: 6px 14px;
+    margin: 4px 0 8px 0;
     font-family: var(--p5-font-display);
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .p5-more-info-btn:hover {
-    background-color: var(--p5-red);
-    border-color: #ffffff;
-    color: #ffffff;
+    background-color: rgba(230, 0, 18, 0.22);
+    border-color: rgba(230, 0, 18, 0.65);
+    color: var(--p5-white);
 }
 
-/* Crisp frosted silver-white metadata pills (no red-on-black text!) */
+/* Sleek metadata pills */
 #itemDetailPage .itemGenres,
 #itemDetailPage .itemTags,
 #itemDetailPage .itemExternalLinks {
@@ -1445,7 +1757,7 @@ a.homeLibraryButton:focus,
 }
 
 #itemDetailPage .detailsGroupItem .label {
-    color: #a8a8ba !important;
+    color: var(--p5-muted) !important;
     font-family: var(--p5-font-display) !important;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1463,216 +1775,248 @@ a.homeLibraryButton:focus,
 #itemDetailPage .itemExternalLinks a,
 #itemDetailPage .detailsGroupItem .content a {
     display: inline-block;
-    background-color: rgba(255, 255, 255, 0.08) !important;
+    background-color: rgba(255, 255, 255, 0.07) !important;
     color: #e6e6f2 !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    border-radius: 3px !important;
-    padding: 0.12em 0.55em !important;
-    margin: 0.14em 0.24em 0.14em 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: var(--p5-radius-pill) !important;
+    padding: 3px 10px !important;
+    margin: 3px 6px 3px 0 !important;
     font-size: 0.82em;
     text-decoration: none !important;
-    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 #itemDetailPage .itemGenres a:hover,
 #itemDetailPage .itemTags a:hover,
 #itemDetailPage .itemExternalLinks a:hover,
 #itemDetailPage .detailsGroupItem .content a:hover {
-    background-color: var(--p5-red) !important;
-    border-color: var(--p5-white) !important;
-    color: #ffffff !important;
+    background-color: rgba(230, 0, 18, 0.78) !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    color: var(--p5-white) !important;
 }
 
-/* Action Buttons cleanly positioned beneath metadata */
+/* Action Buttons — Primary Play + Compact Muted Utility Squares (explicit margins, NO flex gap!) */
 #itemDetailPage .mainDetailButtons {
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: center !important;
-    gap: 10px !important;
-    margin: 2px 0 4px 0 !important;
+    margin: 4px 0 6px 0 !important;
 }
 
 #itemDetailPage .mainDetailButtons .detailButton {
-    background-color: rgba(12, 12, 18, 0.88) !important;
-    color: var(--p5-white) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.72) !important;
-    border-radius: 2px !important;
-    box-shadow: 3px 3px 0 rgba(230, 0, 18, 0.85) !important;
-    margin-right: 0 !important;
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    padding: 0 !important;
+    margin: 0 10px 8px 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background-color: rgba(255, 255, 255, 0.07) !important;
+    color: #e4e4f0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: var(--p5-radius-md) !important;
+    box-shadow: none !important;
+    transform: none !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease !important;
 }
 
 #itemDetailPage .mainDetailButtons .detailButton:hover {
-    background-color: var(--p5-red) !important;
+    background-color: rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(230, 0, 18, 0.65) !important;
     color: var(--p5-white) !important;
-    border-color: var(--p5-white) !important;
-    box-shadow: 3px 3px 0 var(--p5-white) !important;
-    transform: translate(-1px, -2px);
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 16px rgba(230, 0, 18, 0.24) !important;
+}
+
+#itemDetailPage .mainDetailButtons .btnUserRating[data-isfavorite="true"],
+#itemDetailPage .mainDetailButtons .btnUserRating .ratingbutton-icon-withrating {
+    color: var(--p5-red-bright) !important;
 }
 
 #itemDetailPage .mainDetailButtons .btnPlay,
 #itemDetailPage .mainDetailButtons .btnResume {
-    background-color: var(--p5-red) !important;
+    width: auto !important;
+    min-width: 56px !important;
+    height: 42px !important;
+    padding: 0 18px !important;
+    background: linear-gradient(135deg, #e60012 0%, #c4000f 100%) !important;
     color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    box-shadow: 4px 4px 0 #000000 !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-radius: var(--p5-radius-md) !important;
+    box-shadow: 0 6px 20px rgba(230, 0, 18, 0.40) !important;
     font-family: var(--p5-font-display) !important;
     font-weight: 700 !important;
-    letter-spacing: 0.06em !important;
+    letter-spacing: 0.055em !important;
     text-transform: uppercase !important;
-    transform: skewX(-6deg);
+    transform: none !important;
 }
 
 #itemDetailPage .mainDetailButtons .btnPlay:hover,
 #itemDetailPage .mainDetailButtons .btnResume:hover {
-    background-color: var(--p5-white) !important;
-    color: var(--p5-black) !important;
-    border-color: var(--p5-red) !important;
-    box-shadow: 4px 4px 0 var(--p5-red) !important;
-    transform: skewX(-6deg) translate(-1px, -2px);
+    background: linear-gradient(135deg, #ff1f33 0%, #d80012 100%) !important;
+    border-color: rgba(255, 255, 255, 0.38) !important;
+    box-shadow: 0 10px 26px rgba(230, 0, 18, 0.56) !important;
+    transform: translateY(-2px) !important;
 }
 
-/* Hide redundant single Next Up row when our full inline Episodes Strip is active */
+/* Hide redundant Next Up row when inline Episodes Strip is active */
 #itemDetailPage.p5-has-inline-episodes .nextUpSection {
     display: none !important;
 }
 
-/* Inline Netflix × Crunchyroll Above-the-Fold Episodes Panel */
+/* Auto-hide redundant Seasons grid when 0 or 1 season exists */
+#itemDetailPage.p5-hide-seasons #childrenCollapsible,
+#itemDetailPage.p5-hide-seasons #listChildrenCollapsible {
+    display: none !important;
+}
+
+.p5-episodes-panel.p5-single-season .p5-season-tabs {
+    display: none !important;
+}
+
+/* Inline Episodes Strip — Mounted ABOVE Seasons */
 .p5-episodes-panel {
     position: relative;
     z-index: 3;
-    margin: 24px 3.3% 24px 3.3%;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 24px 0 28px 0;
+}
+
+#itemDetailPage .detailPageSecondaryContainer .p5-episodes-panel {
+    padding-right: 3.3%;
+}
+
+#itemDetailPage > .p5-episodes-panel,
+#itemDetailPage .detailPagePrimaryContainer > .p5-episodes-panel {
+    padding-left: 3.3%;
+    padding-right: 3.3%;
 }
 
 .p5-ep-header {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px 18px;
     margin-bottom: 14px;
 }
 
 .p5-ep-heading {
     display: inline-flex;
     align-items: center;
-    background-color: var(--p5-black);
-    border: 1.5px solid var(--p5-white);
-    border-left: 6px solid var(--p5-red);
-    box-shadow: 3px 3px 0 var(--p5-red);
-    padding: 0.16em 0.7em 0.16em 0.55em;
-    transform: skewX(-7deg);
+    border-left: 3.5px solid var(--p5-red);
+    padding: 2px 0 2px 11px;
+    margin-right: 18px;
     font-family: var(--p5-font-impact);
-    font-size: 1.08rem;
-    color: #ffffff;
+    font-size: 1.18rem;
+    color: var(--p5-white);
 }
 
 .p5-season-tabs {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
     flex: 1 1 auto;
 }
 
 .p5-season-tab {
-    background-color: rgba(16, 16, 22, 0.88);
-    color: #dcdcea;
-    border: 1.5px solid rgba(255, 255, 255, 0.28);
-    border-radius: 2px;
-    padding: 0.34em 0.85em;
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #d6d6e6;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--p5-radius-pill);
+    padding: 6px 14px;
+    margin: 0 8px 6px 0;
     font-family: var(--p5-font-display);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.045em;
     text-transform: uppercase;
     cursor: pointer;
-    transform: skewX(-7deg);
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-.p5-season-tab > span {
-    display: inline-block;
-    transform: skewX(7deg);
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .p5-season-tab:hover {
     background-color: rgba(255, 255, 255, 0.12);
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.72);
+    color: var(--p5-white);
+    border-color: rgba(255, 255, 255, 0.34);
 }
 
 .p5-season-tab.is-active {
-    background-color: var(--p5-red);
-    color: #ffffff;
-    border-color: #ffffff;
-    box-shadow: 3px 3px 0 #000000;
+    background-color: rgba(230, 0, 18, 0.88);
+    color: var(--p5-white);
+    border-color: rgba(255, 255, 255, 0.32);
+    box-shadow: 0 4px 16px rgba(230, 0, 18, 0.34);
 }
 
 .p5-ep-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
 }
 
 .p5-ep-scroll-btn {
     width: 34px;
     height: 34px;
-    background-color: rgba(10, 10, 16, 0.82);
-    color: #ffffff;
-    border: 1.5px solid rgba(255, 255, 255, 0.35);
-    border-radius: 2px;
+    background-color: rgba(255, 255, 255, 0.07);
+    color: var(--p5-white);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50%;
     font-family: var(--p5-font-display);
     font-size: 1.25rem;
     line-height: 1;
     cursor: pointer;
-    transform: skewX(-7deg);
-    transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    margin-left: 8px;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
 }
 
 .p5-ep-scroll-btn:hover {
-    background-color: var(--p5-red);
-    border-color: #ffffff;
-    box-shadow: 2px 2px 0 #ffffff;
+    background-color: rgba(230, 0, 18, 0.85);
+    border-color: rgba(255, 255, 255, 0.38);
+    transform: scale(1.06);
 }
 
 .p5-ep-strip {
     display: flex;
     flex-direction: row;
-    gap: 16px;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x proximity;
-    padding: 4px 2px 14px 2px;
+    padding: 4px 2px 16px 2px;
 }
 
 .p5-ep-empty {
-    color: #cfcfe0;
+    color: var(--p5-muted);
     font-size: 0.92rem;
-    padding: 1.1em 0;
+    padding: 16px 0;
 }
 
 .p5-ep-card {
-    flex: 0 0 260px;
+    flex: 0 0 264px;
     scroll-snap-align: start;
-    background-color: rgba(14, 14, 20, 0.88);
-    border: 1.5px solid rgba(255, 255, 255, 0.16);
-    border-radius: 3px;
+    background-color: rgba(18, 18, 26, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
     overflow: hidden;
     cursor: pointer;
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.p5-ep-card:not(:last-child) {
+    margin-right: 16px;
 }
 
 .p5-ep-card.is-next-up {
-    border-color: var(--p5-red);
-    box-shadow: 0 0 0 1px var(--p5-red), 0 8px 22px rgba(230, 0, 18, 0.28);
+    border-color: rgba(230, 0, 18, 0.78);
+    box-shadow: 0 0 0 1px rgba(230, 0, 18, 0.45), 0 10px 26px rgba(230, 0, 18, 0.22);
 }
 
 .p5-ep-card:hover {
-    border-color: #ffffff;
-    box-shadow: 5px 5px 0 var(--p5-red);
-    transform: translate(-2px, -3px);
+    border-color: rgba(230, 0, 18, 0.85);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(230, 0, 18, 0.5);
+    transform: translateY(-4px) scale(1.02);
 }
 
 .p5-ep-thumb {
@@ -1689,50 +2033,51 @@ a.homeLibraryButton:focus,
     position: absolute;
     top: 8px;
     left: 8px;
-    background-color: rgba(8, 8, 12, 0.9);
-    color: #ffffff;
-    border: 1.5px solid #ffffff;
-    border-left: 4px solid var(--p5-red);
-    padding: 0.12em 0.48em;
+    background-color: rgba(10, 10, 16, 0.84);
+    color: var(--p5-white);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--p5-radius-pill);
+    padding: 2px 9px;
     font-family: var(--p5-font-display);
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    transform: skewX(-7deg);
+    letter-spacing: 0.05em;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     z-index: 2;
 }
 
 .p5-ep-next-badge {
     position: absolute;
     top: 8px;
-    left: 62px;
+    left: 60px;
     background-color: var(--p5-red);
-    color: #ffffff;
-    border: 1.5px solid #ffffff;
-    border-left: 4px solid var(--p5-gold);
-    padding: 0.12em 0.46em;
+    color: var(--p5-white);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: var(--p5-radius-pill);
+    padding: 2px 9px;
     font-family: var(--p5-font-display);
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    transform: skewX(-7deg);
+    letter-spacing: 0.05em;
+    box-shadow: 0 4px 12px rgba(230, 0, 18, 0.48);
     z-index: 2;
 }
 
 .p5-ep-check {
     position: absolute;
     top: 8px;
-    right: 36px;
+    right: 38px;
     width: 22px;
     height: 22px;
-    background-color: var(--p5-black);
+    background-color: rgba(12, 12, 18, 0.88);
     color: var(--p5-gold);
-    border: 1.5px solid var(--p5-gold);
-    border-radius: 2px;
+    border: 1px solid rgba(245, 197, 24, 0.65);
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: 700;
     z-index: 2;
 }
@@ -1741,39 +2086,48 @@ a.homeLibraryButton:focus,
     position: absolute;
     right: 8px;
     bottom: 9px;
-    background-color: rgba(8, 8, 12, 0.86);
+    background-color: rgba(10, 10, 16, 0.82);
     color: #f0f0f8;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    padding: 0.08em 0.38em;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 1px 7px;
     font-family: var(--p5-font-display);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    border-radius: 2px;
+    border-radius: 6px;
     z-index: 2;
 }
 
-.p5-ep-info-btn {
+/* Subtle hover-only overflow button so Episode pages stay out of the way */
+.p5-ep-more-btn {
     position: absolute;
     top: 8px;
     right: 8px;
-    width: 22px;
-    height: 22px;
-    background-color: rgba(8, 8, 12, 0.85);
-    color: #ffffff;
-    border: 1.5px solid rgba(255, 255, 255, 0.55);
-    border-radius: 2px;
-    font-family: var(--p5-font-display);
-    font-size: 0.78rem;
-    font-weight: 700;
+    width: 24px;
+    height: 24px;
+    background-color: rgba(10, 10, 16, 0.84);
+    color: var(--p5-white);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: var(--p5-radius-pill);
+    font-size: 0.9rem;
     line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
+    opacity: 0;
     z-index: 3;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
+    transition: opacity 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
 }
 
-.p5-ep-info-btn:hover {
+.p5-ep-card:hover .p5-ep-more-btn,
+.p5-ep-more-btn:focus {
+    opacity: 0.72;
+}
+
+.p5-ep-more-btn:hover {
+    opacity: 1 !important;
     background-color: var(--p5-red);
-    border-color: #ffffff;
+    border-color: var(--p5-white);
 }
 
 .p5-ep-play-hover {
@@ -1783,31 +2137,37 @@ a.homeLibraryButton:focus,
     bottom: 0;
     left: 0;
     inset: 0;
-    background: rgba(7, 7, 10, 0.38);
+    background: rgba(9, 9, 13, 0.36);
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 0;
-    transition: opacity 0.14s ease;
+    transition: opacity 0.18s ease;
     z-index: 1;
 }
 
 .p5-ep-play-hover > span {
     width: 44px;
     height: 44px;
-    background-color: rgba(230, 0, 18, 0.92);
-    color: #ffffff;
-    border: 2px solid #ffffff;
-    box-shadow: 3px 3px 0 #000000;
+    border-radius: 50%;
+    background-color: rgba(230, 0, 18, 0.9);
+    color: var(--p5-white);
+    border: 1.5px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(230, 0, 18, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.15rem;
-    transform: skewX(-7deg);
+    font-size: 1.05rem;
+    padding-left: 2px;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .p5-ep-card:hover .p5-ep-play-hover {
     opacity: 1;
+}
+
+.p5-ep-card:hover .p5-ep-play-hover > span {
+    transform: scale(1.06);
 }
 
 .p5-ep-progress {
@@ -1815,24 +2175,24 @@ a.homeLibraryButton:focus,
     left: 0;
     right: 0;
     bottom: 0;
-    height: 5px;
-    background-color: rgba(8, 8, 12, 0.92);
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.16);
     z-index: 2;
 }
 
 .p5-ep-progress-bar {
     height: 100%;
     background-color: var(--p5-red);
-    border-right: 2px solid #ffffff;
+    box-shadow: 0 0 10px rgba(230, 0, 18, 0.8);
 }
 
 .p5-ep-meta {
-    padding: 0.58em 0.72em 0.68em 0.72em;
+    padding: 10px 12px 12px 12px;
 }
 
 .p5-ep-title {
-    color: #ffffff;
-    font-size: 0.88rem;
+    color: #f6f6fa;
+    font-size: 0.9rem;
     font-weight: 600;
     line-height: 1.3;
     white-space: nowrap;
@@ -1841,10 +2201,10 @@ a.homeLibraryButton:focus,
 }
 
 .p5-ep-desc {
-    color: #b8b8c8;
-    font-size: 0.76rem;
+    color: var(--p5-muted);
+    font-size: 0.78rem;
     line-height: 1.35;
-    margin-top: 0.2em;
+    margin-top: 3px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1853,71 +2213,68 @@ a.homeLibraryButton:focus,
 #itemDetailPage .detailSection .sectionTitle {
     font-family: var(--p5-font-display) !important;
     font-weight: 700 !important;
-    letter-spacing: 0.055em !important;
+    letter-spacing: 0.05em !important;
     text-transform: uppercase !important;
     color: var(--p5-white) !important;
-    border-left: 4px solid var(--p5-red) !important;
-    padding-left: 0.5em !important;
+    border-left: 3.5px solid var(--p5-red) !important;
+    padding-left: 11px !important;
 }
 
-/* Comic Episode List Cards (fallback/season views) */
+/* Modern Rounded Episode List Rows (fallback / season views) */
 .listItem,
 #itemDetailPage .listItem,
 .listViewContainer .listItem {
-    background-color: rgba(14, 14, 20, 0.88) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
-    border-left: 5px solid rgba(230, 0, 18, 0.58) !important;
-    border-radius: 2px !important;
-    margin-bottom: 0.55em !important;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5) !important;
-    transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease !important;
+    background-color: rgba(18, 18, 26, 0.78) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: var(--p5-radius-md) !important;
+    margin-bottom: 8px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36) !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.18s ease !important;
 }
 
 .listItem:hover,
 #itemDetailPage .listItem:hover,
 .listViewContainer .listItem:hover {
-    background-color: rgba(24, 12, 16, 0.94) !important;
-    border-color: var(--p5-white) !important;
-    border-left-color: var(--p5-red) !important;
-    box-shadow: 5px 5px 0 var(--p5-red) !important;
-    transform: translate(-2px, -2px);
+    background-color: rgba(28, 20, 26, 0.9) !important;
+    border-color: rgba(230, 0, 18, 0.6) !important;
+    transform: translateX(3px);
 }
 
 .listItemImage,
 #itemDetailPage .listItemImage {
-    border: 2px solid rgba(255, 255, 255, 0.35) !important;
-    border-radius: 2px !important;
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: var(--p5-radius-sm) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5) !important;
 }
 
 .listItem .listItemBodyText,
 #itemDetailPage .listItemBodyText {
-    color: var(--p5-white) !important;
+    color: var(--p5-text) !important;
 }
 
 .listItem .secondary,
 #itemDetailPage .listItemBodyText.secondary {
-    color: #cfcfe0 !important;
+    color: var(--p5-muted) !important;
 }
 
 /* Cast & Character Portrait Cards */
 #castContent .cardScalable,
 .personCard .cardScalable {
-    border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
-    border-radius: 2px !important;
-    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.75) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: var(--p5-radius-md) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
 }
 
 #castContent .card:hover .cardScalable,
 .personCard:hover .cardScalable {
-    border-color: var(--p5-white) !important;
-    box-shadow: 5px 5px 0 var(--p5-red) !important;
-    transform: translate(-2px, -3px) !important;
+    border-color: rgba(230, 0, 18, 0.75) !important;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65) !important;
+    transform: translateY(-3px) scale(1.025) !important;
 }
 
-/* --- 10. Video Player OSD, Skip Intro & Up Next Calling Card --- */
+/* --- 10. Video Player OSD, Skip Intro & Up Next --- */
 .osdHeader {
-    background: linear-gradient(180deg, rgba(8, 8, 11, 0.92) 0%, rgba(8, 8, 11, 0.45) 65%, transparent 100%) !important;
+    background: linear-gradient(180deg, rgba(9, 9, 13, 0.9) 0%, rgba(9, 9, 13, 0.42) 65%, transparent 100%) !important;
     padding-bottom: 1.2em !important;
 }
 
@@ -1926,23 +2283,23 @@ a.homeLibraryButton:focus,
     font-family: var(--p5-font-display) !important;
     letter-spacing: 0.04em !important;
     color: var(--p5-white) !important;
-    text-shadow: 2px 2px 0 rgba(230, 0, 18, 0.65), 3px 3px 0 #000000 !important;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85) !important;
 }
 
 .videoOsdBottom {
-    background: linear-gradient(0deg, rgba(8, 8, 11, 0.95) 0%, rgba(20, 4, 8, 0.78) 55%, transparent 100%) !important;
+    background: linear-gradient(0deg, rgba(9, 9, 13, 0.94) 0%, rgba(18, 10, 14, 0.72) 55%, transparent 100%) !important;
     border-top: none !important;
     box-shadow: none !important;
 }
 
 .osdPositionSlider .mdl-slider-background-upper {
-    background-color: rgba(255, 255, 255, 0.34) !important;
+    background-color: rgba(255, 255, 255, 0.28) !important;
 }
 
 .osdPositionSlider .mdl-slider-background-lower,
 .videoOsdBottom .mdl-slider-background-lower {
     background-color: var(--p5-red) !important;
-    box-shadow: 0 0 8px rgba(230, 0, 18, 0.65);
+    box-shadow: 0 0 10px rgba(230, 0, 18, 0.7);
 }
 
 .sliderMarker {
@@ -1951,11 +2308,13 @@ a.homeLibraryButton:focus,
 
 .sliderBubble,
 .chapterThumbContainer {
-    background-color: rgba(8, 8, 11, 0.96) !important;
+    background-color: rgba(14, 14, 22, 0.92) !important;
     color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-radius: 2px !important;
-    box-shadow: 4px 4px 0 var(--p5-red) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: var(--p5-radius-md) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65) !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
 }
 
 .sliderBubbleText,
@@ -1967,55 +2326,59 @@ a.homeLibraryButton:focus,
 
 .osdControls .paper-icon-button-light {
     color: var(--p5-white) !important;
-    transition: color 0.14s ease, transform 0.14s ease !important;
+    border-radius: 50% !important;
+    transition: color 0.16s ease, background-color 0.16s ease, transform 0.16s ease !important;
 }
 
 .osdControls .paper-icon-button-light:hover,
 .osdControls .paper-icon-button-light:focus {
     color: var(--p5-red-bright) !important;
-    background-color: rgba(230, 0, 18, 0.16) !important;
-    transform: scale(1.1);
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    transform: scale(1.08);
 }
 
 /* Audio / Subtitle / Quality Action Menus */
 .actionSheetMenuItem {
-    border-left: 4px solid transparent !important;
-    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
+    border-left: 3px solid transparent !important;
+    border-radius: var(--p5-radius-sm) !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
 }
 
 .actionSheetMenuItem:hover,
 .actionSheetMenuItem:focus {
-    background-color: rgba(230, 0, 18, 0.22) !important;
+    background-color: rgba(230, 0, 18, 0.18) !important;
     border-left-color: var(--p5-red) !important;
     color: var(--p5-white) !important;
 }
 
 .actionSheetMenuItem[data-selected="true"],
 .actionSheetMenuItem.listItem-selected {
-    background-color: var(--p5-red) !important;
+    background-color: rgba(230, 0, 18, 0.85) !important;
     border-left-color: var(--p5-white) !important;
     color: var(--p5-white) !important;
     font-weight: 700 !important;
 }
 
-/* Skip Intro / Skip Segment Buttons */
+/* Skip Intro / Skip Segment Pill Buttons */
 .skip-button,
 button.skip-button,
 .btnSkipSegment,
 .btnSkipIntro {
-    background-color: var(--p5-black) !important;
+    background-color: rgba(14, 14, 22, 0.86) !important;
     color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-left: 7px solid var(--p5-red) !important;
-    border-radius: 2px !important;
-    box-shadow: 5px 5px 0 var(--p5-red) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    border-left: 3.5px solid var(--p5-red) !important;
+    border-radius: var(--p5-radius-md) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6) !important;
     font-family: var(--p5-font-display) !important;
     font-weight: 700 !important;
-    letter-spacing: 0.08em !important;
+    letter-spacing: 0.06em !important;
     text-transform: uppercase !important;
-    padding: 0.55em 1.25em !important;
-    transform: skewX(-8deg) !important;
-    transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease !important;
+    padding: 0.6em 1.3em !important;
+    transform: none !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease !important;
 }
 
 .skip-button:hover,
@@ -2024,72 +2387,65 @@ button.skip-button:hover,
 .btnSkipIntro:hover {
     background-color: var(--p5-red) !important;
     color: var(--p5-white) !important;
-    border-color: var(--p5-white) !important;
-    box-shadow: 5px 5px 0 var(--p5-white) !important;
-    transform: skewX(-8deg) translate(-2px, -2px) !important;
+    border-color: rgba(255, 255, 255, 0.42) !important;
+    box-shadow: 0 12px 30px rgba(230, 0, 18, 0.46) !important;
+    transform: translateY(-2px) !important;
 }
 
-/* Up Next / Next Episode Calling Card */
+/* Up Next Card */
 .upNextContainer,
 .upNextDialog {
-    background-color: rgba(8, 8, 11, 0.94) !important;
+    background-color: rgba(14, 14, 22, 0.9) !important;
     color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-left: 7px solid var(--p5-red) !important;
-    border-radius: 2px !important;
-    box-shadow: 6px 6px 0 var(--p5-red) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-left: 3.5px solid var(--p5-red) !important;
+    border-radius: var(--p5-radius-lg) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72) !important;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
 }
 
-/* --- 11. Unified Small UI Elements, Drawer, Dialogs & Scrollbars --- */
-/* Carousel < > Scroll Buttons */
-.emby-scrollbuttons {
-    gap: 0.35em;
-}
-
+/* --- 11. Unified Modern Rounded Elements, Drawer, Dialogs & Scrollbars --- */
 .emby-scrollbuttons-button,
 .emby-scrollbuttons .paper-icon-button-light {
-    background-color: rgba(8, 8, 11, 0.88) !important;
+    background-color: rgba(255, 255, 255, 0.07) !important;
     color: var(--p5-white) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.72) !important;
-    border-radius: 2px !important;
-    box-shadow: 2px 2px 0 var(--p5-red) !important;
-    transform: skewX(-8deg);
-    margin: 0 0.18em !important;
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+    transform: none !important;
+    margin: 0 0 0 8px !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
 }
 
 .emby-scrollbuttons-button:hover:not(:disabled),
 .emby-scrollbuttons .paper-icon-button-light:hover:not(:disabled) {
-    background-color: var(--p5-red) !important;
-    color: var(--p5-white) !important;
-    border-color: var(--p5-white) !important;
-    box-shadow: 2px 2px 0 var(--p5-white) !important;
+    background-color: rgba(230, 0, 18, 0.85) !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    transform: scale(1.06);
 }
 
 .emby-scrollbuttons-button:disabled,
 .emby-scrollbuttons .paper-icon-button-light:disabled {
-    opacity: 0.28 !important;
-    box-shadow: none !important;
+    opacity: 0.25 !important;
 }
 
 /* A-Z Alphabet Picker Rail */
 .alphaPicker {
-    background-color: rgba(8, 8, 11, 0.78) !important;
-    border-left: 2px solid rgba(230, 0, 18, 0.55) !important;
-    border-radius: 2px !important;
-    padding: 0.25em 0.15em !important;
-}
-
-.alphaPickerRow {
-    gap: 1px;
+    background-color: rgba(12, 12, 18, 0.72) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: var(--p5-radius-md) !important;
+    padding: 4px 2px !important;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
 }
 
 .alphaPickerButton {
-    color: rgba(255, 255, 255, 0.78) !important;
+    color: rgba(255, 255, 255, 0.72) !important;
     font-family: var(--p5-font-display) !important;
     font-weight: 700 !important;
-    border-radius: 2px !important;
-    transition: background-color 0.12s ease, color 0.12s ease, transform 0.12s ease !important;
+    border-radius: 6px !important;
+    transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease !important;
 }
 
 .alphaPickerButton:hover,
@@ -2097,32 +2453,31 @@ button.skip-button:hover,
 .alphaPickerButton.alphaPickerButton-selected {
     background-color: var(--p5-red) !important;
     color: var(--p5-white) !important;
-    border: 1px solid var(--p5-white) !important;
-    box-shadow: 2px 2px 0 #000000 !important;
-    transform: scale(1.12);
+    border: none !important;
+    box-shadow: 0 2px 10px rgba(230, 0, 18, 0.5) !important;
+    transform: scale(1.1);
 }
 
 /* Search Bar & Suggestions */
 .searchFields {
-    margin: 0.6em auto !important;
+    margin: 12px auto !important;
 }
 
 #searchTextInput,
 .searchFields .emby-input {
-    background-color: rgba(8, 8, 11, 0.94) !important;
+    background-color: rgba(16, 16, 24, 0.88) !important;
     color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-left: 6px solid var(--p5-red) !important;
-    border-radius: 2px !important;
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85) !important;
-    padding: 0.65em 0.9em !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-left: 3.5px solid var(--p5-red) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42) !important;
+    padding: 0.68em 1em !important;
 }
 
 #searchTextInput:focus,
 .searchFields .emby-input:focus {
     border-color: var(--p5-red) !important;
-    border-left-color: var(--p5-white) !important;
-    box-shadow: 4px 4px 0 var(--p5-red) !important;
+    box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.38), 0 8px 26px rgba(0, 0, 0, 0.5) !important;
 }
 
 .searchSuggestions {
@@ -2132,110 +2487,103 @@ button.skip-button:hover,
 .searchSuggestionList a,
 .searchSuggestions .listItem-border {
     display: inline-block;
-    background-color: rgba(12, 12, 18, 0.9) !important;
-    color: var(--p5-white) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
-    border-left: 4px solid var(--p5-red) !important;
-    border-radius: 2px !important;
-    padding: 0.35em 0.85em !important;
-    margin: 0.25em !important;
-    transform: skewX(-6deg);
-    transition: background-color 0.14s ease, box-shadow 0.14s ease !important;
+    background-color: rgba(20, 20, 28, 0.86) !important;
+    color: var(--p5-text) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: var(--p5-radius-pill) !important;
+    padding: 6px 14px !important;
+    margin: 4px !important;
+    transform: none !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
 }
 
 .searchSuggestionList a:hover {
-    background-color: var(--p5-red) !important;
-    border-color: var(--p5-white) !important;
-    box-shadow: 3px 3px 0 var(--p5-white) !important;
+    background-color: rgba(230, 0, 18, 0.85) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
     color: var(--p5-white) !important;
 }
 
-/* Filter/Sort Toolbar & Paging */
+/* Filter / Sort Toolbar & Paging (explicit margins for Qt 5.15) */
 .viewSettings,
 .viewControls {
-    color: var(--p5-white) !important;
-}
-
-.libraryPage .MuiStack-root,
-.libraryPage .viewSettings,
-.libraryPage .flex {
-    gap: 8px;
+    color: var(--p5-text) !important;
 }
 
 .libraryPage .MuiButton-contained,
 .libraryPage .emby-button.raised.button-submit {
-    margin-right: 8px !important;
-    padding: 0.42em 1em !important;
-    box-shadow: 3px 3px 0 #000000 !important;
-}
-
-.libraryPage .MuiButtonGroup-root {
-    gap: 8px;
+    margin-right: 10px !important;
+    padding: 0.45em 1.05em !important;
 }
 
 .libraryPage .MuiButtonGroup-grouped {
-    border-radius: 2px !important;
-    margin-right: 0 !important;
+    border-radius: var(--p5-radius-md) !important;
+    margin-right: 8px !important;
 }
 
 .listPaging .btnPreviousPage,
 .listPaging .btnNextPage {
-    background-color: rgba(8, 8, 11, 0.88) !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
     color: var(--p5-white) !important;
-    border: 1.5px solid var(--p5-white) !important;
-    border-radius: 2px !important;
-    box-shadow: 2px 2px 0 var(--p5-red) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+    margin: 0 4px !important;
 }
 
 .listPaging .btnPreviousPage:hover,
 .listPaging .btnNextPage:hover {
     background-color: var(--p5-red) !important;
-    box-shadow: 2px 2px 0 var(--p5-white) !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
 }
 
 .filterIndicator {
     background-color: var(--p5-red) !important;
     color: var(--p5-white) !important;
-    border: 1.5px solid var(--p5-white) !important;
-    box-shadow: 2px 2px 0 #000000 !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    border-radius: 50% !important;
 }
 
 /* Toast Notifications */
 .toast,
 .toastVisible {
-    background-color: rgba(12, 12, 18, 0.97) !important;
+    background-color: rgba(16, 16, 24, 0.94) !important;
     color: var(--p5-white) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
-    border-left: 5px solid var(--p5-red) !important;
-    border-radius: 3px !important;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85) !important;
-    font-family: var(--p5-font-display) !important;
-    letter-spacing: 0.04em !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-left: 3.5px solid var(--p5-red) !important;
+    border-radius: var(--p5-radius-md) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72) !important;
+    font-family: var(--p5-font-body) !important;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
 }
 
 /* Card Hover Overlay Buttons & Selection Box */
 .cardOverlayButton {
     color: var(--p5-white) !important;
-    transition: color 0.12s ease, background-color 0.12s ease, transform 0.12s ease !important;
+    border-radius: 50% !important;
+    transition: color 0.14s ease, background-color 0.14s ease, transform 0.14s ease !important;
 }
 
 .cardOverlayButton:hover {
     color: var(--p5-red-bright) !important;
-    background-color: rgba(8, 8, 11, 0.72) !important;
+    background-color: rgba(10, 10, 16, 0.7) !important;
     transform: scale(1.1);
 }
 
 .itemSelectionPanel {
-    border: 2px solid var(--p5-red) !important;
-    background-color: rgba(230, 0, 18, 0.16) !important;
+    border: 1.5px solid var(--p5-red) !important;
+    border-radius: var(--p5-radius-md) !important;
+    background-color: rgba(230, 0, 18, 0.14) !important;
 }
 
-/* Sleek Obsidian Side Drawer, Dialogs, Context Menus & Action Sheets */
+/* Frosted Obsidian Side Drawer, Dialogs, Context Menus & Action Sheets */
 .mainDrawer {
-    background-color: rgba(11, 11, 16, 0.98) !important;
-    color: var(--p5-white) !important;
-    border-right: 2px solid rgba(255, 255, 255, 0.16) !important;
-    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.85) !important;
+    background-color: rgba(11, 11, 17, 0.96) !important;
+    color: var(--p5-text) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.75) !important;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
 }
 
 .dialog,
@@ -2243,50 +2591,54 @@ button.skip-button:hover,
 .MuiPaper-root.MuiDialog-paper,
 .MuiMenu-paper,
 .MuiPopover-paper {
-    background-color: rgba(12, 12, 18, 0.97) !important;
-    color: var(--p5-white) !important;
-    border: 1px solid rgba(255, 255, 255, 0.20) !important;
-    border-left: 4px solid var(--p5-red) !important;
-    border-radius: 3px !important;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.88) !important;
+    background-color: rgba(16, 16, 24, 0.94) !important;
+    color: var(--p5-text) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: var(--p5-radius-lg) !important;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78) !important;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
 }
 
 .formDialogHeader,
 .actionSheetTitle {
-    background-color: rgba(8, 8, 11, 0.92) !important;
+    background-color: rgba(10, 10, 16, 0.72) !important;
     color: var(--p5-white) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
     font-family: var(--p5-font-display) !important;
     font-weight: 700 !important;
-    letter-spacing: 0.06em !important;
+    letter-spacing: 0.055em !important;
     text-transform: uppercase !important;
 }
 
 .formDialogFooter {
-    background-color: rgba(8, 8, 11, 0.85) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background-color: rgba(10, 10, 16, 0.65) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 .navMenuOption {
-    border-left: 4px solid transparent;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
+    border-left: 3px solid transparent;
+    border-radius: var(--p5-radius-sm);
+    margin: 2px 8px;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .navMenuOption:hover {
-    background-color: rgba(230, 0, 18, 0.18) !important;
+    background-color: rgba(255, 255, 255, 0.07) !important;
     border-left-color: var(--p5-red) !important;
 }
 
 .navMenuOption-selected {
-    background-color: var(--p5-red) !important;
+    background-color: rgba(230, 0, 18, 0.18) !important;
     color: var(--p5-white) !important;
-    border-left: 5px solid var(--p5-white) !important;
+    border-left: 3px solid var(--p5-red) !important;
     font-weight: 700 !important;
 }
 
 /* Loading Spinners & Linear Progress Bars */
 .MuiLinearProgress-root {
-    background-color: rgba(255, 255, 255, 0.16) !important;
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    border-radius: 999px !important;
 }
 
 .MuiLinearProgress-bar {
@@ -2298,142 +2650,224 @@ button.skip-button:hover,
     border-right-color: var(--p5-white) !important;
 }
 
-/* Custom P5R Dark-and-Crimson Scrollbars */
+/* Sleek Dark-and-Crimson Scrollbars */
 * {
-    scrollbar-color: #e60012 #08080b;
+    scrollbar-color: rgba(230, 0, 18, 0.72) #09090d;
     scrollbar-width: thin;
 }
 
 ::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #08080b;
+    background: #09090d;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #e60012;
-    border: 1.5px solid #08080b;
-    border-radius: 2px;
+    background: rgba(230, 0, 18, 0.65);
+    border: 2px solid #09090d;
+    border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #ff1a2c;
+    background: #ff2438;
 }
 
-/* --- 12. Phan-Site Login Screen (Concentric Target Rings + Calling Card) --- */
+/* --- 12. 60fps Crimson-Slash Page Transition & Modern Login Screen --- */
+.p5-page-slash {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.p5-page-slash::before {
+    content: "";
+    position: absolute;
+    top: -12%;
+    left: 0;
+    width: 55vw;
+    height: 124%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(230, 0, 18, 0) 20%,
+        rgba(230, 0, 18, 0.42) 48%,
+        rgba(255, 255, 255, 0.22) 52%,
+        rgba(230, 0, 18, 0) 80%,
+        transparent 100%
+    );
+    transform: translateX(-110%) skewX(-22deg);
+    animation: p5SlashSweep 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes p5SlashSweep {
+    0% { transform: translateX(-110%) skewX(-22deg); opacity: 0.9; }
+    100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+}
+
+.p5-page-enter {
+    animation: p5PageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes p5PageEnter {
+    from { opacity: 0.45; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .p5-page-slash,
+    .p5-page-slash::before {
+        display: none !important;
+        animation: none !important;
+    }
+
+    .p5-page-enter,
+    .p5-hero-btn-fav:hover .p5-svg-heart,
+    .p5-hero-btn-fav.p5-fav-burst .p5-svg-heart,
+    .p5-hero-btn-fav.p5-fav-burst::after {
+        animation: none !important;
+    }
+
+    .p5-blk,
+    .p5-blk-interactive::after,
+    .p5-hero-btn-play::before,
+    .p5-hero-btn-info::before {
+        transition: none !important;
+    }
+}
+
+/* Modern Frosted Obsidian Login Screen */
 #loginPage {
-    background-color: #07070a !important;
+    background-color: #09090d !important;
     background-image:
-        linear-gradient(124deg, transparent 0 12%, rgba(230, 0, 18, 0.24) 12.2% 17%, rgba(255, 255, 255, 0.08) 17.1% 17.5%, transparent 17.6%),
-        linear-gradient(304deg, transparent 0 14%, rgba(158, 0, 12, 0.34) 14.2% 24%, rgba(255, 255, 255, 0.06) 24.1% 24.4%, transparent 24.5%),
-        radial-gradient(circle at 50% 24%, rgba(230, 0, 18, 0.34) 0 42px, transparent 43px 76px, rgba(230, 0, 18, 0.32) 77px 104px, transparent 105px 150px, rgba(230, 0, 18, 0.26) 151px 178px, transparent 179px 226px, rgba(230, 0, 18, 0.19) 227px 254px, transparent 255px 304px, rgba(230, 0, 18, 0.12) 305px 332px, transparent 333px),
-        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.2px) !important;
-    background-size: 100% 100%, 100% 100%, 100% 100%, 18px 18px !important;
-    background-repeat: no-repeat, no-repeat, no-repeat, repeat !important;
+        radial-gradient(circle at 50% 22%, rgba(230, 0, 18, 0.20) 0%, rgba(158, 0, 12, 0.08) 30%, transparent 62%),
+        linear-gradient(126deg, transparent 0% 56%, rgba(255, 255, 255, 0.025) 56.2% 68%, transparent 68.3%),
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1.2px) !important;
+    background-size: 100% 100%, 100% 100%, 22px 22px !important;
+    background-repeat: no-repeat, no-repeat, repeat !important;
 }
 
 #loginPage .manualLoginForm,
 #loginPage .visualLoginForm {
-    background-color: rgba(8, 8, 11, 0.94) !important;
-    border: 2.5px solid var(--p5-white) !important;
-    border-left: 8px solid var(--p5-red) !important;
-    box-shadow: 8px 8px 0 var(--p5-red) !important;
+    background-color: rgba(16, 16, 24, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-top: 3px solid var(--p5-red) !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72) !important;
     padding: 2em !important;
-    border-radius: 2px !important;
-    transform: rotate(-1deg);
-}
-
-#loginPage .manualLoginForm .inputContainer,
-#loginPage .manualLoginForm .checkboxContainer,
-#loginPage .manualLoginForm button {
-    transform: rotate(1deg);
+    border-radius: 16px !important;
+    transform: none;
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
 }
 
 #loginPage .visualLoginForm .cardScalable {
-    border: 2px solid var(--p5-white) !important;
-    box-shadow: 4px 4px 0 var(--p5-red) !important;
-    border-radius: 2px !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5) !important;
+    border-radius: 12px !important;
 }
 
 #loginPage .visualLoginForm .card:hover .cardScalable {
-    border-color: var(--p5-gold) !important;
-    box-shadow: 6px 6px 0 var(--p5-white) !important;
+    border-color: rgba(230, 0, 18, 0.85) !important;
+    box-shadow: 0 12px 28px rgba(230, 0, 18, 0.3) !important;
 }
 
 /* --- 13. Responsive Design — Samsung S25 Ultra / Mobile (.layout-mobile + <= 768px) --- */
 .layout-mobile .p5-hero {
     width: auto;
-    height: auto;
-    min-height: 290px;
-    margin: 0.65em 3.3% 0.9em 3.3%;
-    border: 1.5px solid rgba(255, 255, 255, 0.24);
-    border-radius: 4px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    height: 390px;
+    min-height: 380px;
+    margin: 10px 3.3% 14px 3.3%;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--p5-radius-lg);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
 }
 
 .layout-mobile .p5-hero-scrim {
     background:
-        linear-gradient(0deg, rgba(7, 7, 10, 0.96) 0%, rgba(7, 7, 10, 0.80) 40%, rgba(7, 7, 10, 0.16) 76%, rgba(7, 7, 10, 0.30) 100%),
-        linear-gradient(110deg, rgba(7, 7, 10, 0.55) 0%, transparent 65%);
+        linear-gradient(0deg, rgba(9, 9, 13, 0.96) 0%, rgba(9, 9, 13, 0.76) 44%, rgba(9, 9, 13, 0.14) 76%, rgba(9, 9, 13, 0.42) 100%),
+        linear-gradient(108deg, rgba(9, 9, 13, 0.52) 0%, transparent 66%);
 }
 
 .layout-mobile .p5-hero-content {
     max-width: 100%;
-    justify-content: flex-start !important;
-    padding: 18px 16px 34px 16px;
+    height: 100%;
+    justify-content: space-between !important;
+    padding: 16px 16px 32px 16px;
 }
 
-.layout-mobile .p5-hero-slot-badge,
-.layout-mobile .p5-hero-slot-meta,
-.layout-mobile .p5-hero-slot-ep,
-.layout-mobile .p5-hero-slot-actions {
+.layout-mobile .p5-hero-slot-badge {
     height: auto;
-    min-height: 0;
     margin-bottom: 8px;
 }
 
 .layout-mobile .p5-hero-slot-logo {
     height: auto;
-    min-height: 56px;
-    max-height: 70px;
-    margin-bottom: 10px;
+    min-height: 52px;
+    max-height: 66px;
+}
+
+.layout-mobile .p5-hero-logo {
+    max-width: 72%;
+    max-height: 62px;
+}
+
+.layout-mobile .p5-hero-slot-meta,
+.layout-mobile .p5-hero-slot-ep,
+.layout-mobile .p5-hero-slot-actions {
+    height: auto;
+    min-height: 0;
+}
+
+.layout-mobile .p5-hero-slot-meta,
+.layout-mobile .p5-hero-slot-ep {
+    margin-bottom: 8px;
 }
 
 .layout-mobile .p5-hero-slot-desc {
     display: none;
 }
 
-.layout-mobile .p5-hero-logo {
-    max-width: 74%;
-    max-height: 64px;
-}
-
-.layout-mobile .p5-hero-title {
-    font-size: clamp(1.3rem, 6.2vw, 1.85rem);
-}
-
-.layout-mobile .p5-hero-nav {
-    width: 30px;
+.layout-mobile .p5-hero-btn {
     height: 40px;
-    font-size: 1.1rem;
-    top: 32%;
-    opacity: 0.72;
+    font-size: 0.84rem;
 }
 
-.layout-mobile .p5-hero-prev {
-    left: 6px;
+.layout-mobile .p5-hero-btn:not(:last-child) {
+    margin-right: 8px;
 }
 
-.layout-mobile .p5-hero-next,
-.layout-mobile #p5-hero-lib .p5-hero-next {
-    right: 6px;
+.layout-mobile .p5-hero-btn-play {
+    flex: 1 1 auto;
+    padding: 0 14px;
 }
 
+.layout-mobile .p5-hero-btn-info {
+    flex: 0 0 auto;
+    padding: 0 14px;
+}
+
+.layout-mobile .p5-hero-btn-fav {
+    width: 40px;
+    flex: 0 0 40px;
+    padding: 0;
+}
+
+/* Hide prev/next arrows on mobile so logos stay unobstructed; swipe navigates */
+.layout-mobile .p5-hero-nav {
+    display: none !important;
+}
+
+.layout-mobile .p5-hero-dots,
 .layout-mobile #p5-hero-lib .p5-hero-dots {
-    right: 12px;
+    right: 16px;
+    bottom: 11px;
 }
 
 .layout-mobile #p5-hero-lib .p5-hero-content {
@@ -2442,11 +2876,11 @@ button.skip-button:hover,
 
 .layout-mobile a.homeLibraryButton,
 .layout-mobile .homeLibraryButton {
-    min-width: calc(46% - 0.5em) !important;
+    min-width: calc(46% - 8px) !important;
     flex: 1 1 44% !important;
     min-height: 3.1em !important;
     padding: 0.68em 0.85em !important;
-    margin: 0.28em 0.35em 0.42em 0 !important;
+    margin: 0 8px 8px 0 !important;
 }
 
 .layout-mobile #itemDetailPage .detailImageContainer .card {
@@ -2462,114 +2896,125 @@ button.skip-button:hover,
 }
 
 .layout-mobile .p5-ep-card {
-    flex: 0 0 220px;
+    flex: 0 0 228px;
 }
 
 @media (max-width: 768px) {
     .p5-hero {
         width: auto;
-        height: auto;
-        min-height: 290px;
-        margin: 0.65em 3.3% 0.9em 3.3%;
-        border: 1.5px solid rgba(255, 255, 255, 0.24);
-        border-radius: 4px;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+        height: 390px;
+        min-height: 380px;
+        margin: 10px 3.3% 14px 3.3%;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: var(--p5-radius-lg);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
     }
 
     .p5-hero-scrim {
         background:
-            linear-gradient(0deg, rgba(7, 7, 10, 0.96) 0%, rgba(7, 7, 10, 0.80) 40%, rgba(7, 7, 10, 0.16) 76%, rgba(7, 7, 10, 0.30) 100%),
-            linear-gradient(110deg, rgba(7, 7, 10, 0.55) 0%, transparent 65%);
+            linear-gradient(0deg, rgba(9, 9, 13, 0.96) 0%, rgba(9, 9, 13, 0.76) 44%, rgba(9, 9, 13, 0.14) 76%, rgba(9, 9, 13, 0.42) 100%),
+            linear-gradient(108deg, rgba(9, 9, 13, 0.52) 0%, transparent 66%);
     }
 
     .p5-hero-content {
         max-width: 100%;
-        justify-content: flex-start !important;
-        padding: 18px 16px 34px 16px;
+        height: 100%;
+        justify-content: space-between !important;
+        padding: 16px 16px 32px 16px;
     }
 
-    .p5-hero-slot-badge,
+    .p5-hero-slot-badge {
+        height: auto;
+        margin-bottom: 8px;
+    }
+
+    .p5-hero-badge {
+        font-size: 0.72rem;
+        padding: 3px 10px;
+    }
+
+    .p5-hero-slot-logo {
+        height: auto;
+        min-height: 52px;
+        max-height: 66px;
+    }
+
+    .p5-hero-logo {
+        max-width: 72%;
+        max-height: 62px;
+    }
+
+    .p5-hero-title {
+        font-size: clamp(1.32rem, 6.2vw, 1.88rem);
+    }
+
     .p5-hero-slot-meta,
     .p5-hero-slot-ep,
     .p5-hero-slot-actions {
         height: auto;
         min-height: 0;
-        margin-bottom: 8px;
     }
 
-    .p5-hero-slot-logo {
-        height: auto;
-        min-height: 56px;
-        max-height: 70px;
-        margin-bottom: 10px;
+    .p5-hero-slot-meta,
+    .p5-hero-slot-ep {
+        margin-bottom: 8px;
     }
 
     .p5-hero-slot-desc {
         display: none;
     }
 
-    .p5-hero-badge {
-        font-size: 0.72rem;
-        padding: 0.16em 0.6em;
+    .p5-hero-meta {
+        font-size: 0.78rem;
     }
 
-    .p5-hero-logo {
-        max-width: 74%;
-        max-height: 64px;
-    }
-
-    .p5-hero-title {
-        font-size: clamp(1.3rem, 6.2vw, 1.85rem);
-        text-shadow: 2px 2px 0 var(--p5-red), 3px 3px 0 #000000;
+    .p5-hero-meta > *:not(:last-child) {
+        margin-right: 8px;
     }
 
     .p5-hero-ep-sub {
-        font-size: 0.82rem;
-        padding: 0.12em 0.5em;
-    }
-
-    .p5-hero-meta {
-        font-size: 0.78rem;
-        gap: 0.4em;
+        font-size: 0.8rem;
+        padding: 3px 10px;
     }
 
     .p5-hero-actions {
         width: 100%;
-        gap: 0.45em;
-        margin-top: 0;
     }
 
     .p5-hero-btn {
-        font-size: 0.82rem;
-        padding: 0.48em 0.9em;
+        height: 40px;
+        font-size: 0.84rem;
+    }
+
+    .p5-hero-btn:not(:last-child) {
+        margin-right: 8px;
     }
 
     .p5-hero-btn-play {
         flex: 1 1 auto;
+        padding: 0 14px;
     }
 
-    .p5-hero-nav {
-        width: 30px;
-        height: 40px;
-        font-size: 1.1rem;
-        top: 32%;
-        opacity: 0.72;
+    .p5-hero-btn-info {
+        flex: 0 0 auto;
+        padding: 0 14px;
     }
 
-    .p5-hero-prev {
-        left: 6px;
+    .p5-hero-btn-fav {
+        width: 40px;
+        flex: 0 0 40px;
+        padding: 0;
     }
 
-    .p5-hero-next,
+    .p5-hero-nav,
     #p5-hero-lib .p5-hero-next {
-        right: 6px;
+        display: none !important;
     }
 
     .p5-hero-dots,
     #p5-hero-lib .p5-hero-dots {
-        right: 12px;
-        bottom: 10px;
-        gap: 5px;
+        right: 16px;
+        bottom: 11px;
     }
 
     #p5-hero-lib .p5-hero-content {
@@ -2578,34 +3023,39 @@ button.skip-button:hover,
 
     .p5-hero-dot {
         width: 14px;
-        height: 5px;
+        height: 4px;
+    }
+
+    .p5-hero-dot:not(:last-child) {
+        margin-right: 5px;
     }
 
     .p5-hero-dot.is-active {
-        width: 26px;
+        width: 24px;
     }
 
-    /* MY MEDIA Calling-Card 2x2 Grid on S25 Ultra */
+    /* MY MEDIA 2x2 Frosted Calling-Card Grid on S25 Ultra */
     a.homeLibraryButton,
     .homeLibraryButton {
-        min-width: calc(46% - 0.5em) !important;
+        min-width: calc(46% - 8px) !important;
         flex: 1 1 44% !important;
         min-height: 3.1em !important;
         padding: 0.68em 0.85em !important;
-        margin: 0.28em 0.35em 0.42em 0 !important;
+        margin: 0 8px 8px 0 !important;
     }
 
     .homeLibraryButton .p5-lib-icon,
     .homeLibraryButton .p5-home-lib-icon {
-        width: 1.45em !important;
-        height: 1.45em !important;
+        width: 1.4em !important;
+        height: 1.4em !important;
+        margin-right: 8px !important;
     }
 
     .homeLibraryButton .homeLibraryText {
-        font-size: 0.96rem !important;
+        font-size: 0.94rem !important;
     }
 
-    /* Detail page mobile spacing, backdrop & episode strip */
+    /* Detail page mobile spacing & episode strip */
     .p5-detail-backdrop {
         height: 36vh;
     }
@@ -2627,69 +3077,70 @@ button.skip-button:hover,
         max-height: 62px;
     }
 
-    #itemDetailPage .mainDetailButtons {
-        gap: 0.45em;
-    }
-
     #itemDetailPage .mainDetailButtons .btnPlay,
     #itemDetailPage .mainDetailButtons .btnResume {
-        width: 100%;
+        flex: 1 1 100%;
         justify-content: center;
         margin-right: 0 !important;
-        margin-bottom: 0.35em !important;
+        margin-bottom: 10px !important;
     }
 
     .p5-episodes-panel {
-        margin: 18px 4% 16px 4%;
+        margin: 18px 0 18px 0;
+    }
+
+    #itemDetailPage .detailPageSecondaryContainer .p5-episodes-panel {
+        padding-right: 4%;
+    }
+
+    #itemDetailPage > .p5-episodes-panel,
+    #itemDetailPage .detailPagePrimaryContainer > .p5-episodes-panel {
+        padding-left: 4%;
+        padding-right: 4%;
     }
 
     .p5-ep-card {
-        flex: 0 0 220px;
+        flex: 0 0 228px;
+    }
+
+    .p5-ep-card:not(:last-child) {
+        margin-right: 12px;
     }
 
     .p5-ep-scroll-btn {
         display: none;
     }
 
-    /* Tighten mobile section titles so everything stays on 1 clean line */
+    .p5-ep-more-btn {
+        opacity: 0.65;
+    }
+
     .homeSectionsContainer .section0 > .sectionTitle {
-        margin: 0 0 0.55em 3.3% !important;
-        font-size: 1rem !important;
+        margin: 0 0 10px 3.3% !important;
+        font-size: 1.04rem !important;
     }
 
     .sectionTitleContainer .sectionTitle,
     .sectionTitleContainer .sectionTitleTextButton > .sectionTitle,
     .verticalSection:not(.section0) > .sectionTitle {
-        font-size: 0.96rem !important;
-    }
-
-    .p5-blk-acc,
-    .p5-blk-inv {
-        padding: 0.02em 0.1em;
+        font-size: 0.98rem !important;
     }
 
     #loginPage .manualLoginForm,
     #loginPage .visualLoginForm {
-        padding: 1.35em !important;
-        transform: none;
-    }
-
-    #loginPage .manualLoginForm .inputContainer,
-    #loginPage .manualLoginForm .checkboxContainer,
-    #loginPage .manualLoginForm button {
-        transform: none;
+        padding: 1.4em !important;
     }
 }
 
 /* --- 14. Tablet / Narrow Desktop Tweaks (769px-899px) --- */
 @media (min-width: 769px) and (max-width: 899px) {
     .p5-hero {
-        height: 410px;
-        min-height: 400px;
+        height: 430px;
+        min-height: 420px;
     }
 
     .p5-hero-content {
-        max-width: 80%;
-        padding: 32px 2em 36px clamp(62px, 6%, 80px);
+        max-width: 82%;
+        padding: 26px 24px 32px clamp(60px, 6%, 80px);
     }
 }
