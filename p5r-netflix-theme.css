@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap");
 
 /* ==========================================================================
-   Phantom Stream v4 — Netflix × Persona 5 Royal Theme for Jellyfin 10.11 / 12.x
+   Phantom Stream v5 — Netflix × Persona 5 Royal Theme for Jellyfin 10.11 / 12.x
    Compatible with: Windows Jellyfin Media Player (QtWebEngine), Android S25 Ultra, Web
    Host on GitHub and load via Dashboard -> Branding -> Custom CSS code:
      @import url("https://cdn.jsdelivr.net/gh/jadenl1998-collab/jellyfin-p5r-netflix@main/p5r-netflix-theme.css");
@@ -415,12 +415,12 @@ header .MuiAvatar-root svg {
     color: var(--p5-white) !important;
 }
 
-/* --- 4. BIG CINEMATIC HERO BANNER (Seamless Netflix Fade × Top-Aligned P5R Info) --- */
+/* --- 4. BIG CINEMATIC HERO BANNER (Seamless Netflix Fade × Pixel-Locked 6-Slot Stack) --- */
 .p5-hero {
     position: relative;
     width: 100%;
-    height: clamp(380px, 54vh, 520px);
-    min-height: 350px;
+    height: clamp(446px, 56vh, 535px);
+    min-height: 446px;
     overflow: hidden;
     background-color: #07070a;
     border-bottom: none;
@@ -464,22 +464,31 @@ header .MuiAvatar-root svg {
     pointer-events: none;
     background:
         linear-gradient(0deg, #07070a 0%, rgba(7, 7, 10, 0.88) 14%, rgba(7, 7, 10, 0.35) 36%, transparent 62%),
-        linear-gradient(104deg, rgba(7, 7, 10, 0.94) 0%, rgba(7, 7, 10, 0.78) 34%, rgba(7, 7, 10, 0.22) 66%, transparent 100%);
+        linear-gradient(104deg, rgba(7, 7, 10, 0.94) 0%, rgba(7, 7, 10, 0.78) 36%, rgba(7, 7, 10, 0.22) 68%, transparent 100%);
 }
 
-/* Top-aligned stack so every slide's ClearLogo sits at the exact same height */
+/* Pixel-locked 6-slot stack so logos and action buttons sit identically across slides */
 .p5-hero-content {
     position: relative;
     z-index: 3;
     height: 100%;
-    max-width: min(640px, 68%);
-    padding: 2.5em 2.5% 2em clamp(68px, 6%, 96px);
+    max-width: min(650px, 70%);
+    padding: 40px 3% 44px clamp(74px, 6.2%, 104px);
     display: flex;
     flex-direction: column;
     justify-content: flex-start !important;
     align-items: flex-start;
     box-sizing: border-box;
-    gap: 0.55em;
+    gap: 0;
+}
+
+.p5-hero-slot-badge {
+    height: 28px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    overflow: hidden;
 }
 
 /* Angled P5R comic category badge (e.g. LATEST EPISODE · S01 E11) */
@@ -491,15 +500,16 @@ header .MuiAvatar-root svg {
     color: var(--p5-white);
     border: 2px solid var(--p5-white);
     border-left: 6px solid var(--p5-gold);
-    box-shadow: 4px 4px 0 #000000;
-    padding: 0.18em 0.8em 0.18em 0.65em;
+    box-shadow: 3px 3px 0 #000000;
+    padding: 0.16em 0.8em 0.16em 0.65em;
     transform: skewX(-8deg);
     font-family: var(--p5-font-display);
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    line-height: 1.2;
+    line-height: 1.15;
+    white-space: nowrap;
 }
 
 .p5-hero-badge-inner {
@@ -509,21 +519,21 @@ header .MuiAvatar-root svg {
     transform: skewX(8deg);
 }
 
-/* Fixed-height logo slot so show logos never jump between slides */
-.p5-hero-logo-slot {
-    min-height: 96px;
-    max-height: 112px;
+/* Fixed-height logo slot (Slot 2) so show logos never jump between slides */
+.p5-hero-slot-logo {
+    height: 110px;
+    margin-bottom: 14px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
     width: 100%;
-    margin: 0.1em 0;
+    overflow: hidden;
 }
 
 /* ClearLogo art (Fanart plugin) or bold P5R title fallback */
 .p5-hero-logo {
     max-width: min(390px, 85%);
-    max-height: 106px;
+    max-height: 104px;
     width: auto;
     height: auto;
     object-fit: contain;
@@ -549,7 +559,7 @@ header .MuiAvatar-root svg {
     font-family: var(--p5-font-impact);
     font-size: clamp(1.75rem, 3.6vw, 2.85rem);
     font-weight: 400;
-    line-height: 1.08;
+    line-height: 1.06;
     letter-spacing: 0.02em;
     color: var(--p5-white);
     text-shadow: 3px 3px 0 var(--p5-red), 5px 5px 0 #000000;
@@ -559,54 +569,103 @@ header .MuiAvatar-root svg {
     overflow: hidden;
 }
 
-.p5-hero-ep-sub {
-    margin: 0;
-    font-family: var(--p5-font-body);
-    font-size: clamp(0.88rem, 1.25vw, 1rem);
-    font-weight: 600;
-    color: #f3f3f8;
-    background-color: rgba(8, 8, 12, 0.72);
-    border-left: 4px solid var(--p5-red);
-    padding: 0.18em 0.65em;
-    max-width: 100%;
-    white-space: nowrap;
+/* Slot 3: Rating & Meta row (always populated) */
+.p5-hero-slot-meta {
+    height: 28px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
     overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .p5-hero-meta {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 0.6em;
+    gap: 10px;
     font-family: var(--p5-font-display);
     font-size: 0.94rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     color: #e4e4ee;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 .p5-hero-rating {
     color: var(--p5-gold);
     font-weight: 700;
-    background-color: rgba(8, 8, 11, 0.85);
+    background-color: rgba(8, 8, 11, 0.86);
     border: 1.5px solid var(--p5-gold);
-    padding: 0.04em 0.45em;
+    padding: 0.06em 0.48em;
     transform: skewX(-6deg);
+    white-space: nowrap;
+    line-height: 1.2;
 }
 
 .p5-hero-genre {
     background-color: rgba(255, 255, 255, 0.10);
     border: 1px solid rgba(255, 255, 255, 0.26);
-    padding: 0.05em 0.48em;
-    font-size: 0.82rem;
+    padding: 0.06em 0.5em;
+    font-size: 0.8rem;
     text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+.p5-hero-cert {
+    background-color: rgba(8, 8, 11, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    color: #f0f0f8;
+    padding: 0.06em 0.44em;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+/* Slot 4: Guaranteed 1-line Episode / Watch-State indicator */
+.p5-hero-slot-ep {
+    height: 30px;
+    margin-bottom: 12px;
+    max-width: min(470px, 92%);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+.p5-hero-ep-sub {
+    margin: 0;
+    font-family: var(--p5-font-body);
+    font-size: clamp(0.86rem, 1.2vw, 0.96rem);
+    font-weight: 600;
+    color: #f3f3f8;
+    background-color: rgba(8, 8, 12, 0.76);
+    border-left: 4px solid var(--p5-red);
+    padding: 0.22em 0.7em;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+}
+
+/* Slot 5: Fixed 2-line Description block */
+.p5-hero-slot-desc {
+    height: 46px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    overflow: hidden;
 }
 
 .p5-hero-overview {
-    margin: 0.1em 0 0.25em 0;
-    font-size: clamp(0.84rem, 1.12vw, 0.94rem);
-    line-height: 1.48;
+    margin: 0;
+    font-size: clamp(0.84rem, 1.1vw, 0.93rem);
+    line-height: 1.5;
     color: rgba(255, 255, 255, 0.86);
     max-width: 54ch;
     display: -webkit-box;
@@ -616,12 +675,20 @@ header .MuiAvatar-root svg {
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
+/* Slot 6: Locked Action Button row */
+.p5-hero-slot-actions {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
 .p5-hero-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    gap: 0.65em;
-    margin-top: 0.25em;
+    gap: 10px;
+    margin: 0;
 }
 
 .p5-hero-btn {
@@ -638,6 +705,7 @@ header .MuiAvatar-root svg {
     cursor: pointer;
     border-radius: 2px;
     transform: skewX(-7deg);
+    white-space: nowrap;
     transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
 }
 
@@ -758,8 +826,21 @@ header .MuiAvatar-root svg {
     border-color: var(--p5-white);
 }
 
+/* Library Hero A-Z Jump Rail Clearance */
 #p5-hero-lib {
     margin-top: 0.35em;
+}
+
+#p5-hero-lib .p5-hero-next {
+    right: 54px;
+}
+
+#p5-hero-lib .p5-hero-dots {
+    right: 58px;
+}
+
+#p5-hero-lib .p5-hero-content {
+    padding-right: 70px;
 }
 
 /* --- 5. True P5R Ransom / Cutout Block-Letter Titles --- */
@@ -1164,66 +1245,86 @@ a.homeLibraryButton:focus,
     background-image: none !important;
 }
 
-/* Compact desktop hero & poster so Details + Episodes fit together above the fold */
+/* Hide Jellyfin's misplaced floating top-right logo (JS renders real ClearLogo inline in title slot) */
+#itemDetailPage .detailLogo {
+    display: none !important;
+}
+
+/* Eliminate Jellyfin's giant empty backdrop spacer and broken float:left poster collision */
 .layout-desktop #itemDetailPage .itemBackdrop {
-    height: 15vh !important;
-    min-height: 92px !important;
-    max-height: 155px !important;
-    background-size: cover !important;
-    background-position: center 22% !important;
-    position: relative;
-    z-index: 1;
+    height: 18px !important;
+    min-height: 18px !important;
+    max-height: 18px !important;
     opacity: 0 !important;
 }
 
-.layout-desktop #itemDetailPage .detailLogo {
-    top: 4.5em !important;
-    right: 3.3% !important;
-    width: min(260px, 22vw) !important;
-    height: 82px !important;
-    background-position: right center !important;
-    z-index: 2 !important;
-    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.32)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.92));
+.layout-desktop #itemDetailPage .detailPagePrimaryContainer {
+    position: relative !important;
+    min-height: 295px;
 }
 
-.layout-desktop #itemDetailPage .detailLogo.p5-logo-dark {
-    filter:
-        drop-shadow(1px 0 0 #ffffff)
-        drop-shadow(-1px 0 0 #ffffff)
-        drop-shadow(0 1px 0 #ffffff)
-        drop-shadow(0 -1px 0 #ffffff)
-        drop-shadow(0 0 6px rgba(255, 255, 255, 0.92))
-        drop-shadow(0 4px 14px rgba(0, 0, 0, 0.95)) !important;
+.layout-desktop #itemDetailPage .detailImageContainer {
+    position: static !important;
 }
 
 .layout-desktop #itemDetailPage .detailImageContainer .card {
-    max-width: 175px !important;
-    width: 175px !important;
-    top: -4.2em !important;
-    margin-bottom: -4.2em !important;
+    position: absolute !important;
+    float: none !important;
     left: 3.3% !important;
+    top: 24px !important;
+    width: 176px !important;
+    max-width: 176px !important;
+    margin: 0 !important;
+    z-index: 4 !important;
 }
 
-.layout-desktop #itemDetailPage .detailRibbon {
-    margin-top: -4.2em !important;
+.layout-desktop #itemDetailPage .detailRibbon,
+.layout-desktop [dir="ltr"] #itemDetailPage .detailRibbon {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    margin-top: 0 !important;
     height: auto !important;
-    min-height: 4.5em !important;
-    padding-left: calc(3.3% + 205px) !important;
-    padding-bottom: 0.55em !important;
-    flex-wrap: wrap !important;
-    gap: 0.55em 1.2em !important;
-    align-items: flex-end !important;
+    min-height: 0 !important;
+    padding: 24px 3.3% 12px calc(3.3% + 220px) !important;
+    gap: 12px !important;
 }
 
-.layout-desktop #itemDetailPage .detailPagePrimaryContent {
-    padding-left: calc(3.3% + 205px) !important;
-    padding-top: 0.15em !important;
+.layout-desktop #itemDetailPage .detailPagePrimaryContent,
+.layout-desktop [dir="ltr"] #itemDetailPage .detailPagePrimaryContent {
+    padding: 4px 3.3% 16px calc(3.3% + 220px) !important;
+    margin: 0 !important;
 }
 
 #itemDetailPage .detailImageContainer .cardScalable {
     border: 2px solid var(--p5-white) !important;
     border-radius: 2px !important;
     box-shadow: 6px 6px 0 var(--p5-red) !important;
+}
+
+/* Real inline ClearLogo sitting right in the Show/Movie title slot */
+.p5-detail-logo-wrap {
+    margin: 0 0 10px 0;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.p5-detail-logo {
+    max-width: min(380px, 78%);
+    max-height: 84px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    object-position: left center;
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.32)) drop-shadow(0 4px 14px rgba(0, 0, 0, 0.92));
+}
+
+/* Only hide plain text title when real ClearLogo has successfully loaded */
+#itemDetailPage .infoWrapper.p5-has-detail-logo .nameContainer .itemName {
+    display: none !important;
 }
 
 #itemDetailPage .nameContainer .itemName,
@@ -1240,13 +1341,15 @@ a.homeLibraryButton:focus,
 #itemDetailPage .nameContainer .itemName {
     font-size: clamp(1.5rem, 2.5vw, 2.15rem) !important;
     line-height: 1.15 !important;
+    margin: 0 0 6px 0 !important;
 }
 
 #itemDetailPage .itemMiscInfo {
     color: #e6e6f2 !important;
     font-family: var(--p5-font-display) !important;
-    font-size: 0.96rem !important;
+    font-size: 0.98rem !important;
     letter-spacing: 0.03em !important;
+    margin: 0 !important;
 }
 
 #itemDetailPage .mediaInfoOfficialRating {
@@ -1268,46 +1371,77 @@ a.homeLibraryButton:focus,
     font-weight: 700 !important;
 }
 
-/* Compact 3-line synopsis (expands cleanly on "Show more") */
+/* Generous 2-line synopsis collapsed by default, full text when expanded */
 #itemDetailPage .overview {
-    color: #e2e2ee !important;
-    max-width: 72ch;
-    line-height: 1.5;
-    margin: 0.35em 0 !important;
+    color: #e6e6f2 !important;
+    max-width: 68ch;
+    line-height: 1.6 !important;
+    margin: 6px 0 10px 0 !important;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
 }
 
+#itemDetailPage.p5-details-expanded .overview,
 #itemDetailPage .overview.overview-expanded {
     display: block !important;
     -webkit-line-clamp: unset !important;
     overflow: visible !important;
 }
 
+/* Clean Expandable Toggle — hides secondary metadata clutter cleanly instead of clipping half-tags */
+#itemDetailPage:not(.p5-details-expanded) .itemTags,
+#itemDetailPage:not(.p5-details-expanded) .itemExternalLinks,
+#itemDetailPage:not(.p5-details-expanded) .itemDetailsGroup {
+    display: none !important;
+}
+
+#itemDetailPage.p5-details-expanded .itemTags,
+#itemDetailPage.p5-details-expanded .itemExternalLinks,
+#itemDetailPage.p5-details-expanded .itemDetailsGroup {
+    display: block !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin-top: 10px !important;
+}
+
+.p5-more-info-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #dcdceb;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 3px;
+    padding: 5px 12px;
+    margin: 4px 0 6px 0;
+    font-family: var(--p5-font-display);
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.p5-more-info-btn:hover {
+    background-color: var(--p5-red);
+    border-color: #ffffff;
+    color: #ffffff;
+}
+
 /* Crisp frosted silver-white metadata pills (no red-on-black text!) */
 #itemDetailPage .itemGenres,
 #itemDetailPage .itemTags,
 #itemDetailPage .itemExternalLinks {
-    margin: 0.3em 0 !important;
+    margin: 4px 0 !important;
     color: #e6e6f2 !important;
 }
 
-#itemDetailPage .itemTags {
-    max-height: 2.35em;
-    overflow: hidden;
-}
-
-#itemDetailPage .itemDetailsGroup {
-    max-height: 5.5em;
-    overflow: hidden;
-    margin-top: 0.35em !important;
-}
-
 #itemDetailPage .detailsGroupItem {
-    margin: 0.18em 0 !important;
+    margin: 4px 0 !important;
 }
 
 #itemDetailPage .detailsGroupItem .label {
@@ -1333,9 +1467,9 @@ a.homeLibraryButton:focus,
     color: #e6e6f2 !important;
     border: 1px solid rgba(255, 255, 255, 0.22) !important;
     border-radius: 3px !important;
-    padding: 0.1em 0.5em !important;
-    margin: 0.12em 0.22em 0.12em 0 !important;
-    font-size: 0.8em;
+    padding: 0.12em 0.55em !important;
+    margin: 0.14em 0.24em 0.14em 0 !important;
+    font-size: 0.82em;
     text-decoration: none !important;
     transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
@@ -1349,13 +1483,22 @@ a.homeLibraryButton:focus,
     color: #ffffff !important;
 }
 
+/* Action Buttons cleanly positioned beneath metadata */
+#itemDetailPage .mainDetailButtons {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    margin: 2px 0 4px 0 !important;
+}
+
 #itemDetailPage .mainDetailButtons .detailButton {
     background-color: rgba(12, 12, 18, 0.88) !important;
     color: var(--p5-white) !important;
     border: 1.5px solid rgba(255, 255, 255, 0.72) !important;
     border-radius: 2px !important;
     box-shadow: 3px 3px 0 rgba(230, 0, 18, 0.85) !important;
-    margin-right: 0.4em !important;
+    margin-right: 0 !important;
     transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease !important;
 }
 
@@ -1389,11 +1532,16 @@ a.homeLibraryButton:focus,
     transform: skewX(-6deg) translate(-1px, -2px);
 }
 
+/* Hide redundant single Next Up row when our full inline Episodes Strip is active */
+#itemDetailPage.p5-has-inline-episodes .nextUpSection {
+    display: none !important;
+}
+
 /* Inline Netflix × Crunchyroll Above-the-Fold Episodes Panel */
 .p5-episodes-panel {
     position: relative;
     z-index: 3;
-    margin: 1.05em 3.3% 0.7em 3.3%;
+    margin: 24px 3.3% 24px 3.3%;
 }
 
 .p5-ep-header {
@@ -1401,8 +1549,8 @@ a.homeLibraryButton:focus,
     align-items: center;
     justify-content: flex-start;
     flex-wrap: wrap;
-    gap: 0.65em 1.1em;
-    margin-bottom: 0.75em;
+    gap: 10px 18px;
+    margin-bottom: 14px;
 }
 
 .p5-ep-heading {
@@ -1423,7 +1571,7 @@ a.homeLibraryButton:focus,
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45em;
+    gap: 8px;
     flex: 1 1 auto;
 }
 
@@ -1464,7 +1612,7 @@ a.homeLibraryButton:focus,
 .p5-ep-controls {
     display: flex;
     align-items: center;
-    gap: 0.35em;
+    gap: 6px;
 }
 
 .p5-ep-scroll-btn {
@@ -1491,11 +1639,11 @@ a.homeLibraryButton:focus,
 .p5-ep-strip {
     display: flex;
     flex-direction: row;
-    gap: 0.9em;
+    gap: 16px;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x proximity;
-    padding: 0.25em 0.15em 0.85em 0.15em;
+    padding: 4px 2px 14px 2px;
 }
 
 .p5-ep-empty {
@@ -1514,6 +1662,11 @@ a.homeLibraryButton:focus,
     cursor: pointer;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
     transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.p5-ep-card.is-next-up {
+    border-color: var(--p5-red);
+    box-shadow: 0 0 0 1px var(--p5-red), 0 8px 22px rgba(230, 0, 18, 0.28);
 }
 
 .p5-ep-card:hover {
@@ -1543,6 +1696,23 @@ a.homeLibraryButton:focus,
     padding: 0.12em 0.48em;
     font-family: var(--p5-font-display);
     font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    transform: skewX(-7deg);
+    z-index: 2;
+}
+
+.p5-ep-next-badge {
+    position: absolute;
+    top: 8px;
+    left: 62px;
+    background-color: var(--p5-red);
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    border-left: 4px solid var(--p5-gold);
+    padding: 0.12em 0.46em;
+    font-family: var(--p5-font-display);
+    font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     transform: skewX(-7deg);
@@ -1986,6 +2156,28 @@ button.skip-button:hover,
     color: var(--p5-white) !important;
 }
 
+.libraryPage .MuiStack-root,
+.libraryPage .viewSettings,
+.libraryPage .flex {
+    gap: 8px;
+}
+
+.libraryPage .MuiButton-contained,
+.libraryPage .emby-button.raised.button-submit {
+    margin-right: 8px !important;
+    padding: 0.42em 1em !important;
+    box-shadow: 3px 3px 0 #000000 !important;
+}
+
+.libraryPage .MuiButtonGroup-root {
+    gap: 8px;
+}
+
+.libraryPage .MuiButtonGroup-grouped {
+    border-radius: 2px !important;
+    margin-right: 0 !important;
+}
+
 .listPaging .btnPreviousPage,
 .listPaging .btnNextPage {
     background-color: rgba(8, 8, 11, 0.88) !important;
@@ -2011,15 +2203,14 @@ button.skip-button:hover,
 /* Toast Notifications */
 .toast,
 .toastVisible {
-    background-color: rgba(8, 8, 11, 0.96) !important;
+    background-color: rgba(12, 12, 18, 0.97) !important;
     color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-left: 7px solid var(--p5-red) !important;
-    border-radius: 2px !important;
-    box-shadow: 5px 5px 0 var(--p5-red) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-left: 5px solid var(--p5-red) !important;
+    border-radius: 3px !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85) !important;
     font-family: var(--p5-font-display) !important;
     letter-spacing: 0.04em !important;
-    transform: skewX(-5deg);
 }
 
 /* Card Hover Overlay Buttons & Selection Box */
@@ -2039,23 +2230,32 @@ button.skip-button:hover,
     background-color: rgba(230, 0, 18, 0.16) !important;
 }
 
-/* Comic-Cutout Side Drawer, Dialogs & Action Sheets */
-.mainDrawer,
+/* Sleek Obsidian Side Drawer, Dialogs, Context Menus & Action Sheets */
+.mainDrawer {
+    background-color: rgba(11, 11, 16, 0.98) !important;
+    color: var(--p5-white) !important;
+    border-right: 2px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.85) !important;
+}
+
 .dialog,
 .actionSheet,
-.MuiPaper-root.MuiDialog-paper {
-    background-color: var(--p5-panel) !important;
+.MuiPaper-root.MuiDialog-paper,
+.MuiMenu-paper,
+.MuiPopover-paper {
+    background-color: rgba(12, 12, 18, 0.97) !important;
     color: var(--p5-white) !important;
-    border: 2px solid var(--p5-white) !important;
-    border-radius: 2px !important;
-    box-shadow: 6px 6px 0 var(--p5-red) !important;
+    border: 1px solid rgba(255, 255, 255, 0.20) !important;
+    border-left: 4px solid var(--p5-red) !important;
+    border-radius: 3px !important;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.88) !important;
 }
 
 .formDialogHeader,
 .actionSheetTitle {
     background-color: rgba(8, 8, 11, 0.92) !important;
     color: var(--p5-white) !important;
-    border-bottom: 2px solid var(--p5-red) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
     font-family: var(--p5-font-display) !important;
     font-weight: 700 !important;
     letter-spacing: 0.06em !important;
@@ -2064,7 +2264,7 @@ button.skip-button:hover,
 
 .formDialogFooter {
     background-color: rgba(8, 8, 11, 0.85) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
 .navMenuOption {
@@ -2167,7 +2367,7 @@ button.skip-button:hover,
 .layout-mobile .p5-hero {
     width: auto;
     height: auto;
-    min-height: 280px;
+    min-height: 290px;
     margin: 0.65em 3.3% 0.9em 3.3%;
     border: 1.5px solid rgba(255, 255, 255, 0.24);
     border-radius: 4px;
@@ -2183,13 +2383,27 @@ button.skip-button:hover,
 .layout-mobile .p5-hero-content {
     max-width: 100%;
     justify-content: flex-start !important;
-    padding: 1.6em 1.1em 2.2em 1.1em;
-    gap: 0.42em;
+    padding: 18px 16px 34px 16px;
 }
 
-.layout-mobile .p5-hero-logo-slot {
-    min-height: 54px;
-    max-height: 68px;
+.layout-mobile .p5-hero-slot-badge,
+.layout-mobile .p5-hero-slot-meta,
+.layout-mobile .p5-hero-slot-ep,
+.layout-mobile .p5-hero-slot-actions {
+    height: auto;
+    min-height: 0;
+    margin-bottom: 8px;
+}
+
+.layout-mobile .p5-hero-slot-logo {
+    height: auto;
+    min-height: 56px;
+    max-height: 70px;
+    margin-bottom: 10px;
+}
+
+.layout-mobile .p5-hero-slot-desc {
+    display: none;
 }
 
 .layout-mobile .p5-hero-logo {
@@ -2199,10 +2413,6 @@ button.skip-button:hover,
 
 .layout-mobile .p5-hero-title {
     font-size: clamp(1.3rem, 6.2vw, 1.85rem);
-}
-
-.layout-mobile .p5-hero-overview {
-    display: none;
 }
 
 .layout-mobile .p5-hero-nav {
@@ -2217,8 +2427,17 @@ button.skip-button:hover,
     left: 6px;
 }
 
-.layout-mobile .p5-hero-next {
+.layout-mobile .p5-hero-next,
+.layout-mobile #p5-hero-lib .p5-hero-next {
     right: 6px;
+}
+
+.layout-mobile #p5-hero-lib .p5-hero-dots {
+    right: 12px;
+}
+
+.layout-mobile #p5-hero-lib .p5-hero-content {
+    padding-right: 16px;
 }
 
 .layout-mobile a.homeLibraryButton,
@@ -2230,6 +2449,18 @@ button.skip-button:hover,
     margin: 0.28em 0.35em 0.42em 0 !important;
 }
 
+.layout-mobile #itemDetailPage .detailImageContainer .card {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+}
+
+.layout-mobile #itemDetailPage .detailRibbon,
+.layout-mobile #itemDetailPage .detailPagePrimaryContent {
+    padding-left: 4% !important;
+    padding-right: 4% !important;
+}
+
 .layout-mobile .p5-ep-card {
     flex: 0 0 220px;
 }
@@ -2238,7 +2469,7 @@ button.skip-button:hover,
     .p5-hero {
         width: auto;
         height: auto;
-        min-height: 280px;
+        min-height: 290px;
         margin: 0.65em 3.3% 0.9em 3.3%;
         border: 1.5px solid rgba(255, 255, 255, 0.24);
         border-radius: 4px;
@@ -2254,18 +2485,32 @@ button.skip-button:hover,
     .p5-hero-content {
         max-width: 100%;
         justify-content: flex-start !important;
-        padding: 1.6em 1.1em 2.2em 1.1em;
-        gap: 0.42em;
+        padding: 18px 16px 34px 16px;
+    }
+
+    .p5-hero-slot-badge,
+    .p5-hero-slot-meta,
+    .p5-hero-slot-ep,
+    .p5-hero-slot-actions {
+        height: auto;
+        min-height: 0;
+        margin-bottom: 8px;
+    }
+
+    .p5-hero-slot-logo {
+        height: auto;
+        min-height: 56px;
+        max-height: 70px;
+        margin-bottom: 10px;
+    }
+
+    .p5-hero-slot-desc {
+        display: none;
     }
 
     .p5-hero-badge {
         font-size: 0.72rem;
         padding: 0.16em 0.6em;
-    }
-
-    .p5-hero-logo-slot {
-        min-height: 54px;
-        max-height: 68px;
     }
 
     .p5-hero-logo {
@@ -2288,14 +2533,10 @@ button.skip-button:hover,
         gap: 0.4em;
     }
 
-    .p5-hero-overview {
-        display: none;
-    }
-
     .p5-hero-actions {
         width: 100%;
         gap: 0.45em;
-        margin-top: 0.25em;
+        margin-top: 0;
     }
 
     .p5-hero-btn {
@@ -2319,14 +2560,20 @@ button.skip-button:hover,
         left: 6px;
     }
 
-    .p5-hero-next {
+    .p5-hero-next,
+    #p5-hero-lib .p5-hero-next {
         right: 6px;
     }
 
-    .p5-hero-dots {
+    .p5-hero-dots,
+    #p5-hero-lib .p5-hero-dots {
         right: 12px;
         bottom: 10px;
         gap: 5px;
+    }
+
+    #p5-hero-lib .p5-hero-content {
+        padding-right: 16px;
     }
 
     .p5-hero-dot {
@@ -2363,6 +2610,23 @@ button.skip-button:hover,
         height: 36vh;
     }
 
+    #itemDetailPage .detailImageContainer .card {
+        position: relative !important;
+        left: auto !important;
+        top: auto !important;
+    }
+
+    #itemDetailPage .detailRibbon,
+    #itemDetailPage .detailPagePrimaryContent {
+        padding-left: 4% !important;
+        padding-right: 4% !important;
+    }
+
+    .p5-detail-logo {
+        max-width: 78%;
+        max-height: 62px;
+    }
+
     #itemDetailPage .mainDetailButtons {
         gap: 0.45em;
     }
@@ -2376,7 +2640,7 @@ button.skip-button:hover,
     }
 
     .p5-episodes-panel {
-        margin: 0.85em 4% 0.65em 4%;
+        margin: 18px 4% 16px 4%;
     }
 
     .p5-ep-card {
@@ -2420,11 +2684,12 @@ button.skip-button:hover,
 /* --- 14. Tablet / Narrow Desktop Tweaks (769px-899px) --- */
 @media (min-width: 769px) and (max-width: 899px) {
     .p5-hero {
-        height: 360px;
+        height: 410px;
+        min-height: 400px;
     }
 
     .p5-hero-content {
-        max-width: 78%;
-        padding: 2em 2em 1.8em clamp(62px, 6%, 80px);
+        max-width: 80%;
+        padding: 32px 2em 36px clamp(62px, 6%, 80px);
     }
 }

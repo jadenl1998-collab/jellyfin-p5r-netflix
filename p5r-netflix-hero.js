@@ -1,20 +1,22 @@
 /* ==========================================================================
-   Phantom Stream v4 — Netflix × Persona 5 Royal Hero & UI Enhancer
+   Phantom Stream v5 — Netflix × Persona 5 Royal Hero & UI Enhancer
    ES2019-compatible (safe for Windows Jellyfin Media Player QtWebEngine,
    official Android Jellyfin app on S25 Ultra, and modern web browsers).
 
    Features:
    - Normalized hash (#, #!, #/, #!/) and pathname (/web/) routing for
      Jellyfin 10.11 / 12.x and Android WebView compatibility
-   - Custom inline SVG P5R Phantom Emblem replacing default Jellyfin logo
+   - Jellyfin × P5R hybrid inline SVG emblem preserving Jellyfin's silhouette
    - Detail-only backdrop guard (body.p5-allow-backdrop) + cinematic show
      artwork backdrop on Detail pages even when Backdrops toggle is off
    - Rotating Hero Banner on Home page & active Library tabs:
-       * Top-aligned layout with fixed logo slot so logos stay level
+       * Pixel-locked 6-slot stack so buttons never jump between slides
+       * Smart watch-state 1-liners (Resume / Watch Again / Not Yet Watched)
        * Automatic dark-logo luminance detector adds a crisp manga white outline
        * TV / Series libraries show the LATEST UPDATED EPISODE per series
-   - Inline Netflix × Crunchyroll above-the-fold Series Episodes Panel
-     (Season tabs + 16:9 horizontal Episode strip + Play-first UX)
+   - Show Detail Page upgrade: real inline ClearLogo in title slot, expandable
+     details & tags toggle, generous margins, and above-the-fold Season Tabs
+     + 16:9 Horizontal Episode Strip with NEXT UP highlight
    - Auto-deduplicates Continue Watching to highest SxxExx unfinished episode
    - P5R calling-card block-letter styling for ASCII-only UI section headings
    - Custom inline SVG P5R library icons in Jellyfin 12 MUI top bar, legacy
@@ -357,10 +359,29 @@
         return '';
     }
 
+    function trimOneLine(text, maxChars) {
+        var clean = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!clean || clean.length <= maxChars) {
+            return clean;
+        }
+        var cut = clean.slice(0, maxChars - 1);
+        var lastSpace = cut.lastIndexOf(' ');
+        if (lastSpace > Math.floor(maxChars * 0.55)) {
+            cut = cut.slice(0, lastSpace);
+        }
+        return cut.replace(/[,;:\-–—\s]+$/, '') + '…';
+    }
+
     /* --- Transform Raw Jellyfin Item into Hero Slide --- */
     function toSlide(item, mode, libName) {
         var isEpisode = item.Type === 'Episode';
         var title = isEpisode ? (item.SeriesName || item.Name || '') : (item.Name || '');
+        var ud = item.UserData || {};
+        var posTicks = typeof ud.PlaybackPositionTicks === 'number' ? ud.PlaybackPositionTicks : 0;
+        var pct = typeof ud.PlayedPercentage === 'number' ? Math.round(ud.PlayedPercentage) : 0;
+        var isStarted = posTicks > 0 || (pct > 0 && pct < 100);
+        var isPlayed = !!ud.Played;
+        var unplayedCount = typeof ud.UnplayedItemCount === 'number' ? ud.UnplayedItemCount : -1;
         var epSub = '';
         var badge = '';
         var playId = item.Id;
@@ -377,17 +398,68 @@
             } else if (typeof e === 'number') {
                 code = 'EP ' + pad2(e);
             }
-            badge = code ? ('LATEST EPISODE · ' + code) : 'LATEST EPISODE';
-            epSub = (code ? (code + ' — ') : '') + (item.Name || '');
-            playLabel = 'Play Latest';
+            var epName = trimOneLine(item.Name || '', 42);
+            if (isStarted) {
+                badge = code ? ('RESUME · ' + code) : 'RESUME WATCHING';
+                epSub = trimOneLine('RESUME · ' + (code ? (code + (epName ? ' — ' + epName : '')) : (epName || 'Continue episode')) + (pct > 0 ? (' · ' + pct + '%') : ''), 58);
+                playLabel = 'Resume';
+            } else if (isPlayed) {
+                badge = 'WATCH AGAIN';
+                epSub = trimOneLine('WATCH AGAIN · ' + (code || 'Latest') + (epName ? ' — ' + epName : ''), 58);
+                playLabel = 'Watch Again';
+            } else {
+                badge = code ? ('LATEST EPISODE · ' + code) : 'LATEST EPISODE';
+                epSub = trimOneLine('LATEST · ' + (code || 'New') + (epName ? ' — ' + epName : ''), 58);
+                playLabel = 'Play Latest';
+            }
         } else if (mode === 'movie') {
-            badge = libName ? ('NEW IN ' + libName.toUpperCase()) : 'NEW ARRIVAL';
-            playLabel = 'Play Movie';
+            if (isStarted) {
+                badge = libName ? ('RESUME · ' + libName.toUpperCase()) : 'RESUME MOVIE';
+                epSub = pct > 0 ? ('RESUME · ' + pct + '% Watched') : 'RESUME · In Progress';
+                playLabel = 'Resume';
+            } else if (isPlayed) {
+                badge = 'WATCH AGAIN';
+                epSub = 'WATCH AGAIN · Completed Film';
+                playLabel = 'Watch Again';
+            } else {
+                badge = libName ? ('NEW IN ' + libName.toUpperCase()) : 'NEW ARRIVAL';
+                epSub = 'NOT YET WATCHED · Ready to Stream';
+                playLabel = 'Play Movie';
+            }
         } else {
-            badge = libName ? ('FEATURED · ' + libName.toUpperCase()) : 'FEATURED PICK';
+            if (isStarted) {
+                badge = libName ? ('RESUME · ' + libName.toUpperCase()) : 'RESUME SERIES';
+                epSub = pct > 0 ? ('RESUME · ' + pct + '% Watched') : 'RESUME · Continue Watching';
+                playLabel = 'Resume';
+            } else if (isPlayed || unplayedCount === 0) {
+                badge = 'WATCH AGAIN';
+                epSub = 'WATCH AGAIN · Completed Series';
+                playLabel = 'Watch Again';
+            } else if (unplayedCount > 0) {
+                badge = libName ? ('FEATURED · ' + libName.toUpperCase()) : 'FEATURED PICK';
+                epSub = 'NOT YET WATCHED · Start from Episode 1';
+                playLabel = 'Start Watching';
+            } else {
+                badge = libName ? ('FEATURED · ' + libName.toUpperCase()) : 'FEATURED PICK';
+                epSub = 'START WATCHING · Ready from Episode 1';
+                playLabel = 'Start Watching';
+            }
         }
 
-        var isFav = !!(item.UserData && item.UserData.IsFavorite);
+        var ratingText = 'FEATURED';
+        if (typeof item.CommunityRating === 'number' && item.CommunityRating > 0) {
+            ratingText = item.CommunityRating.toFixed(1);
+        } else if (item.ProductionYear && item.ProductionYear >= 2025) {
+            ratingText = 'NEW';
+        }
+
+        var officialRating = item.OfficialRating ? trimOneLine(item.OfficialRating, 10) : '';
+        var overview = item.Overview ? String(item.Overview).replace(/\s+/g, ' ').trim() : '';
+        if (!overview) {
+            overview = 'Jump right in or open Details for full episodes and info.';
+        }
+
+        var isFav = !!ud.IsFavorite;
         var favTargetId = isEpisode ? (item.SeriesId || item.Id) : item.Id;
 
         return {
@@ -401,8 +473,9 @@
             badge: badge,
             playLabel: playLabel,
             infoLabel: infoLabel,
-            overview: item.Overview || '',
-            rating: item.CommunityRating ? item.CommunityRating.toFixed(1) : '',
+            overview: overview,
+            rating: ratingText,
+            officialRating: officialRating,
             year: item.ProductionYear ? String(item.ProductionYear) : '',
             genres: (item.Genres || []).slice(0, 2),
             backdropUrl: buildBackdropUrl(item),
@@ -427,7 +500,7 @@
     /* --- Data Fetchers --- */
     function fetchHomeSlides() {
         var uid = getUserId();
-        var fields = 'Overview,Genres,CommunityRating,ProductionYear,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,ImageTags,BackdropImageTags,ParentBackdropImageTags,ParentBackdropItemId,ParentLogoItemId,ParentLogoImageTag';
+        var fields = 'Overview,Genres,CommunityRating,OfficialRating,ProductionYear,RunTimeTicks,UserData,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,ImageTags,BackdropImageTags,ParentBackdropImageTags,ParentBackdropItemId,ParentLogoItemId,ParentLogoImageTag';
         return getJSON('Users/' + uid + '/Items/Latest', {
             Limit: 16,
             Fields: fields
@@ -456,7 +529,7 @@
 
     function fetchTvLibrarySlides(lib) {
         var uid = getUserId();
-        var epFields = 'Overview,Genres,CommunityRating,ProductionYear,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,ImageTags,ParentBackdropImageTags,ParentBackdropItemId,ParentLogoItemId,ParentLogoImageTag';
+        var epFields = 'Overview,Genres,CommunityRating,OfficialRating,ProductionYear,RunTimeTicks,UserData,SeriesName,SeriesId,ParentIndexNumber,IndexNumber,ImageTags,ParentBackdropImageTags,ParentBackdropItemId,ParentLogoItemId,ParentLogoImageTag';
         return getJSON('Users/' + uid + '/Items', {
             ParentId: lib.id,
             IncludeItemTypes: 'Episode',
@@ -509,7 +582,7 @@
 
     function fetchMovieLibrarySlides(lib) {
         var uid = getUserId();
-        var fields = 'Overview,Genres,CommunityRating,ProductionYear,ImageTags,BackdropImageTags';
+        var fields = 'Overview,Genres,CommunityRating,OfficialRating,ProductionYear,RunTimeTicks,UserData,ImageTags,BackdropImageTags';
         return getJSON('Users/' + uid + '/Items', {
             ParentId: lib.id,
             IncludeItemTypes: 'Movie',
@@ -641,16 +714,22 @@
         }
     }
 
-    var BRAND_EMBLEM_SVG =
-        '<svg class="p5-brand-emblem" viewBox="0 0 32 32" aria-hidden="true">' +
-        '<polygon points="16,2 30,10 26,26 16,30 6,26 2,10" fill="#e60012" stroke="#ffffff" stroke-width="2"/>' +
-        '<polygon points="6,13 13,11 15,16 11,18 6,16" fill="#08080b"/>' +
-        '<polygon points="26,13 19,11 17,16 21,18 26,16" fill="#08080b"/>' +
-        '<polygon points="16,6 17.6,10 21.5,10 18.4,12.4 19.6,16 16,13.6 12.4,16 13.6,12.4 10.5,10 14.4,10" fill="#ffffff"/>' +
-        '<polygon points="13,22 16,20.5 19,22 16,25" fill="#ffffff"/>' +
-        '</svg>';
+    function buildJellyfinP5Emblem(clipId) {
+        return (
+            '<svg class="p5-brand-emblem" viewBox="0 0 32 32" aria-hidden="true">' +
+            '<defs><clipPath id="' + clipId + '">' +
+            '<path d="M16 2.5c-2.6 0-12.6 18-11.2 21.8 1.2 3.3 21.2 3.3 22.4 0C28.6 20.5 18.6 2.5 16 2.5z"/>' +
+            '</clipPath></defs>' +
+            '<path d="M16 2.5c-2.6 0-12.6 18-11.2 21.8 1.2 3.3 21.2 3.3 22.4 0C28.6 20.5 18.6 2.5 16 2.5z" fill="#08080b" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="round"/>' +
+            '<polygon points="0,19 32,7 32,32 0,32" fill="#e60012" clip-path="url(#' + clipId + ')"/>' +
+            '<path d="M16 10.6c-1.4 0-6 8.3-5.3 10.1.6 1.5 10 1.5 10.6 0 .7-1.8-3.9-10.1-5.3-10.1z" fill="#ffffff"/>' +
+            '<path d="M16 15.2c-.6 0-2.5 3.3-2.2 4 .2.6 4.2.6 4.4 0 .3-.7-1.6-4-2.2-4z" fill="#e60012"/>' +
+            '<path d="M25.8 3.2l.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z" fill="#ffffff"/>' +
+            '</svg>'
+        );
+    }
 
-    /* --- Custom P5R Brand Emblem (Replaces Default Jellyfin Triangle Logo) --- */
+    /* --- Jellyfin × P5R Brand Emblem (Preserves Jellyfin Silhouette with P5R Cutout Style) --- */
     function decorateHeaderBrandAndNav() {
         var brandLinks = document.querySelectorAll(
             'header a[href="#/"], header a[href="/"], header a[href="#/home"], header a[href="/home"], header a.MuiButton-sizeLarge, .MuiDrawer-root a[href="#/"], .MuiDrawer-root a[href="/"]'
@@ -670,7 +749,7 @@
                 continue;
             }
             var holder = document.createElement('span');
-            holder.innerHTML = BRAND_EMBLEM_SVG;
+            holder.innerHTML = buildJellyfinP5Emblem('p5-jf-clip-' + i);
             var svgNode = holder.firstChild;
             if (svgNode && img.parentNode) {
                 img.parentNode.replaceChild(svgNode, img);
@@ -908,8 +987,9 @@
         }
 
         var metaParts = [];
-        if (s.rating) {
-            metaParts.push('<span class="p5-hero-rating">&#9733; ' + escapeHtml(s.rating) + '</span>');
+        metaParts.push('<span class="p5-hero-rating">&#9733; ' + escapeHtml(s.rating || 'FEATURED') + '</span>');
+        if (s.officialRating) {
+            metaParts.push('<span class="p5-hero-cert">' + escapeHtml(s.officialRating) + '</span>');
         }
         if (s.year) {
             metaParts.push('<span>' + escapeHtml(s.year) + '</span>');
@@ -926,23 +1006,30 @@
         } else {
             titleInnerHtml = '<h1 class="p5-hero-title">' + escapeHtml(s.title) + '</h1>';
         }
-        var titleHtml = '<div class="p5-hero-logo-slot">' + titleInnerHtml + '</div>';
 
-        var epHtml = s.epSub ? ('<p class="p5-hero-ep-sub">' + escapeHtml(s.epSub) + '</p>') : '';
-        var overviewHtml = s.overview ? ('<p class="p5-hero-overview">' + escapeHtml(s.overview) + '</p>') : '';
         var favChar = s.isFav ? '&#9829;' : '&#9825;';
         var favCls = s.isFav ? 'p5-hero-btn p5-hero-btn-fav is-fav' : 'p5-hero-btn p5-hero-btn-fav';
 
         content.innerHTML =
-            '<div class="p5-hero-badge"><span class="p5-hero-badge-inner">' + escapeHtml(s.badge) + '</span></div>' +
-            titleHtml +
-            epHtml +
-            (metaParts.length ? ('<div class="p5-hero-meta">' + metaParts.join('') + '</div>') : '') +
-            overviewHtml +
-            '<div class="p5-hero-actions">' +
-                '<button type="button" class="p5-hero-btn p5-hero-btn-play"><span>&#9654; ' + escapeHtml(s.playLabel) + '</span></button>' +
-                '<button type="button" class="p5-hero-btn p5-hero-btn-info"><span>i ' + escapeHtml(s.infoLabel) + '</span></button>' +
-                '<button type="button" class="' + favCls + '" aria-label="Favorite"><span>' + favChar + '</span></button>' +
+            '<div class="p5-hero-slot-badge">' +
+                '<div class="p5-hero-badge"><span class="p5-hero-badge-inner">' + escapeHtml(s.badge) + '</span></div>' +
+            '</div>' +
+            '<div class="p5-hero-slot-logo">' + titleInnerHtml + '</div>' +
+            '<div class="p5-hero-slot-meta">' +
+                '<div class="p5-hero-meta">' + metaParts.join('') + '</div>' +
+            '</div>' +
+            '<div class="p5-hero-slot-ep">' +
+                '<p class="p5-hero-ep-sub">' + escapeHtml(s.epSub) + '</p>' +
+            '</div>' +
+            '<div class="p5-hero-slot-desc">' +
+                '<p class="p5-hero-overview">' + escapeHtml(s.overview) + '</p>' +
+            '</div>' +
+            '<div class="p5-hero-slot-actions">' +
+                '<div class="p5-hero-actions">' +
+                    '<button type="button" class="p5-hero-btn p5-hero-btn-play"><span>&#9654; ' + escapeHtml(s.playLabel) + '</span></button>' +
+                    '<button type="button" class="p5-hero-btn p5-hero-btn-info"><span>i ' + escapeHtml(s.infoLabel) + '</span></button>' +
+                    '<button type="button" class="' + favCls + '" aria-label="Favorite"><span>' + favChar + '</span></button>' +
+                '</div>' +
             '</div>';
 
         /* Graceful fallback if ClearLogo image doesn't exist on server + dark-ink white outline */
@@ -1085,14 +1172,20 @@
         startHeroTimer();
     }
 
-    /* --- Show / Movie Detail Page Enhancer (Cinematic Backdrop + Dark Logo + Inline Episodes) --- */
+    /* --- Show / Movie Detail Page Enhancer (Backdrop + Inline ClearLogo + Expandable Details + Episodes Strip) --- */
     function removeDetailEnhancements() {
-        var old = document.querySelectorAll('.p5-detail-backdrop, .p5-episodes-panel');
+        var old = document.querySelectorAll('.p5-detail-backdrop, .p5-episodes-panel, .p5-detail-logo-wrap, .p5-more-info-btn');
         var i;
         for (i = 0; i < old.length; i++) {
             if (old[i].parentNode) {
                 old[i].parentNode.removeChild(old[i]);
             }
+        }
+        var marked = document.querySelectorAll('.p5-has-detail-logo, .p5-details-expanded, .p5-has-inline-episodes');
+        for (i = 0; i < marked.length; i++) {
+            marked[i].classList.remove('p5-has-detail-logo');
+            marked[i].classList.remove('p5-details-expanded');
+            marked[i].classList.remove('p5-has-inline-episodes');
         }
         state.currentDetailId = '';
     }
@@ -1119,25 +1212,84 @@
         return buildBackdropUrl(ep);
     }
 
-    function inspectNativeDetailLogo(detailPage) {
+    function mountDetailLogo(detailPage, item) {
+        if (!detailPage || !item) {
+            return;
+        }
+        var infoWrap = detailPage.querySelector('.infoWrapper');
+        if (!infoWrap) {
+            return;
+        }
+        var oldWrap = infoWrap.querySelector('.p5-detail-logo-wrap');
+        if (oldWrap && oldWrap.parentNode) {
+            oldWrap.parentNode.removeChild(oldWrap);
+        }
+        infoWrap.classList.remove('p5-has-detail-logo');
+
+        var logoUrl = buildLogoUrl(item);
+        if (!logoUrl) {
+            return;
+        }
+        var wrap = document.createElement('div');
+        wrap.className = 'p5-detail-logo-wrap';
+        var img = document.createElement('img');
+        img.className = 'p5-detail-logo';
+        img.alt = item.SeriesName || item.Name || '';
+        img.onload = function () {
+            if (!document.body.contains(wrap)) {
+                return;
+            }
+            infoWrap.classList.add('p5-has-detail-logo');
+            detectDarkLogo(img, img);
+        };
+        img.onerror = function () {
+            infoWrap.classList.remove('p5-has-detail-logo');
+            if (wrap.parentNode) {
+                wrap.parentNode.removeChild(wrap);
+            }
+        };
+        img.src = logoUrl;
+        wrap.appendChild(img);
+
+        var nameContainer = infoWrap.querySelector('.nameContainer');
+        if (nameContainer && nameContainer.parentNode === infoWrap) {
+            infoWrap.insertBefore(wrap, nameContainer);
+        } else {
+            infoWrap.insertBefore(wrap, infoWrap.firstChild);
+        }
+    }
+
+    function mountDetailExpandToggle(detailPage) {
         if (!detailPage) {
             return;
         }
-        var logoEl = detailPage.querySelector('.detailLogo');
-        if (!logoEl || logoEl.getAttribute('data-p5-logo-checked') === '1') {
+        detailPage.classList.remove('p5-details-expanded');
+        var oldBtn = detailPage.querySelector('.p5-more-info-btn');
+        if (oldBtn && oldBtn.parentNode) {
+            oldBtn.parentNode.removeChild(oldBtn);
+        }
+        var sectionContent = detailPage.querySelector('.detailSectionContent');
+        if (!sectionContent) {
             return;
         }
-        var bg = window.getComputedStyle(logoEl).backgroundImage || '';
-        var match = bg.match(/url\(["']?([^"')]+)["']?\)/);
-        if (!match || !match[1]) {
-            return;
+        var anchor = sectionContent.querySelector('.overview-controls') || sectionContent.querySelector('.overview');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'p5-more-info-btn';
+        btn.innerHTML = '+ Show Details &amp; Tags &#9662;';
+        btn.addEventListener('click', function () {
+            var expanded = detailPage.classList.toggle('p5-details-expanded');
+            btn.innerHTML = expanded ? '&minus; Hide Details &#9652;' : '+ Show Details &amp; Tags &#9662;';
+        });
+        if (anchor && anchor.parentNode === sectionContent) {
+            if (anchor.nextSibling) {
+                sectionContent.insertBefore(btn, anchor.nextSibling);
+            } else {
+                sectionContent.appendChild(btn);
+            }
+        } else {
+            sectionContent.appendChild(btn);
         }
-        logoEl.setAttribute('data-p5-logo-checked', '1');
-        var probe = new Image();
-        probe.onload = function () {
-            detectDarkLogo(probe, logoEl);
-        };
-        probe.src = match[1];
     }
 
     function mountDetailBackdrop(detailPage, item) {
@@ -1161,7 +1313,7 @@
         }
     }
 
-    function renderEpisodesStrip(panel, episodes) {
+    function renderEpisodesStrip(panel, episodes, nextUpId) {
         var strip = panel.querySelector('.p5-ep-strip');
         if (!strip) {
             return;
@@ -1171,6 +1323,7 @@
             return;
         }
         var html = '';
+        var nextUpCardIdx = -1;
         var i;
         for (i = 0; i < episodes.length; i++) {
             var ep = episodes[i];
@@ -1179,6 +1332,10 @@
             var runtime = formatRuntimeMinutes(ep.RunTimeTicks);
             var pct = 0;
             var played = false;
+            var isNextUp = !!(nextUpId && ep.Id === nextUpId);
+            if (isNextUp) {
+                nextUpCardIdx = i;
+            }
             if (ep.UserData) {
                 played = !!ep.UserData.Played;
                 if (typeof ep.UserData.PlayedPercentage === 'number') {
@@ -1188,10 +1345,12 @@
             var thumbStyle = thumb
                 ? (' style="background-image:url(\'' + thumb.replace(/'/g, '%27') + '\')"')
                 : '';
+            var cardCls = 'p5-ep-card' + (played ? ' is-played' : '') + (isNextUp ? ' is-next-up' : '');
             html +=
-                '<div class="p5-ep-card' + (played ? ' is-played' : '') + '" data-ep-id="' + escapeHtml(ep.Id) + '">' +
+                '<div class="' + cardCls + '" data-ep-id="' + escapeHtml(ep.Id) + '">' +
                     '<div class="p5-ep-thumb"' + thumbStyle + '>' +
                         '<span class="p5-ep-num">' + escapeHtml(numLabel) + '</span>' +
+                        (isNextUp ? '<span class="p5-ep-next-badge">NEXT UP</span>' : '') +
                         (played ? '<span class="p5-ep-check" title="Watched">&#10003;</span>' : '') +
                         (runtime ? '<span class="p5-ep-runtime">' + escapeHtml(runtime) + '</span>' : '') +
                         '<button type="button" class="p5-ep-info-btn" data-ep-info="' + escapeHtml(ep.Id) + '" title="Episode details">i</button>' +
@@ -1205,9 +1364,14 @@
                 '</div>';
         }
         strip.innerHTML = html;
-        strip.scrollLeft = 0;
 
         var cards = strip.querySelectorAll('.p5-ep-card');
+        if (nextUpCardIdx > 0 && cards[nextUpCardIdx]) {
+            strip.scrollLeft = Math.max(0, cards[nextUpCardIdx].offsetLeft - 16);
+        } else {
+            strip.scrollLeft = 0;
+        }
+
         for (i = 0; i < cards.length; i++) {
             (function (card) {
                 card.addEventListener('click', function (ev) {
@@ -1237,22 +1401,25 @@
         }
     }
 
-    function loadSeasonEpisodes(panel, seriesId, seasonId) {
+    function loadSeasonEpisodes(panel, seriesId, seasonId, nextUpId) {
         var strip = panel.querySelector('.p5-ep-strip');
         if (strip) {
             strip.innerHTML = '<div class="p5-ep-empty">Loading episodes...</div>';
         }
         var uid = getUserId();
-        getJSON('Shows/' + seriesId + '/Episodes', {
+        var params = {
             UserId: uid,
-            SeasonId: seasonId,
             Fields: 'Overview,PrimaryImageAspectRatio,UserData,RunTimeTicks'
-        }).then(function (res) {
+        };
+        if (seasonId) {
+            params.SeasonId = seasonId;
+        }
+        getJSON('Shows/' + seriesId + '/Episodes', params).then(function (res) {
             if (!document.body.contains(panel) || state.currentDetailId !== seriesId) {
                 return;
             }
             var eps = (res && res.Items) ? res.Items : [];
-            renderEpisodesStrip(panel, eps);
+            renderEpisodesStrip(panel, eps, nextUpId || '');
         }).catch(function () {
             if (strip) {
                 strip.innerHTML = '<div class="p5-ep-empty">Could not load episodes.</div>';
@@ -1260,8 +1427,8 @@
         });
     }
 
-    function mountSeriesEpisodesPanel(detailPage, seriesId, seasons, activeSeasonId) {
-        if (!detailPage || !seasons || !seasons.length) {
+    function mountSeriesEpisodesPanel(detailPage, seriesId, seasons, activeSeasonId, nextUpId) {
+        if (!detailPage) {
             return;
         }
         var mountBefore = detailPage.querySelector('.detailPageSecondaryContainer');
@@ -1280,10 +1447,14 @@
 
         var tabsHtml = '';
         var i;
-        for (i = 0; i < seasons.length; i++) {
-            var sn = seasons[i];
-            var activeCls = sn.Id === activeSeasonId ? ' is-active' : '';
-            tabsHtml += '<button type="button" class="p5-season-tab' + activeCls + '" data-season-id="' + escapeHtml(sn.Id) + '"><span>' + escapeHtml(sn.Name || ('Season ' + sn.IndexNumber)) + '</span></button>';
+        if (seasons && seasons.length > 0) {
+            for (i = 0; i < seasons.length; i++) {
+                var sn = seasons[i];
+                var activeCls = sn.Id === activeSeasonId ? ' is-active' : '';
+                tabsHtml += '<button type="button" class="p5-season-tab' + activeCls + '" data-season-id="' + escapeHtml(sn.Id) + '"><span>' + escapeHtml(sn.Name || ('Season ' + sn.IndexNumber)) + '</span></button>';
+            }
+        } else {
+            tabsHtml = '<button type="button" class="p5-season-tab is-active" data-season-id=""><span>Episodes</span></button>';
         }
 
         panel.innerHTML =
@@ -1306,6 +1477,7 @@
                 primary.parentNode.appendChild(panel);
             }
         }
+        detailPage.classList.add('p5-has-inline-episodes');
 
         var tabBtns = panel.querySelectorAll('.p5-season-tab');
         for (i = 0; i < tabBtns.length; i++) {
@@ -1316,7 +1488,7 @@
                     for (j = 0; j < tabBtns.length; j++) {
                         tabBtns[j].classList.toggle('is-active', tabBtns[j] === btn);
                     }
-                    loadSeasonEpisodes(panel, seriesId, sid);
+                    loadSeasonEpisodes(panel, seriesId, sid, nextUpId);
                 });
             })(tabBtns[i]);
         }
@@ -1335,7 +1507,7 @@
             });
         }
 
-        loadSeasonEpisodes(panel, seriesId, activeSeasonId);
+        loadSeasonEpisodes(panel, seriesId, activeSeasonId, nextUpId);
     }
 
     function pickDefaultSeasonId(seasons, nextUpItem) {
@@ -1364,7 +1536,6 @@
         if (!detailPage || !isApiReady()) {
             return;
         }
-        inspectNativeDetailLogo(detailPage);
 
         var itemId = getQueryParam('id');
         if (!itemId) {
@@ -1384,14 +1555,20 @@
             if (!activeDetail) {
                 return;
             }
+            activeDetail.classList.remove('p5-has-inline-episodes');
             mountDetailBackdrop(activeDetail, item);
-            inspectNativeDetailLogo(activeDetail);
+            mountDetailLogo(activeDetail, item);
+            mountDetailExpandToggle(activeDetail);
 
             if (item.Type !== 'Series') {
+                var stalePanel = activeDetail.querySelector('.p5-episodes-panel');
+                if (stalePanel && stalePanel.parentNode) {
+                    stalePanel.parentNode.removeChild(stalePanel);
+                }
                 return;
             }
             Promise.all([
-                getJSON('Shows/' + itemId + '/Seasons', { UserId: uid }),
+                getJSON('Shows/' + itemId + '/Seasons', { UserId: uid }).catch(function () { return null; }),
                 getJSON('Shows/NextUp', { SeriesId: itemId, UserId: uid, Limit: 1 }).catch(function () { return null; })
             ]).then(function (results) {
                 if (state.currentDetailId !== itemId) {
@@ -1401,13 +1578,12 @@
                 var nextUpRes = results[1];
                 var seasons = (seasonsRes && seasonsRes.Items) ? seasonsRes.Items : [];
                 var nextUpItems = (nextUpRes && nextUpRes.Items) ? nextUpRes.Items : [];
-                if (!seasons.length) {
-                    return;
-                }
-                var activeSeasonId = pickDefaultSeasonId(seasons, nextUpItems[0] || null);
+                var nextUpItem = nextUpItems[0] || null;
+                var nextUpId = nextUpItem ? (nextUpItem.Id || '') : '';
+                var activeSeasonId = seasons.length ? pickDefaultSeasonId(seasons, nextUpItem) : '';
                 var currentDetail = document.querySelector('#itemDetailPage:not(.hide)');
-                if (currentDetail && activeSeasonId) {
-                    mountSeriesEpisodesPanel(currentDetail, itemId, seasons, activeSeasonId);
+                if (currentDetail) {
+                    mountSeriesEpisodesPanel(currentDetail, itemId, seasons, activeSeasonId, nextUpId);
                 }
             }).catch(function () {
                 /* fail gracefully if show endpoints unavailable */

@@ -1,20 +1,21 @@
-# Phantom Stream v4 — Netflix × Persona 5 Royal Theme for Jellyfin 10.11 / 12.x
+# Phantom Stream v5 — Netflix × Persona 5 Royal Theme for Jellyfin 10.11 / 12.x
 
 A responsive, GitHub-hosted UI/UX revamp combining **Netflix & Crunchyroll streaming ergonomics** with **Persona 5 Royal graphic energy** for:
 - **Windows Jellyfin Media Player** (ES2019-safe JS + QtWebEngine-safe standard CSS3)
 - **Samsung S25 Ultra / official Android Jellyfin app** (normalized `#!/` & pathname routing, `.layout-mobile` paired styles, compact framed hero with swipe, 2×2 calling-card folder grid, horizontal episode strip)
 - **Desktop Web browsers** (Chrome, Edge, Firefox)
 
-## What's New in v4
-- **Anton + Barlow Condensed + Inter** typography for razor-sharp P5R impact headers alongside clean readable body text and crisp Japanese / Traditional Chinese fallbacks.
-- **Refined Dark-Glass Top Bar** matching Jellyfin 12's MUI `AppToolbar` — zero harsh red bottom border, crisp silver-white nav links, skewed crimson active pill, white toolbar icons, and a bespoke inline SVG **P5R Phantom Emblem** replacing the default Jellyfin triangle logo.
-- **High-Contrast Text Everywhere** — eliminated resting red-on-black link/subtitle text and ensured Royal Gold watched checkmarks pop clearly.
-- **Seamless Top-Aligned Hero Banner** — smooth Netflix fade straight into obsidian (no harsh red bottom line or corner slash), fixed logo slot so logos stay level across slides, and **automatic dark-logo detection** that applies a crisp white manga sticker outline to black-ink ClearLogos.
-- **Netflix × Crunchyroll Above-the-Fold Show Detail Layout** — compact top hero & poster, clamped 3-line synopsis, frosted metadata pills, cinematic detail backdrop (even when the user `Backdrops` toggle is off), plus an inline **Season Tabs + 16:9 Horizontal Episode Strip** with Play-first clicks, progress bars, and `i` episode details button.
+## What's New in v5
+- **Jellyfin × P5R Hybrid Emblem** — preserves Jellyfin's recognizable rounded triangle + teardrop silhouette fused with P5R crimson/black/white cutout styling and sparkle accent.
+- **Pixel-Locked 6-Slot Hero Banner** — standardized vertical slots (`Badge` → `Anime Logo` → `Rating & Meta` → `1-Line Episode / Status` → `2-Line Description` → `Buttons`) so action buttons stay at the exact same position on every slide, even when fields are missing.
+- **Smart Watch-State Placeholders** — Hero slides automatically display `RESUME`, `WATCH AGAIN`, `LATEST`, or `NOT YET WATCHED · Start from Episode 1` (plus `★ NEW` / `★ FEATURED` fallback badges when ratings are missing).
+- **Show Detail Page Redesign** — real inline ClearLogo in the title slot (no longer colliding behind action buttons), generous margins, collapsible **`+ Show Details & Tags ▾`** drawer, and above-the-fold Season Tabs + 16:9 Episodes Strip with **`NEXT UP`** highlight.
+- **Library A–Z Rail & Menu Polish** — added right-side clearance on `#p5-hero-lib` so the A–Z jump bar never overlaps hero arrows or dots, spaced out library toolbar buttons (`PLAY ALL` / `Shuffle`), and refined toasts, dialogs, and context menus into sleek obsidian cards with a subtle left crimson bar.
+- **Retained from v4** — Anton + Barlow Condensed + Inter typography, refined dark-glass Jellyfin 12 top bar, high-contrast links/subtitles, automatic dark-logo white sticker outlines, and calling-card `MY MEDIA` tiles.
 
 ## Files in This Repository
-- `p5r-netflix-theme.css` — Full v4 stylesheet (standard CSS3, no nesting/`:has()`/`color-mix()`).
-- `p5r-netflix-hero.js` — Lightweight ES2019 script (Hero Banners, Phantom Emblem, MUI/drawer/`MY MEDIA` icons, dark-logo outline detector, Detail backdrop + inline Episodes Panel, Continue Watching highest-`SxxExx` deduplicator, and ASCII-only block-letter headings).
+- `p5r-netflix-theme.css` — Full v5 stylesheet (standard CSS3, no nesting/`:has()`/`color-mix()`/`@layer`).
+- `p5r-netflix-hero.js` — Lightweight ES2019 script (6-slot Hero Banners with smart watch-state 1-liners, Jellyfin × P5R emblem, MUI/drawer/`MY MEDIA` icons, dark-logo outline detector, Detail inline ClearLogo + expandable details + Next Up Episodes Strip, Continue Watching highest-`SxxExx` deduplicator, and ASCII-only block-letter headings).
 
 ## Quick Setup URLs
 Pin to a specific commit SHA for immutable loading and zero `@main` CDN cache delay (or use `@main` below):
