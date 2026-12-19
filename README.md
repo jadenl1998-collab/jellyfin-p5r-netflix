@@ -1,33 +1,28 @@
-# Phantom Stream v3 — Netflix × Persona 5 Royal Theme for Jellyfin 10.11+
+# Phantom Stream v4 — Netflix × Persona 5 Royal Theme for Jellyfin 10.11 / 12.x
 
-A responsive, GitHub-hosted UI/UX revamp combining **Netflix streaming ergonomics (60%)** with **Persona 5 Royal graphic energy (40%)** for:
+A responsive, GitHub-hosted UI/UX revamp combining **Netflix & Crunchyroll streaming ergonomics** with **Persona 5 Royal graphic energy** for:
 - **Windows Jellyfin Media Player** (ES2019-safe JS + QtWebEngine-safe standard CSS3)
-- **Samsung S25 Ultra / official Android Jellyfin app** (compact framed mobile hero, swipe controls, 2×2 calling-card folder grid)
+- **Samsung S25 Ultra / official Android Jellyfin app** (normalized `#!/` & pathname routing, `.layout-mobile` paired styles, compact framed hero with swipe, 2×2 calling-card folder grid, horizontal episode strip)
 - **Desktop Web browsers** (Chrome, Edge, Firefox)
 
+## What's New in v4
+- **Anton + Barlow Condensed + Inter** typography for razor-sharp P5R impact headers alongside clean readable body text and crisp Japanese / Traditional Chinese fallbacks.
+- **Refined Dark-Glass Top Bar** matching Jellyfin 12's MUI `AppToolbar` — zero harsh red bottom border, crisp silver-white nav links, skewed crimson active pill, white toolbar icons, and a bespoke inline SVG **P5R Phantom Emblem** replacing the default Jellyfin triangle logo.
+- **High-Contrast Text Everywhere** — eliminated resting red-on-black link/subtitle text and ensured Royal Gold watched checkmarks pop clearly.
+- **Seamless Top-Aligned Hero Banner** — smooth Netflix fade straight into obsidian (no harsh red bottom line or corner slash), fixed logo slot so logos stay level across slides, and **automatic dark-logo detection** that applies a crisp white manga sticker outline to black-ink ClearLogos.
+- **Netflix × Crunchyroll Above-the-Fold Show Detail Layout** — compact top hero & poster, clamped 3-line synopsis, frosted metadata pills, cinematic detail backdrop (even when the user `Backdrops` toggle is off), plus an inline **Season Tabs + 16:9 Horizontal Episode Strip** with Play-first clicks, progress bars, and `i` episode details button.
+
 ## Files in This Repository
-- `p5r-netflix-theme.css` — Full stylesheet covering:
-  - **Bold Phan-Site crimson-and-black graphic canvas** with diagonal red slashes, concentric target rings, inline SVG comic stars, and halftone dots — plus hard-blocking `.backdropContainer` everywhere except Show/Movie Detail pages so show backdrops never bleed or crop on Home or Library rows.
-  - **`MY MEDIA` P5R Calling-Card Tiles** (`.homeLibraryButton`) with diagonal crimson left slash, oversized custom SVG icons, angled labels, snappy red hover slam, aligned section heading, and a responsive 2×2 grid on mobile.
-  - **Auto-rotating Hero Banner** (`.p5-hero`) — full widescreen desktop showcase and compact framed mobile card (8s rotation, hover-pause, horizontal touch swipe).
-  - **Prominent `Continue Watching` Spotlight** while keeping regular browsing rows clean at rest with P5R comic pop on hover.
-  - **Full Show & Movie Detail Page Revamp** — diagonal dark-to-crimson backdrop cut, comic episode list cards, Royal Gold ratings, angled action buttons, and P5R cast/character portrait frames.
-  - **Video Player OSD & Skip Intro Styling** — crimson seek bar, comic chapter/hover bubbles, styled audio/subtitle/quality menus, angled `Skip Intro` / segment buttons, and calling-card `Up Next` overlay.
-  - **Unified Small Elements** — carousel `< >` arrows, A–Z alphabet picker rail, search bar & suggestion chips, filter/sort bar, paging buttons, toasts, dialogs, custom dark-and-crimson scrollbars, loading spinners, and zero leftover blue/purple MUI colors.
-  - **Phan-Site Concentric-Ring Login Screen** — target rings and diagonal red slashes behind a skewed black/white calling-card login box.
-- `p5r-netflix-hero.js` — Lightweight ES2019 script that handles:
-  - **Detail-Only Backdrop Guard** (`body.p5-allow-backdrop`) so Home and Library pages never suffer backdrop bleed while Detail pages display full show/movie backdrops.
-  - **Home & Library Hero Banners (`Airing`, `Anime`, `Anime Movies`, `Shows`, etc.)** — mounts on the active visible tab; shows the **latest updated episode per series** in TV/anime libraries (`PLAY LATEST`, `SERIES`, `♡`) and newest movies in movie libraries.
-  - **Continue Watching Highest-Unfinished Deduplicator** — parses `Sxx:Exx` / `Sxx Exx` so only the latest unfinished episode per show appears.
-  - **P5R Cutout Block-Letter Titles** — applies angled ransom-note flair to ASCII-only UI section headings (including Detail sections) while keeping Japanese / Traditional Chinese anime titles crisp.
-  - **Custom P5R SVG Library Icons** — replaces default icons for `Airing`, `Anime`, `Anime Movies`, `Shows`, `TV`, `Movies`, `Animation`, `Favorites`, `Collections`, and `Playlists` in the top tabs, side drawer, and `MY MEDIA` Calling-Card Tiles.
+- `p5r-netflix-theme.css` — Full v4 stylesheet (standard CSS3, no nesting/`:has()`/`color-mix()`).
+- `p5r-netflix-hero.js` — Lightweight ES2019 script (Hero Banners, Phantom Emblem, MUI/drawer/`MY MEDIA` icons, dark-logo outline detector, Detail backdrop + inline Episodes Panel, Continue Watching highest-`SxxExx` deduplicator, and ASCII-only block-letter headings).
 
 ## Quick Setup URLs
+Pin to a specific commit SHA for immutable loading and zero `@main` CDN cache delay (or use `@main` below):
 - **CSS (`Dashboard → Branding → Custom CSS code`):**
   ```css
   @import url("https://cdn.jsdelivr.net/gh/jadenl1998-collab/jellyfin-p5r-netflix@main/p5r-netflix-theme.css");
   ```
-- **JS (`Dashboard → Plugins → JavaScript Injector → Add Script → Script URL`):**
+- **JS (`Dashboard → Plugins → Installed → JavaScript Injector → Add Script → Script URL`):**
   ```text
   https://cdn.jsdelivr.net/gh/jadenl1998-collab/jellyfin-p5r-netflix@main/p5r-netflix-hero.js
   ```
@@ -40,4 +35,4 @@ A responsive, GitHub-hosted UI/UX revamp combining **Netflix streaming ergonomic
 ## Rollback (10 Seconds)
 1. Clear `Dashboard → Branding → Custom CSS code` → **Save**.
 2. Uncheck **Enabled** for `P5R Netflix UI` in `Dashboard → Plugins → JavaScript Injector` → **Save**.
-3. Hard-refresh (`Ctrl + F5`) on PC or reopen the Android app.
+3. Hard-refresh (`Ctrl + F5`) on PC or clear the Android app cache (**Settings → Apps → Jellyfin → Storage → Clear cache**).
