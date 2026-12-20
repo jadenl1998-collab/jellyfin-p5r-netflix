@@ -1,9 +1,10 @@
 @import url("https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap");
 
 /* ==========================================================================
-   Phantom Stream v6 — Modern Minimalist Streaming × Persona 5 Royal Theme
+   Phantom Stream v7 — Modern Rounded Streaming × Persona 5 Royal Theme
    Compatible with: Jellyfin 10.11 / 12.x, Windows Jellyfin Media Player
-   (Qt 5.15 / Chromium 83 safe — no flex gap reliance, no CSS nesting),
+   (Qt 5.15 / Chromium 83 safe — zero flex gap reliance, zero CSS nesting,
+   full html.transparentDocument transparency for MPV video playback),
    official Android Jellyfin app, and modern desktop browsers.
    Host via GitHub Pages:
      @import url("https://jadenl1998-collab.github.io/jellyfin-p5r-netflix/p5r-netflix-theme.css");
@@ -30,7 +31,6 @@
     --p5-font-impact: "Anton", "Barlow Condensed", "Impact", "Noto Sans JP", "Noto Sans TC", sans-serif;
     --p5-font-display: "Barlow Condensed", "Inter", "Noto Sans JP", "Noto Sans TC", sans-serif;
     --p5-font-body: "Inter", "Noto Sans JP", "Noto Sans TC", "Segoe UI", system-ui, -apple-system, sans-serif;
-    /* Override Jellyfin / MUI theme variables to eliminate blue/purple bleed */
     --theme-primary-color: #e60012;
     --theme-accent-text-color: #ff4a58;
     --theme-primary-color-light: #ff2438;
@@ -38,13 +38,53 @@
     --accent: #e60012;
 }
 
-/* --- 1. Atmospheric Obsidian Canvas & Detail-Only Backdrop Guard --- */
-html,
-body {
+/* --- 1. Atmospheric Obsidian Canvas & MPV Video Transparency Fix --- */
+html:not(.transparentDocument),
+html:not(.transparentDocument) body {
     background-color: var(--p5-obsidian) !important;
     color: var(--p5-text) !important;
     font-family: var(--p5-font-body);
     overflow-x: hidden !important;
+}
+
+body {
+    color: var(--p5-text) !important;
+    font-family: var(--p5-font-body);
+    overflow-x: hidden !important;
+}
+
+/* CRITICAL: Never block Windows Jellyfin Media Player's underlying MPV video layer */
+html.transparentDocument,
+html.transparentDocument body,
+html.transparentDocument .backgroundContainer,
+.backgroundContainer.backgroundContainer-transparent,
+body.hide-scroll .backgroundContainer {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+html.transparentDocument .backgroundContainer,
+.backgroundContainer.backgroundContainer-transparent {
+    display: none !important;
+    opacity: 0 !important;
+}
+
+html.transparentDocument .skinHeader,
+html.transparentDocument header.MuiAppBar-root,
+.skinHeader.osdHeader,
+header.MuiAppBar-root.osdHeader {
+    background-color: transparent !important;
+    background-image: linear-gradient(180deg, rgba(9, 9, 13, 0.85) 0%, rgba(9, 9, 13, 0.35) 65%, transparent 100%) !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+html.transparentDocument .p5-modal-backdrop,
+html.transparentDocument #p5-mobile-nav {
+    display: none !important;
 }
 
 /* Stop show/movie backdrops from bleeding or cropping behind Home & Library rows */
@@ -53,8 +93,8 @@ body:not(.p5-allow-backdrop) .backdropContainer {
     opacity: 0 !important;
 }
 
-.backgroundContainer,
-body:not(.p5-allow-backdrop) .backgroundContainer.withBackdrop {
+html:not(.transparentDocument) .backgroundContainer,
+html:not(.transparentDocument) body:not(.p5-allow-backdrop) .backgroundContainer.withBackdrop {
     position: fixed !important;
     top: 0 !important;
     right: 0 !important;
@@ -78,7 +118,6 @@ body:not(.p5-allow-backdrop) .backgroundContainer.withBackdrop {
     pointer-events: none !important;
 }
 
-/* Keep scrolling page containers transparent so fixed ambient canvas never clips */
 .page,
 .mainAnimatedPage,
 .view,
@@ -91,8 +130,7 @@ body:not(.p5-allow-backdrop) .backgroundContainer.withBackdrop {
     background-image: none !important;
 }
 
-/* Clean dark cinema scrim ONLY on Show / Movie Detail pages */
-body.p5-allow-backdrop .backgroundContainer.withBackdrop {
+html:not(.transparentDocument) body.p5-allow-backdrop .backgroundContainer.withBackdrop {
     background-color: transparent !important;
     background-image:
         linear-gradient(
@@ -125,7 +163,6 @@ a:hover,
     color: var(--p5-white) !important;
 }
 
-/* Reserve crimson strictly for active icons, chevrons & highlights */
 .emby-tab-button-active,
 .sectionTitleTextButton .chevron_right,
 .sectionTitleTextButton:hover > .sectionTitle,
@@ -140,7 +177,6 @@ a:hover,
     color: var(--p5-white) !important;
 }
 
-/* Primary Buttons */
 .button-submit,
 .raised.button-submit,
 .fab,
@@ -174,7 +210,6 @@ a:hover,
     transform: translateY(-1px) !important;
 }
 
-/* Secondary Buttons */
 .raised:not(.button-submit):not(.btnPlay),
 .MuiButton-outlined,
 .MuiButton-outlinedPrimary {
@@ -196,7 +231,6 @@ a:hover,
     transform: translateY(-1px) !important;
 }
 
-/* Checkboxes, Radios, Switches, Inputs, Sliders */
 .emby-checkbox:checked + span + .checkboxOutline,
 .MuiCheckbox-root.Mui-checked,
 .MuiRadio-root.Mui-checked {
@@ -256,34 +290,43 @@ a:hover,
     border-color: var(--p5-red) !important;
 }
 
-/* --- 3. Redesigned Floating Frosted-Glass Header --- */
+/* --- 3. High-Contrast Frosted Header & Jellyfin Tarot Card Brand Emblem --- */
 .skinHeader,
 .skinHeader-withBackground,
 .skinHeader.semiTransparent,
 header.MuiAppBar-root {
-    background-color: rgba(10, 10, 15, 0.84) !important;
+    background-color: rgba(9, 9, 14, 0.94) !important;
     background-image: none !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48) !important;
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72) !important;
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
     transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
 }
 
-/* Transparent floating state at top of Hero Banner and Detail Pages */
+body.p5-scrolled .skinHeader,
+body.p5-scrolled header.MuiAppBar-root {
+    background-color: rgba(9, 9, 14, 0.94) !important;
+    background-image: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72) !important;
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+}
+
+/* Deeper vignette over Hero/Detail at scroll=0 so white nav stays readable over bright artwork */
 body.p5-has-hero:not(.p5-scrolled) .skinHeader,
 body.p5-has-hero:not(.p5-scrolled) header.MuiAppBar-root,
 body.p5-allow-backdrop:not(.p5-scrolled) .skinHeader,
 body.p5-allow-backdrop:not(.p5-scrolled) header.MuiAppBar-root {
     background-color: transparent !important;
-    background-image: linear-gradient(180deg, rgba(9, 9, 13, 0.82) 0%, rgba(9, 9, 13, 0.34) 68%, transparent 100%) !important;
+    background-image: linear-gradient(180deg, rgba(9, 9, 13, 0.90) 0%, rgba(9, 9, 13, 0.52) 66%, transparent 100%) !important;
     border-bottom-color: transparent !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
 
-/* Brand Wordmark & Jellyfin × P5R Hybrid Emblem */
 header.MuiAppBar-root a.MuiButton-sizeLarge,
 header.MuiAppBar-root a[href="#/"],
 header.MuiAppBar-root a[href="/"],
@@ -307,17 +350,25 @@ header.MuiAppBar-root a.p5-brand-link:hover {
     background-color: rgba(255, 255, 255, 0.05) !important;
 }
 
-.p5-brand-emblem {
-    width: 1.6em;
-    height: 1.6em;
+/* Jellyfin × P5R Arcana Tarot Card Brand Emblem */
+.p5-brand-tarot {
+    width: 28px;
+    height: 34px;
+    margin-right: 10px;
     display: inline-block;
     vertical-align: middle;
     flex-shrink: 0;
-    margin-right: 9px;
-    filter: drop-shadow(0 2px 8px rgba(230, 0, 18, 0.45));
+    transform: rotate(-4deg);
+    filter: drop-shadow(0 3px 10px rgba(230, 0, 18, 0.48));
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
 }
 
-/* Minimal Pill Nav Links (Favorites, Airing, Anime, Anime Movies, Shows) */
+header.MuiAppBar-root a.p5-brand-link:hover .p5-brand-tarot,
+.MuiDrawer-root a.p5-brand-link:hover .p5-brand-tarot {
+    transform: rotate(0deg) scale(1.1);
+    filter: drop-shadow(0 0 14px rgba(245, 197, 24, 0.65));
+}
+
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link),
 header.MuiAppBar-root button.MuiButton-root:not(.MuiButton-sizeLarge),
 .headerTabs .emby-tab-button {
@@ -326,7 +377,7 @@ header.MuiAppBar-root button.MuiButton-root:not(.MuiButton-sizeLarge),
     font-weight: 700 !important;
     letter-spacing: 0.055em !important;
     text-transform: uppercase !important;
-    color: rgba(255, 255, 255, 0.76) !important;
+    color: rgba(255, 255, 255, 0.80) !important;
     padding: 0.44em 0.95em !important;
     margin-right: 6px !important;
     border-radius: var(--p5-radius-pill) !important;
@@ -335,6 +386,7 @@ header.MuiAppBar-root button.MuiButton-root:not(.MuiButton-sizeLarge),
     position: relative !important;
     transform: none !important;
     box-shadow: none !important;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72);
     transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
 }
 
@@ -345,7 +397,7 @@ header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-l
 
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link) .MuiButton-startIcon,
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link) svg {
-    color: rgba(255, 255, 255, 0.72) !important;
+    color: rgba(255, 255, 255, 0.78) !important;
     fill: currentColor !important;
     transition: color 0.18s ease, transform 0.18s ease !important;
 }
@@ -354,8 +406,8 @@ header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-l
 header.MuiAppBar-root button.MuiButton-root:not(.MuiButton-sizeLarge):hover,
 .headerTabs .emby-tab-button:not(.emby-tab-button-active):hover {
     color: var(--p5-white) !important;
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.10) !important;
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link):hover .p5-lib-icon,
@@ -364,16 +416,15 @@ header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-l
     transform: scale(1.1) rotate(-5deg);
 }
 
-/* Active Nav Pill — Subtle Tinted Crimson Pill + Glowing Slanted Underline */
 header.MuiAppBar-root a.MuiButton-textPrimary,
 header.MuiAppBar-root a[aria-current="page"]:not(.MuiButton-sizeLarge):not(.p5-brand-link),
 .headerTabs .emby-tab-button-active,
 .headerTabs .emby-tab-button[aria-selected="true"] {
-    background-color: rgba(230, 0, 18, 0.16) !important;
+    background-color: rgba(230, 0, 18, 0.20) !important;
     color: var(--p5-white) !important;
     border-radius: var(--p5-radius-pill) !important;
-    border: 1px solid rgba(230, 0, 18, 0.42) !important;
-    box-shadow: 0 4px 16px rgba(230, 0, 18, 0.22) !important;
+    border: 1px solid rgba(230, 0, 18, 0.48) !important;
+    box-shadow: 0 4px 16px rgba(230, 0, 18, 0.26) !important;
     transform: none !important;
 }
 
@@ -410,12 +461,11 @@ header.MuiAppBar-root a[aria-current="page"]:not(.MuiButton-sizeLarge):not(.p5-b
     margin-right: 6px;
 }
 
-/* Right-side Toolbar Icons (Search, Cast, SyncPlay, Back) */
 header.MuiAppBar-root .MuiIconButton-root,
 header.MuiAppBar-root .headerButton {
     border-radius: 50% !important;
     margin-left: 2px;
-    color: rgba(255, 255, 255, 0.86) !important;
+    color: rgba(255, 255, 255, 0.88) !important;
     transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
 }
 
@@ -427,12 +477,11 @@ header.MuiAppBar-root .headerButton .material-icons {
 
 header.MuiAppBar-root .MuiIconButton-root:hover,
 header.MuiAppBar-root .headerButton:hover {
-    background-color: rgba(255, 255, 255, 0.10) !important;
+    background-color: rgba(255, 255, 255, 0.12) !important;
     color: var(--p5-white) !important;
     transform: scale(1.06);
 }
 
-/* Custom Injected P5R SVG Library Icons */
 .p5-lib-icon {
     width: 1.18em;
     height: 1.18em;
@@ -460,7 +509,6 @@ header.MuiAppBar-root .headerButton:hover {
     color: var(--p5-red-bright);
 }
 
-/* Minimal Circular Avatar */
 .headerUserButton,
 .headerUserButtonRound,
 header .MuiAvatar-root,
@@ -483,6 +531,26 @@ header .MuiAvatar-root:hover {
 .headerUserButton .material-icons,
 header .MuiAvatar-root svg {
     color: var(--p5-white) !important;
+}
+
+/* Unified P5R Faceted Heart Icon (Detail & Card Overlay Buttons) */
+.p5-heart-svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex-shrink: 0;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+}
+
+emby-ratingbutton[data-isfavorite="true"] .p5-heart-svg,
+.btnUserRating[data-isfavorite="true"] .p5-heart-svg,
+.ratingbutton-icon-withrating .p5-heart-svg {
+    color: var(--p5-red-bright) !important;
+}
+
+emby-ratingbutton:hover .p5-heart-svg,
+.btnUserRating:hover .p5-heart-svg {
+    transform: scale(1.14);
 }
 
 /* --- 4. Modern Cinema Hero Banner (Top Logo + Bottom-Anchored Details) --- */
@@ -522,7 +590,6 @@ header .MuiAvatar-root svg {
     transform: scale(1.0);
 }
 
-/* Smooth full-bleed Netflix scrim fading seamlessly into obsidian */
 .p5-hero-scrim {
     position: absolute;
     top: 0;
@@ -533,11 +600,10 @@ header .MuiAvatar-root svg {
     z-index: 1;
     pointer-events: none;
     background:
-        linear-gradient(0deg, #09090d 0%, rgba(9, 9, 13, 0.92) 22%, rgba(9, 9, 13, 0.45) 48%, rgba(9, 9, 13, 0.18) 76%, rgba(9, 9, 13, 0.42) 100%),
+        linear-gradient(0deg, #09090d 0%, rgba(9, 9, 13, 0.92) 22%, rgba(9, 9, 13, 0.45) 48%, rgba(9, 9, 13, 0.18) 76%, rgba(9, 9, 13, 0.48) 100%),
         linear-gradient(100deg, rgba(9, 9, 13, 0.86) 0%, rgba(9, 9, 13, 0.52) 38%, transparent 72%);
 }
 
-/* Two-zone flex stack: Badge + Logo pinned top, standardized Metadata + Actions pinned bottom */
 .p5-hero-content {
     position: relative;
     z-index: 3;
@@ -568,7 +634,6 @@ header .MuiAvatar-root svg {
     overflow: hidden;
 }
 
-/* Sleek frosted status pill with glowing crimson dot */
 .p5-hero-badge {
     display: inline-flex;
     align-items: center;
@@ -608,7 +673,8 @@ header .MuiAvatar-root svg {
     overflow: hidden;
 }
 
-.p5-hero-logo {
+.p5-hero-logo,
+.p5-modal-logo {
     max-width: min(390px, 85%);
     max-height: 106px;
     width: auto;
@@ -618,9 +684,9 @@ header .MuiAvatar-root svg {
     filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.82));
 }
 
-/* Upgraded smooth luminous white halo for dark / mixed-ink ClearLogos */
 .p5-hero-logo.p5-logo-dark,
 .p5-detail-logo.p5-logo-dark,
+.p5-modal-logo.p5-logo-dark,
 #itemDetailPage .detailLogo.p5-logo-dark {
     filter:
         drop-shadow(0 0 1px rgba(255, 255, 255, 0.96))
@@ -644,7 +710,6 @@ header .MuiAvatar-root svg {
     overflow: hidden;
 }
 
-/* Bottom-anchored standardized details block */
 .p5-hero-bottom {
     margin-top: auto;
     width: 100%;
@@ -663,7 +728,6 @@ header .MuiAvatar-root svg {
     overflow: hidden;
 }
 
-/* Explicit margins (NO flex gap) so Qt 5.15 / Chromium 83 always spaces cleanly */
 .p5-hero-meta {
     display: flex;
     flex-wrap: nowrap;
@@ -725,7 +789,6 @@ header .MuiAvatar-root svg {
     line-height: 1.2;
 }
 
-/* Guaranteed 1-line translucent glass episode / watch-state strip */
 .p5-hero-slot-ep {
     height: 30px;
     margin-bottom: 10px;
@@ -755,7 +818,6 @@ header .MuiAvatar-root svg {
     backdrop-filter: blur(10px);
 }
 
-/* Fixed 2-line Description slot */
 .p5-hero-slot-desc {
     height: 44px;
     margin-bottom: 16px;
@@ -778,7 +840,6 @@ header .MuiAvatar-root svg {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
 }
 
-/* Action Buttons — Uniform 44px height + explicit margin-right (NO flex gap!) */
 .p5-hero-slot-actions {
     height: 44px;
     display: flex;
@@ -842,7 +903,6 @@ header .MuiAvatar-root svg {
     margin-right: 8px;
 }
 
-/* Signature Animation #1: Play / Start Watching / Resume — Diagonal Crimson Sheen + Triangle Slide */
 .p5-hero-btn-play {
     padding: 0 22px;
     background: linear-gradient(135deg, #e60012 0%, #c4000f 100%);
@@ -880,7 +940,6 @@ header .MuiAvatar-root svg {
     transform: translateX(3px) scale(1.14);
 }
 
-/* Signature Animation #2: More Info — Glass Shimmer + Crimson Rim + Info SVG Spin-Pop */
 .p5-hero-btn-info {
     padding: 0 20px;
     background-color: rgba(20, 20, 28, 0.72);
@@ -922,7 +981,6 @@ header .MuiAvatar-root svg {
     color: var(--p5-red-bright);
 }
 
-/* Signature Animation #3: Favorite — Gentle Hover Heartbeat + Click Spring Pop & Ring Burst */
 .p5-hero-btn-fav {
     width: 44px;
     padding: 0;
@@ -996,7 +1054,6 @@ header .MuiAvatar-root svg {
     100% { opacity: 0; transform: scale(1.62); }
 }
 
-/* Rounded Frosted Glass Prev / Next Arrows */
 .p5-hero-nav {
     position: absolute;
     top: 50%;
@@ -1037,7 +1094,6 @@ header .MuiAvatar-root svg {
     right: 16px;
 }
 
-/* Rounded Pill Slide Indicator Dots (Bottom-Right) */
 .p5-hero-dots {
     position: absolute;
     right: 26px;
@@ -1068,7 +1124,6 @@ header .MuiAvatar-root svg {
     box-shadow: 0 0 10px rgba(230, 0, 18, 0.75);
 }
 
-/* Library Hero A-Z Jump Rail Clearance */
 #p5-hero-lib {
     margin-top: 6px;
 }
@@ -1085,14 +1140,14 @@ header .MuiAvatar-root svg {
     padding-right: 70px;
 }
 
-/* --- 5. Refined P5R Comic Headings with Interactive Hover Wave --- */
+/* --- 5. Sharp Classic P5R Ransom Cutout Titles WITH Staggered Hover Wave --- */
 .p5-blk-wrap {
     position: relative;
     display: inline-flex;
     flex-wrap: nowrap;
     align-items: center;
     line-height: 1.15;
-    padding: 2px 0;
+    padding: 3px 0;
     white-space: nowrap;
 }
 
@@ -1107,21 +1162,32 @@ header .MuiAvatar-root svg {
 }
 
 .p5-blk-odd {
-    transform: rotate(-2.5deg) translateY(-0.5px);
+    transform: rotate(-3deg) translateY(-1px);
 }
 
 .p5-blk-even {
-    transform: rotate(1.8deg) translateY(0.5px);
+    transform: rotate(2deg) translateY(1px);
 }
 
 .p5-blk-acc {
     background-color: var(--p5-red);
     color: var(--p5-white) !important;
+    border: 1.5px solid #ffffff;
+    border-radius: 1px;
+    box-shadow: 2px 2px 0 #000000;
     padding: 0.03em 0.14em;
-    margin-right: 2px;
-    border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(230, 0, 18, 0.42);
-    transform: rotate(-3deg) translateY(-1px);
+    margin: 0 2px;
+    transform: rotate(-4deg) translateY(-1px);
+}
+
+.p5-blk-inv {
+    background-color: #ffffff;
+    color: #09090d !important;
+    border-radius: 1px;
+    box-shadow: 2px 2px 0 var(--p5-red);
+    padding: 0.02em 0.12em;
+    margin: 0 1px;
+    transform: rotate(3deg) translateY(1px);
 }
 
 .p5-blk-sp {
@@ -1142,7 +1208,6 @@ header .MuiAvatar-root svg {
 .p5-d10 { transition-delay: 220ms; }
 .p5-d11 { transition-delay: 242ms; }
 
-/* Slim crimson underline sweep for clickable comic headings */
 .p5-blk-interactive::after {
     content: "";
     position: absolute;
@@ -1151,7 +1216,6 @@ header .MuiAvatar-root svg {
     bottom: -2px;
     height: 2px;
     background: linear-gradient(90deg, var(--p5-red) 0%, #ff5a68 100%);
-    border-radius: 999px;
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1167,7 +1231,6 @@ header .MuiAvatar-root svg {
 a:hover .p5-blk-interactive .p5-blk,
 button:hover .p5-blk-interactive .p5-blk {
     transform: translateY(-4px) rotate(0deg) scale(1.06);
-    color: var(--p5-white);
 }
 
 .p5-blk-interactive:hover .p5-blk-acc,
@@ -1176,8 +1239,19 @@ a:hover .p5-blk-interactive .p5-blk-acc,
 button:hover .p5-blk-interactive .p5-blk-acc {
     background-color: var(--p5-white);
     color: var(--p5-red) !important;
-    box-shadow: 0 4px 16px rgba(255, 255, 255, 0.38);
-    transform: translateY(-5px) rotate(-6deg) scale(1.1);
+    border-color: var(--p5-red);
+    box-shadow: 3px 3px 0 #000000;
+    transform: translateY(-5px) rotate(-6deg) scale(1.09);
+}
+
+.p5-blk-interactive:hover .p5-blk-inv,
+.sectionTitleTextButton:hover .p5-blk-inv,
+a:hover .p5-blk-interactive .p5-blk-inv,
+button:hover .p5-blk-interactive .p5-blk-inv {
+    background-color: var(--p5-red);
+    color: var(--p5-white) !important;
+    box-shadow: 3px 3px 0 #ffffff;
+    transform: translateY(-4px) rotate(5deg) scale(1.08);
 }
 
 .p5-blk-interactive:hover::after,
@@ -1192,11 +1266,19 @@ button:hover .p5-blk-interactive::after {
     color: var(--p5-red-bright) !important;
 }
 
-/* --- 6. Subtle Continue Watching Spotlight --- */
+/* --- 6. Featured Continue Watching Spotlight & Smart Status Pills --- */
+.emby-scroller,
+.scrollSlider,
+.homeSectionsContainer .itemsContainer {
+    padding-top: 8px !important;
+    padding-bottom: 14px !important;
+    padding-left: 6px !important;
+}
+
 .homeSectionsContainer .section0:not(.hide) {
     background:
-        radial-gradient(ellipse 65% 80% at 15% 0%, rgba(230, 0, 18, 0.13) 0%, transparent 72%),
-        linear-gradient(180deg, rgba(20, 20, 30, 0.52) 0%, rgba(9, 9, 13, 0) 100%) !important;
+        radial-gradient(ellipse 65% 80% at 15% 0%, rgba(230, 0, 18, 0.14) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(20, 20, 30, 0.54) 0%, rgba(9, 9, 13, 0) 100%) !important;
     border-top: none !important;
     border-bottom: none !important;
     padding: 18px 0 12px 0 !important;
@@ -1212,7 +1294,7 @@ button:hover .p5-blk-interactive::after {
     border-left: 3.5px solid var(--p5-red) !important;
     box-shadow: none !important;
     padding: 2px 0 2px 12px !important;
-    margin: 0 0 14px 3.3% !important;
+    margin: 0 0 12px 3.3% !important;
     transform: none !important;
     font-family: var(--p5-font-impact) !important;
     font-size: clamp(1.1rem, 3.6vw, 1.38rem) !important;
@@ -1221,6 +1303,18 @@ button:hover .p5-blk-interactive::after {
     text-transform: uppercase !important;
     white-space: nowrap !important;
     color: var(--p5-white) !important;
+}
+
+/* Make the first stopped-at episode card noticeably larger */
+.layout-desktop .homeSectionsContainer .section0 .card.p5-cw-lead {
+    width: 34% !important;
+    min-width: 340px !important;
+    max-width: 480px !important;
+}
+
+.homeSectionsContainer .section0 .card.p5-cw-lead .cardScalable {
+    border-color: rgba(230, 0, 18, 0.55) !important;
+    box-shadow: 0 12px 32px rgba(230, 0, 18, 0.20), 0 8px 24px rgba(0, 0, 0, 0.65) !important;
 }
 
 .homeSectionsContainer .section0 .cardScalable {
@@ -1232,11 +1326,67 @@ button:hover .p5-blk-interactive::after {
 .homeSectionsContainer .section0 .card:hover .cardScalable,
 .homeSectionsContainer .section0 .card:focus-within .cardScalable {
     border-color: rgba(230, 0, 18, 0.85) !important;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(230, 0, 18, 0.58) !important;
-    transform: translateY(-4px) scale(1.028) !important;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(230, 0, 18, 0.58) !important;
+    transform: translateY(-3px) scale(1.015) !important;
 }
 
-/* --- 7. Modern Rounded Browsing Rows, MY MEDIA Glass Cards & Library Grids --- */
+/* Smart Status Badges (Continue Watching & Next Up only) */
+.p5-card-badges {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.p5-status-pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--p5-radius-pill);
+    padding: 2px 9px;
+    font-family: var(--p5-font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.25;
+    white-space: nowrap;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.p5-status-pill:not(:last-child) {
+    margin-right: 6px;
+}
+
+.p5-pill-new {
+    background-color: #e60012;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 4px 12px rgba(230, 0, 18, 0.55);
+}
+
+.p5-pill-resume {
+    background-color: rgba(10, 10, 16, 0.84);
+    color: #ffffff;
+    border: 1px solid rgba(230, 0, 18, 0.65);
+}
+
+.p5-pill-start {
+    background-color: rgba(12, 12, 20, 0.78);
+    color: #e8e8f2;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.p5-pill-next {
+    background-color: rgba(10, 10, 16, 0.76);
+    color: #d0d0e0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* --- 7. Modern Rounded Browsing Rows & MY MEDIA Arcana Tarot Card Deck --- */
 .sectionTitleContainer {
     display: flex !important;
     align-items: center !important;
@@ -1259,7 +1409,6 @@ button:hover .p5-blk-interactive::after {
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
 }
 
-/* Preserve 3.3% alignment for direct-child section headings (e.g. MY MEDIA) */
 .verticalSection:not(.section0) > .sectionTitle {
     font-family: var(--p5-font-display) !important;
     font-size: clamp(1.02rem, 3.2vw, 1.28rem) !important;
@@ -1274,11 +1423,12 @@ button:hover .p5-blk-interactive::after {
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
 }
 
-/* MY MEDIA — Modern Rounded Frosted-Glass Calling-Card Tiles */
+/* MY MEDIA — Persona 5 Royal Arcana Tarot Card Deck */
 .homeLibraryButtons {
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: stretch !important;
+    padding: 6px 0 10px 0 !important;
 }
 
 a.homeLibraryButton,
@@ -1286,50 +1436,112 @@ a.homeLibraryButton,
 .raised.homeLibraryButton {
     position: relative !important;
     display: inline-flex !important;
+    flex-direction: column !important;
     align-items: center !important;
-    justify-content: flex-start !important;
-    min-width: 12.2em !important;
-    min-height: 3.55em !important;
-    padding: 0.8em 1.25em !important;
-    margin: 0 12px 12px 0 !important;
-    background-color: rgba(16, 16, 24, 0.88) !important;
-    background-image: linear-gradient(128deg, rgba(230, 0, 18, 0.16) 0%, rgba(16, 16, 24, 0.88) 46%, rgba(16, 16, 24, 0.92) 100%) !important;
+    justify-content: space-between !important;
+    text-align: center !important;
+    width: 136px !important;
+    min-width: 136px !important;
+    height: 184px !important;
+    min-height: 184px !important;
+    padding: 14px 10px 13px 10px !important;
+    margin: 0 14px 14px 0 !important;
+    box-sizing: border-box !important;
+    background-color: #0e0e18 !important;
+    background-image: linear-gradient(160deg, #131320 0%, #0b0b12 58%, #1a0b10 100%) !important;
     color: var(--p5-text) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-left: 3.5px solid var(--p5-red) !important;
+    border: 1.5px solid rgba(245, 197, 24, 0.42) !important;
     border-radius: 12px !important;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58) !important;
     transform: none !important;
     overflow: hidden !important;
     text-decoration: none !important;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.24s ease, background-image 0.22s ease !important;
+}
+
+/* Ornate Tarot inner filigree border */
+a.homeLibraryButton::before,
+.homeLibraryButton::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    bottom: 6px;
+    left: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    pointer-events: none;
+    transition: border-color 0.22s ease;
+}
+
+/* Diagonal foil sheen on hover */
+a.homeLibraryButton::after,
+.homeLibraryButton::after {
+    content: "";
+    position: absolute;
+    top: -15%;
+    left: 0;
+    width: 60%;
+    height: 130%;
+    background: linear-gradient(90deg, transparent 0%, rgba(245, 197, 24, 0.18) 50%, transparent 100%);
+    transform: translateX(-160%) skewX(-24deg);
+    transition: transform 0.58s ease;
+    pointer-events: none;
+}
+
+.p5-tarot-arcana {
+    position: relative;
+    z-index: 2;
+    font-family: var(--p5-font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: rgba(245, 197, 24, 0.88);
+    line-height: 1;
+}
+
+.p5-tarot-crest {
+    position: relative;
+    z-index: 2;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(230, 0, 18, 0.55);
+    background: radial-gradient(circle, rgba(230, 0, 18, 0.24) 0%, rgba(12, 12, 18, 0.86) 72%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.22s ease, background 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
 }
 
 .homeLibraryButton .p5-lib-icon,
 .homeLibraryButton .p5-home-lib-icon,
 .homeLibraryButton .homeLibraryIcon,
 .homeLibraryButton .material-icons {
-    width: 1.65em !important;
-    height: 1.65em !important;
-    font-size: 1.55em !important;
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 26px !important;
     color: var(--p5-red-bright) !important;
     fill: currentColor !important;
     flex-shrink: 0 !important;
-    margin: 0 12px 0 0 !important;
+    margin: 0 !important;
     transform: none !important;
     transition: color 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .homeLibraryButton .homeLibraryText {
+    position: relative;
+    z-index: 2;
     font-family: var(--p5-font-display) !important;
-    font-size: 1.1rem !important;
+    font-size: 0.94rem !important;
     font-weight: 700 !important;
-    letter-spacing: 0.055em !important;
+    letter-spacing: 0.08em !important;
     text-transform: uppercase !important;
     color: var(--p5-white) !important;
-    line-height: 1.1 !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    text-align: center !important;
     transform: none !important;
 }
 
@@ -1339,40 +1551,51 @@ a.homeLibraryButton:focus,
 .homeLibraryButton:focus,
 .raised.homeLibraryButton:hover,
 .raised.homeLibraryButton:focus {
-    background-color: rgba(230, 0, 18, 0.88) !important;
-    background-image: linear-gradient(128deg, rgba(255, 255, 255, 0.14) 0%, rgba(230, 0, 18, 0.82) 48%, rgba(168, 0, 14, 0.92) 100%) !important;
-    border-color: rgba(255, 255, 255, 0.28) !important;
-    border-left-color: var(--p5-white) !important;
-    box-shadow: 0 12px 28px rgba(230, 0, 18, 0.35), 0 4px 12px rgba(0, 0, 0, 0.5) !important;
-    transform: translateY(-3px) !important;
+    background-image: linear-gradient(160deg, #220b12 0%, #14080d 55%, #2a070e 100%) !important;
+    border-color: rgba(245, 197, 24, 0.9) !important;
+    box-shadow: 0 18px 36px rgba(230, 0, 18, 0.34), 0 0 0 1px rgba(245, 197, 24, 0.45) !important;
+    transform: translateY(-8px) rotate(-1.5deg) !important;
+}
+
+a.homeLibraryButton:hover::before,
+.homeLibraryButton:hover::before {
+    border-color: rgba(245, 197, 24, 0.48);
+}
+
+a.homeLibraryButton:hover::after,
+.homeLibraryButton:hover::after {
+    transform: translateX(260%) skewX(-24deg);
+}
+
+.homeLibraryButton:hover .p5-tarot-crest,
+.homeLibraryButton:focus .p5-tarot-crest {
+    border-color: rgba(255, 255, 255, 0.72);
+    background: radial-gradient(circle, rgba(230, 0, 18, 0.65) 0%, rgba(28, 10, 16, 0.92) 72%);
+    box-shadow: 0 0 18px rgba(230, 0, 18, 0.55);
+    transform: scale(1.08);
 }
 
 .homeLibraryButton:hover .p5-lib-icon,
 .homeLibraryButton:hover .p5-home-lib-icon,
 .homeLibraryButton:hover .homeLibraryIcon,
-.homeLibraryButton:hover .material-icons,
-.homeLibraryButton:focus .p5-lib-icon,
-.homeLibraryButton:focus .p5-home-lib-icon {
+.homeLibraryButton:hover .material-icons {
     color: var(--p5-white) !important;
-    transform: scale(1.16) rotate(-6deg) !important;
+    transform: scale(1.14) !important;
 }
 
-/* Large MY MEDIA folder cards */
 .card[data-type="CollectionFolder"] .cardScalable {
     border-radius: var(--p5-radius-lg) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    border-left: 4px solid var(--p5-red) !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+    border: 1.5px solid rgba(245, 197, 24, 0.38) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.54) !important;
 }
 
 .card[data-type="CollectionFolder"]:hover .cardScalable,
 .card[data-type="CollectionFolder"]:focus-within .cardScalable {
-    border-color: rgba(230, 0, 18, 0.8) !important;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(230, 0, 18, 0.45) !important;
-    transform: translateY(-4px) scale(1.025) !important;
+    border-color: rgba(245, 197, 24, 0.85) !important;
+    box-shadow: 0 14px 32px rgba(230, 0, 18, 0.3), 0 0 0 1px rgba(245, 197, 24, 0.42) !important;
+    transform: translateY(-3px) scale(1.015) !important;
 }
 
-/* All Media Cards — Sleek Rounded Corners & Smooth Cinema Lift */
 .cardScalable {
     border-radius: var(--p5-radius-md) !important;
     border: 1px solid rgba(255, 255, 255, 0.09) !important;
@@ -1392,10 +1615,9 @@ a.homeLibraryButton:focus,
 .card:focus-within .cardScalable {
     border-color: rgba(230, 0, 18, 0.82) !important;
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(230, 0, 18, 0.55) !important;
-    transform: translateY(-4px) scale(1.028) !important;
+    transform: translateY(-3px) scale(1.015) !important;
 }
 
-/* Left-aligned crisp streaming card typography */
 .cardText {
     text-align: left !important;
     padding-left: 2px !important;
@@ -1420,7 +1642,6 @@ a.homeLibraryButton:focus,
     text-shadow: none !important;
 }
 
-/* Circular Frosted Crimson Play Overlay */
 .cardOverlayFab-primary {
     background-color: rgba(230, 0, 18, 0.9) !important;
     color: var(--p5-white) !important;
@@ -1436,7 +1657,6 @@ a.homeLibraryButton:focus,
     transform: scale(1.1) !important;
 }
 
-/* Sticky Frosted Library Filter / Sort Toolbar */
 .viewSettings {
     background-color: rgba(10, 10, 15, 0.78) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -1493,7 +1713,7 @@ a.homeLibraryButton:focus,
     color: var(--p5-gold) !important;
 }
 
-/* --- 9. Show / Movie Details Page — Episodes First, Smart Seasons & Clean Spacing --- */
+/* --- 9. Show / Movie Details Page — Episodes First, Season Poster Swap & Clean 3-Button Bar --- */
 #itemDetailPage {
     position: relative;
 }
@@ -1537,12 +1757,10 @@ a.homeLibraryButton:focus,
     background-image: none !important;
 }
 
-/* Hide Jellyfin's misplaced floating logo (JS renders real ClearLogo inline) */
 #itemDetailPage .detailLogo {
     display: none !important;
 }
 
-/* Clean poster + text column alignment on Desktop */
 .layout-desktop #itemDetailPage .itemBackdrop {
     height: 18px !important;
     min-height: 18px !important;
@@ -1568,6 +1786,11 @@ a.homeLibraryButton:focus,
     max-width: 176px !important;
     margin: 0 !important;
     z-index: 4 !important;
+}
+
+#itemDetailPage .detailImageContainer .cardImageContainer,
+#itemDetailPage .detailImageContainer .cardImage {
+    transition: opacity 0.22s ease;
 }
 
 .layout-desktop #itemDetailPage .detailRibbon,
@@ -1598,7 +1821,6 @@ a.homeLibraryButton:focus,
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72) !important;
 }
 
-/* Inline ClearLogo inside title slot */
 .p5-detail-logo-wrap {
     margin: 0 0 10px 0;
     min-height: 54px;
@@ -1665,7 +1887,7 @@ a.homeLibraryButton:focus,
     font-weight: 700 !important;
 }
 
-/* Generous 2-line synopsis + left-aligned controls */
+/* Unified Show more toggle — hide Jellyfin's duplicate .overview-controls */
 #itemDetailPage .overview {
     color: #dcdce8 !important;
     max-width: 68ch;
@@ -1679,20 +1901,7 @@ a.homeLibraryButton:focus,
 }
 
 #itemDetailPage .overview-controls {
-    text-align: left !important;
-    margin: 2px 0 8px 0 !important;
-}
-
-#itemDetailPage .overview-controls a,
-#itemDetailPage .overview-expand {
-    color: var(--p5-muted) !important;
-    font-size: 0.86rem !important;
-    font-weight: 600 !important;
-    text-decoration: none !important;
-}
-
-#itemDetailPage .overview-controls a:hover {
-    color: var(--p5-white) !important;
+    display: none !important;
 }
 
 #itemDetailPage.p5-details-expanded .overview,
@@ -1702,10 +1911,10 @@ a.homeLibraryButton:focus,
     overflow: visible !important;
 }
 
-/* Clean Expandable Toggle */
 #itemDetailPage:not(.p5-details-expanded) .itemTags,
 #itemDetailPage:not(.p5-details-expanded) .itemExternalLinks,
-#itemDetailPage:not(.p5-details-expanded) .itemDetailsGroup {
+#itemDetailPage:not(.p5-details-expanded) .itemDetailsGroup,
+#itemDetailPage:not(.p5-details-expanded) .p5-cast-inline {
     display: none !important;
 }
 
@@ -1744,7 +1953,100 @@ a.homeLibraryButton:focus,
     color: var(--p5-white);
 }
 
-/* Sleek metadata pills */
+/* Compact inline Cast & Crew inside Show more (Top 3 + expandable rest) */
+.p5-cast-inline {
+    margin-top: 14px;
+}
+
+.p5-cast-inline-label {
+    font-family: var(--p5-font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--p5-muted);
+    margin: 0 0 8px 0;
+}
+
+.p5-cast-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.p5-cast-chip {
+    display: inline-flex;
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--p5-radius-md);
+    padding: 4px 10px 4px 4px;
+    margin: 0 8px 8px 0;
+    max-width: 240px;
+}
+
+.p5-cast-chip.p5-cast-extra {
+    display: none;
+}
+
+.p5-cast-inline.p5-cast-all-open .p5-cast-chip.p5-cast-extra {
+    display: inline-flex;
+}
+
+.p5-cast-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.1);
+    background-size: cover;
+    background-position: center 20%;
+    flex-shrink: 0;
+    margin-right: 9px;
+}
+
+.p5-cast-text {
+    min-width: 0;
+}
+
+.p5-cast-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--p5-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.p5-cast-role {
+    font-size: 0.72rem;
+    color: var(--p5-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.p5-cast-toggle-btn {
+    background-color: rgba(255, 255, 255, 0.07);
+    color: #e4e4f0;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--p5-radius-pill);
+    padding: 4px 12px;
+    margin: 2px 0 6px 0;
+    font-family: var(--p5-font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.p5-cast-toggle-btn:hover {
+    background-color: rgba(230, 0, 18, 0.22);
+    border-color: rgba(230, 0, 18, 0.6);
+    color: var(--p5-white);
+}
+
 #itemDetailPage .itemGenres,
 #itemDetailPage .itemTags,
 #itemDetailPage .itemExternalLinks {
@@ -1795,7 +2097,7 @@ a.homeLibraryButton:focus,
     color: var(--p5-white) !important;
 }
 
-/* Action Buttons — Primary Play + Compact Muted Utility Squares (explicit margins, NO flex gap!) */
+/* CRITICAL: Respect .hide class! Clean 3-button Detail Bar (Play/Resume, Favorite, More) */
 #itemDetailPage .mainDetailButtons {
     display: flex !important;
     flex-wrap: wrap !important;
@@ -1803,18 +2105,34 @@ a.homeLibraryButton:focus,
     margin: 4px 0 6px 0 !important;
 }
 
-#itemDetailPage .mainDetailButtons .detailButton {
-    width: 38px !important;
-    height: 38px !important;
-    min-width: 38px !important;
+#itemDetailPage .mainDetailButtons .hide {
+    display: none !important;
+}
+
+#itemDetailPage .mainDetailButtons .btnReplay,
+#itemDetailPage .mainDetailButtons .btnPlayTrailer,
+#itemDetailPage .mainDetailButtons .btnShuffle,
+#itemDetailPage .mainDetailButtons .btnInstantMix,
+#itemDetailPage .mainDetailButtons .btnPlaystate,
+#itemDetailPage .mainDetailButtons .btnDownload,
+#itemDetailPage .mainDetailButtons .btnCancelTimer,
+#itemDetailPage .mainDetailButtons .btnSplitVersions,
+#itemDetailPage .mainDetailButtons .btnDelete {
+    display: none !important;
+}
+
+#itemDetailPage .mainDetailButtons .detailButton:not(.hide) {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
     padding: 0 !important;
     margin: 0 10px 8px 0 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    background-color: rgba(255, 255, 255, 0.07) !important;
+    background-color: rgba(255, 255, 255, 0.08) !important;
     color: #e4e4f0 !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
     border-radius: var(--p5-radius-md) !important;
     box-shadow: none !important;
     transform: none !important;
@@ -1823,25 +2141,20 @@ a.homeLibraryButton:focus,
     transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease !important;
 }
 
-#itemDetailPage .mainDetailButtons .detailButton:hover {
-    background-color: rgba(255, 255, 255, 0.14) !important;
+#itemDetailPage .mainDetailButtons .detailButton:not(.hide):hover {
+    background-color: rgba(255, 255, 255, 0.15) !important;
     border-color: rgba(230, 0, 18, 0.65) !important;
     color: var(--p5-white) !important;
     transform: translateY(-2px) !important;
     box-shadow: 0 4px 16px rgba(230, 0, 18, 0.24) !important;
 }
 
-#itemDetailPage .mainDetailButtons .btnUserRating[data-isfavorite="true"],
-#itemDetailPage .mainDetailButtons .btnUserRating .ratingbutton-icon-withrating {
-    color: var(--p5-red-bright) !important;
-}
-
-#itemDetailPage .mainDetailButtons .btnPlay,
-#itemDetailPage .mainDetailButtons .btnResume {
+#itemDetailPage .mainDetailButtons .btnPlay:not(.hide),
+#itemDetailPage .mainDetailButtons .btnResume:not(.hide) {
     width: auto !important;
-    min-width: 56px !important;
+    min-width: 58px !important;
     height: 42px !important;
-    padding: 0 18px !important;
+    padding: 0 20px !important;
     background: linear-gradient(135deg, #e60012 0%, #c4000f 100%) !important;
     color: var(--p5-white) !important;
     border: 1px solid rgba(255, 255, 255, 0.22) !important;
@@ -1854,36 +2167,36 @@ a.homeLibraryButton:focus,
     transform: none !important;
 }
 
-#itemDetailPage .mainDetailButtons .btnPlay:hover,
-#itemDetailPage .mainDetailButtons .btnResume:hover {
+#itemDetailPage .mainDetailButtons .btnPlay:not(.hide):hover,
+#itemDetailPage .mainDetailButtons .btnResume:not(.hide):hover {
     background: linear-gradient(135deg, #ff1f33 0%, #d80012 100%) !important;
     border-color: rgba(255, 255, 255, 0.38) !important;
     box-shadow: 0 10px 26px rgba(230, 0, 18, 0.56) !important;
     transform: translateY(-2px) !important;
 }
 
-/* Hide redundant Next Up row when inline Episodes Strip is active */
-#itemDetailPage.p5-has-inline-episodes .nextUpSection {
-    display: none !important;
-}
-
-/* Auto-hide redundant Seasons grid when 0 or 1 season exists */
+/* Remove duplicate Next Up, SEASONS row, and giant CAST & CREW row */
+#itemDetailPage.p5-has-inline-episodes .nextUpSection,
+#itemDetailPage.p5-has-inline-episodes #childrenCollapsible,
+#itemDetailPage.p5-has-inline-episodes #listChildrenCollapsible,
 #itemDetailPage.p5-hide-seasons #childrenCollapsible,
-#itemDetailPage.p5-hide-seasons #listChildrenCollapsible {
+#itemDetailPage.p5-hide-seasons #listChildrenCollapsible,
+#itemDetailPage.p5-has-inline-cast #castCollapsible {
     display: none !important;
 }
 
-.p5-episodes-panel.p5-single-season .p5-season-tabs {
+.p5-episodes-panel.p5-single-season .p5-season-tabs,
+.p5-modal-episodes.p5-single-season .p5-season-tabs {
     display: none !important;
 }
 
-/* Inline Episodes Strip — Mounted ABOVE Seasons */
+/* Inline Episodes Strip — Mounted at TOP right below overview */
 .p5-episodes-panel {
     position: relative;
     z-index: 3;
     width: 100%;
     box-sizing: border-box;
-    margin: 24px 0 28px 0;
+    margin: 22px 0 28px 0;
 }
 
 #itemDetailPage .detailPageSecondaryContainer .p5-episodes-panel {
@@ -1977,13 +2290,13 @@ a.homeLibraryButton:focus,
     transform: scale(1.06);
 }
 
+/* Smooth mouse-scroll strip (NO scroll-snap glitches!) with left breathing room */
 .p5-ep-strip {
     display: flex;
     flex-direction: row;
     overflow-x: auto;
     overflow-y: hidden;
-    scroll-snap-type: x proximity;
-    padding: 4px 2px 16px 2px;
+    padding: 8px 6px 16px 6px;
 }
 
 .p5-ep-empty {
@@ -1994,7 +2307,6 @@ a.homeLibraryButton:focus,
 
 .p5-ep-card {
     flex: 0 0 264px;
-    scroll-snap-align: start;
     background-color: rgba(18, 18, 26, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 12px;
@@ -2016,7 +2328,7 @@ a.homeLibraryButton:focus,
 .p5-ep-card:hover {
     border-color: rgba(230, 0, 18, 0.85);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(230, 0, 18, 0.5);
-    transform: translateY(-4px) scale(1.02);
+    transform: translateY(-3px) scale(1.015);
 }
 
 .p5-ep-thumb {
@@ -2097,7 +2409,6 @@ a.homeLibraryButton:focus,
     z-index: 2;
 }
 
-/* Subtle hover-only overflow button so Episode pages stay out of the way */
 .p5-ep-more-btn {
     position: absolute;
     top: 8px;
@@ -2220,7 +2531,6 @@ a.homeLibraryButton:focus,
     padding-left: 11px !important;
 }
 
-/* Modern Rounded Episode List Rows (fallback / season views) */
 .listItem,
 #itemDetailPage .listItem,
 .listViewContainer .listItem {
@@ -2257,7 +2567,6 @@ a.homeLibraryButton:focus,
     color: var(--p5-muted) !important;
 }
 
-/* Cast & Character Portrait Cards */
 #castContent .cardScalable,
 .personCard .cardScalable {
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -2269,7 +2578,7 @@ a.homeLibraryButton:focus,
 .personCard:hover .cardScalable {
     border-color: rgba(230, 0, 18, 0.75) !important;
     box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65) !important;
-    transform: translateY(-3px) scale(1.025) !important;
+    transform: translateY(-3px) scale(1.015) !important;
 }
 
 /* --- 10. Video Player OSD, Skip Intro & Up Next --- */
@@ -2337,7 +2646,6 @@ a.homeLibraryButton:focus,
     transform: scale(1.08);
 }
 
-/* Audio / Subtitle / Quality Action Menus */
 .actionSheetMenuItem {
     border-left: 3px solid transparent !important;
     border-radius: var(--p5-radius-sm) !important;
@@ -2359,7 +2667,6 @@ a.homeLibraryButton:focus,
     font-weight: 700 !important;
 }
 
-/* Skip Intro / Skip Segment Pill Buttons */
 .skip-button,
 button.skip-button,
 .btnSkipSegment,
@@ -2392,7 +2699,6 @@ button.skip-button:hover,
     transform: translateY(-2px) !important;
 }
 
-/* Up Next Card */
 .upNextContainer,
 .upNextDialog {
     background-color: rgba(14, 14, 22, 0.9) !important;
@@ -2430,7 +2736,6 @@ button.skip-button:hover,
     opacity: 0.25 !important;
 }
 
-/* A-Z Alphabet Picker Rail */
 .alphaPicker {
     background-color: rgba(12, 12, 18, 0.72) !important;
     border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
@@ -2458,7 +2763,6 @@ button.skip-button:hover,
     transform: scale(1.1);
 }
 
-/* Search Bar & Suggestions */
 .searchFields {
     margin: 12px auto !important;
 }
@@ -2503,7 +2807,6 @@ button.skip-button:hover,
     color: var(--p5-white) !important;
 }
 
-/* Filter / Sort Toolbar & Paging (explicit margins for Qt 5.15) */
 .viewSettings,
 .viewControls {
     color: var(--p5-text) !important;
@@ -2543,7 +2846,6 @@ button.skip-button:hover,
     border-radius: 50% !important;
 }
 
-/* Toast Notifications */
 .toast,
 .toastVisible {
     background-color: rgba(16, 16, 24, 0.94) !important;
@@ -2557,7 +2859,6 @@ button.skip-button:hover,
     backdrop-filter: blur(14px);
 }
 
-/* Card Hover Overlay Buttons & Selection Box */
 .cardOverlayButton {
     color: var(--p5-white) !important;
     border-radius: 50% !important;
@@ -2576,7 +2877,6 @@ button.skip-button:hover,
     background-color: rgba(230, 0, 18, 0.14) !important;
 }
 
-/* Frosted Obsidian Side Drawer, Dialogs, Context Menus & Action Sheets */
 .mainDrawer {
     background-color: rgba(11, 11, 17, 0.96) !important;
     color: var(--p5-text) !important;
@@ -2635,7 +2935,6 @@ button.skip-button:hover,
     font-weight: 700 !important;
 }
 
-/* Loading Spinners & Linear Progress Bars */
 .MuiLinearProgress-root {
     background-color: rgba(255, 255, 255, 0.12) !important;
     border-radius: 999px !important;
@@ -2650,7 +2949,6 @@ button.skip-button:hover,
     border-right-color: var(--p5-white) !important;
 }
 
-/* Sleek Dark-and-Crimson Scrollbars */
 * {
     scrollbar-color: rgba(230, 0, 18, 0.72) #09090d;
     scrollbar-width: thin;
@@ -2675,7 +2973,332 @@ button.skip-button:hover,
     background: #ff2438;
 }
 
-/* --- 12. 60fps Crimson-Slash Page Transition & Modern Login Screen --- */
+/* --- 12A. Netflix-Style Quick-View Popup Modal --- */
+.p5-modal-backdrop {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    inset: 0;
+    z-index: 9990;
+    background-color: rgba(5, 5, 9, 0.80);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    box-sizing: border-box;
+    animation: p5FadeIn 0.2s ease;
+}
+
+.p5-modal-sheet {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    max-height: 88vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: #0e0e16;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.86);
+    animation: p5ModalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.p5-modal-hero {
+    position: relative;
+    height: 270px;
+    background-color: #161622;
+    background-size: cover;
+    background-position: center 22%;
+    border-radius: 16px 16px 0 0;
+    overflow: hidden;
+}
+
+.p5-modal-hero::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(14, 14, 22, 0.22) 0%, rgba(14, 14, 22, 0.62) 60%, #0e0e16 100%),
+        linear-gradient(95deg, rgba(14, 14, 22, 0.72) 0%, transparent 65%);
+}
+
+.p5-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 6;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: rgba(12, 12, 18, 0.78);
+    color: var(--p5-white);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-size: 1.35rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.p5-modal-close:hover {
+    background-color: var(--p5-red);
+    border-color: var(--p5-white);
+    transform: scale(1.06);
+}
+
+.p5-modal-body {
+    padding: 0 28px 28px 28px;
+    margin-top: -64px;
+    position: relative;
+    z-index: 2;
+}
+
+.p5-modal-top-row {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.p5-modal-poster {
+    flex: 0 0 136px;
+    width: 136px;
+    height: 202px;
+    border-radius: 12px;
+    background-color: #161622;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.72);
+    margin-right: 22px;
+    transition: opacity 0.22s ease;
+}
+
+.p5-modal-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-top: 12px;
+}
+
+.p5-modal-logo-wrap {
+    margin-bottom: 10px;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+}
+
+.p5-modal-logo {
+    max-width: 300px;
+    max-height: 76px;
+}
+
+.p5-modal-title {
+    margin: 0 0 8px 0;
+    font-family: var(--p5-font-impact);
+    font-size: 1.9rem;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--p5-white);
+}
+
+.p5-modal-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-family: var(--p5-font-display);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #e4e4f2;
+    margin-bottom: 12px;
+}
+
+.p5-modal-meta > * {
+    margin: 0 10px 6px 0;
+}
+
+.p5-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.p5-modal-actions .p5-hero-btn {
+    height: 40px;
+    margin: 0 10px 6px 0;
+}
+
+.p5-modal-overview {
+    margin: 0 0 8px 0;
+    font-size: 0.92rem;
+    line-height: 1.56;
+    color: #d6d6e6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.p5-modal-sheet.p5-modal-expanded .p5-modal-overview {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+}
+
+.p5-modal-more-details {
+    display: none;
+    margin-top: 10px;
+}
+
+.p5-modal-sheet.p5-modal-expanded .p5-modal-more-details {
+    display: block;
+}
+
+.p5-modal-tags {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.p5-modal-tag {
+    background-color: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--p5-radius-pill);
+    color: #e4e4f2;
+    padding: 2px 10px;
+    margin: 0 6px 6px 0;
+    font-size: 0.78rem;
+}
+
+.p5-modal-sheet.p5-modal-expanded .p5-cast-inline {
+    display: block !important;
+}
+
+.p5-modal-episodes {
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    padding-top: 18px;
+}
+
+.p5-modal-ep-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.p5-modal-ep-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.p5-modal-ep-row:hover {
+    background-color: rgba(230, 0, 18, 0.14);
+    border-color: rgba(230, 0, 18, 0.62);
+    transform: translateX(3px);
+}
+
+.p5-modal-ep-row.is-next-up {
+    border-color: rgba(230, 0, 18, 0.72);
+    background-color: rgba(230, 0, 18, 0.10);
+}
+
+.p5-modal-ep-index {
+    flex: 0 0 34px;
+    font-family: var(--p5-font-impact);
+    font-size: 1.15rem;
+    color: rgba(255, 255, 255, 0.56);
+    text-align: center;
+    margin-right: 12px;
+}
+
+.p5-modal-ep-row.is-next-up .p5-modal-ep-index {
+    color: var(--p5-red-bright);
+}
+
+.p5-modal-ep-thumb {
+    position: relative;
+    flex: 0 0 146px;
+    width: 146px;
+    height: 82px;
+    border-radius: 10px;
+    background-color: #181824;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    margin-right: 16px;
+}
+
+.p5-modal-ep-row:hover .p5-ep-play-hover {
+    opacity: 1;
+}
+
+.p5-modal-ep-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.p5-modal-ep-title-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.p5-modal-ep-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--p5-white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: 10px;
+}
+
+.p5-modal-ep-runtime {
+    flex-shrink: 0;
+    font-family: var(--p5-font-display);
+    font-size: 0.82rem;
+    color: var(--p5-muted);
+}
+
+.p5-modal-ep-desc {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.42;
+    color: var(--p5-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@keyframes p5FadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes p5ModalIn {
+    from { opacity: 0; transform: translateY(22px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- 12B. 60fps Crimson-Slash Page Transition & Modern Login Screen --- */
 .p5-page-slash {
     position: fixed;
     top: 0;
@@ -2729,6 +3352,8 @@ button.skip-button:hover,
     }
 
     .p5-page-enter,
+    .p5-modal-backdrop,
+    .p5-modal-sheet,
     .p5-hero-btn-fav:hover .p5-svg-heart,
     .p5-hero-btn-fav.p5-fav-burst .p5-svg-heart,
     .p5-hero-btn-fav.p5-fav-burst::after {
@@ -2743,7 +3368,6 @@ button.skip-button:hover,
     }
 }
 
-/* Modern Frosted Obsidian Login Screen */
 #loginPage {
     background-color: #09090d !important;
     background-image:
@@ -2778,7 +3402,11 @@ button.skip-button:hover,
     box-shadow: 0 12px 28px rgba(230, 0, 18, 0.3) !important;
 }
 
-/* --- 13. Responsive Design — Samsung S25 Ultra / Mobile (.layout-mobile + <= 768px) --- */
+/* --- 13A. Responsive Design — Samsung S25 Ultra / Mobile --- */
+#p5-mobile-nav {
+    display: none;
+}
+
 .layout-mobile .p5-hero {
     width: auto;
     height: 390px;
@@ -2859,7 +3487,6 @@ button.skip-button:hover,
     padding: 0;
 }
 
-/* Hide prev/next arrows on mobile so logos stay unobstructed; swipe navigates */
 .layout-mobile .p5-hero-nav {
     display: none !important;
 }
@@ -2874,13 +3501,23 @@ button.skip-button:hover,
     padding-right: 16px;
 }
 
+.layout-mobile .homeSectionsContainer .section0 .card.p5-cw-lead {
+    width: 78vw !important;
+}
+
 .layout-mobile a.homeLibraryButton,
 .layout-mobile .homeLibraryButton {
-    min-width: calc(46% - 8px) !important;
-    flex: 1 1 44% !important;
-    min-height: 3.1em !important;
-    padding: 0.68em 0.85em !important;
+    width: calc(32% - 8px) !important;
+    min-width: calc(31% - 8px) !important;
+    height: 146px !important;
+    min-height: 146px !important;
+    padding: 10px 6px !important;
     margin: 0 8px 8px 0 !important;
+}
+
+.layout-mobile .p5-tarot-crest {
+    width: 44px;
+    height: 44px;
 }
 
 .layout-mobile #itemDetailPage .detailImageContainer .card {
@@ -2897,6 +3534,87 @@ button.skip-button:hover,
 
 .layout-mobile .p5-ep-card {
     flex: 0 0 228px;
+}
+
+.layout-mobile .page {
+    padding-bottom: 84px !important;
+}
+
+/* --- 13B. Mobile Bottom Navigation Bar --- */
+.layout-mobile #p5-mobile-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9500;
+    height: 62px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background-color: rgba(11, 11, 17, 0.94);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+    align-items: center;
+    justify-content: space-around;
+}
+
+body.p5-is-login #p5-mobile-nav {
+    display: none !important;
+}
+
+.p5-bnav-item {
+    position: relative;
+    flex: 1 1 0;
+    height: 100%;
+    background: transparent;
+    border: none;
+    padding: 6px 2px 4px 2px;
+    color: rgba(255, 255, 255, 0.62);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: var(--p5-font-display);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.16s ease;
+}
+
+.p5-bnav-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 24%;
+    right: 24%;
+    height: 3px;
+    border-radius: 0 0 999px 999px;
+    background-color: var(--p5-red);
+    box-shadow: 0 2px 10px rgba(230, 0, 18, 0.85);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+}
+
+.p5-bnav-icon {
+    width: 21px;
+    height: 21px;
+    margin-bottom: 3px;
+    display: block;
+}
+
+.p5-bnav-item.is-active {
+    color: var(--p5-white);
+}
+
+.p5-bnav-item.is-active .p5-bnav-icon {
+    color: var(--p5-red-bright);
+}
+
+.p5-bnav-item.is-active::before {
+    opacity: 1;
 }
 
 @media (max-width: 768px) {
@@ -3021,41 +3739,36 @@ button.skip-button:hover,
         padding-right: 16px;
     }
 
-    .p5-hero-dot {
-        width: 14px;
-        height: 4px;
+    .homeSectionsContainer .section0 .card.p5-cw-lead {
+        width: 78vw !important;
+        min-width: 240px !important;
     }
 
-    .p5-hero-dot:not(:last-child) {
-        margin-right: 5px;
-    }
-
-    .p5-hero-dot.is-active {
-        width: 24px;
-    }
-
-    /* MY MEDIA 2x2 Frosted Calling-Card Grid on S25 Ultra */
     a.homeLibraryButton,
     .homeLibraryButton {
-        min-width: calc(46% - 8px) !important;
-        flex: 1 1 44% !important;
-        min-height: 3.1em !important;
-        padding: 0.68em 0.85em !important;
+        width: calc(32% - 8px) !important;
+        min-width: calc(31% - 8px) !important;
+        height: 146px !important;
+        min-height: 146px !important;
+        padding: 10px 6px !important;
         margin: 0 8px 8px 0 !important;
+    }
+
+    .p5-tarot-crest {
+        width: 44px;
+        height: 44px;
     }
 
     .homeLibraryButton .p5-lib-icon,
     .homeLibraryButton .p5-home-lib-icon {
-        width: 1.4em !important;
-        height: 1.4em !important;
-        margin-right: 8px !important;
+        width: 22px !important;
+        height: 22px !important;
     }
 
     .homeLibraryButton .homeLibraryText {
-        font-size: 0.94rem !important;
+        font-size: 0.78rem !important;
     }
 
-    /* Detail page mobile spacing & episode strip */
     .p5-detail-backdrop {
         height: 36vh;
     }
@@ -3077,8 +3790,8 @@ button.skip-button:hover,
         max-height: 62px;
     }
 
-    #itemDetailPage .mainDetailButtons .btnPlay,
-    #itemDetailPage .mainDetailButtons .btnResume {
+    #itemDetailPage .mainDetailButtons .btnPlay:not(.hide),
+    #itemDetailPage .mainDetailButtons .btnResume:not(.hide) {
         flex: 1 1 100%;
         justify-content: center;
         margin-right: 0 !important;
@@ -3113,6 +3826,76 @@ button.skip-button:hover,
 
     .p5-ep-more-btn {
         opacity: 0.65;
+    }
+
+    /* Mobile Bottom-Sheet Modal */
+    .p5-modal-backdrop {
+        padding: 16px 0 0 0;
+        align-items: flex-end;
+    }
+
+    .p5-modal-sheet {
+        max-height: 92vh;
+        border-radius: 18px 18px 0 0;
+    }
+
+    .p5-modal-hero {
+        height: 190px;
+        border-radius: 18px 18px 0 0;
+    }
+
+    .p5-modal-body {
+        padding: 0 16px 28px 16px;
+        margin-top: -46px;
+    }
+
+    .p5-modal-top-row {
+        flex-direction: column;
+    }
+
+    .p5-modal-poster {
+        width: 96px;
+        height: 142px;
+        flex: 0 0 142px;
+        margin: 0 0 12px 0;
+    }
+
+    .p5-modal-ep-row {
+        padding: 10px 8px;
+    }
+
+    .p5-modal-ep-index {
+        display: none;
+    }
+
+    .p5-modal-ep-thumb {
+        flex: 0 0 112px;
+        width: 112px;
+        height: 64px;
+        margin-right: 10px;
+    }
+
+    /* Show Mobile Bottom Nav Bar */
+    #p5-mobile-nav {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 9500;
+        height: 62px;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        background-color: rgba(11, 11, 17, 0.94);
+        -webkit-backdrop-filter: blur(22px);
+        backdrop-filter: blur(22px);
+        border-top: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+        align-items: center;
+        justify-content: space-around;
+    }
+
+    .page {
+        padding-bottom: 84px !important;
     }
 
     .homeSectionsContainer .section0 > .sectionTitle {

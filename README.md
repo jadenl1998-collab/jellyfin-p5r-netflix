@@ -1,26 +1,33 @@
-# Phantom Stream v6 — Modern Minimalist Streaming × Persona 5 Royal Theme
+# Phantom Stream v7 — Netflix × Persona 5 Royal Theme for Jellyfin
 
-A sleek, responsive **Jellyfin 10.11 / 12.x** theme combining **2026 streaming minimalism** (rounded glass surfaces, crisp hierarchy, smooth cinema motion) with **selective Persona 5 Royal identity** (titles, icons, crimson accents, and kinetic transitions).
+A sleek, responsive **Jellyfin 10.11 / 12.x** theme combining **modern Netflix-style streaming UX** (rounded containers, Quick-View popups, frosted dark glass, smooth motion) with **classic Persona 5 Royal identity** (sharp ransom cutout titles, Tarot card emblem & `MY MEDIA` deck, faceted diamond-heart icons, and crimson accents).
 
 Compatible with:
-- **Windows Jellyfin Media Player** (ES2019 JS + Qt 5.15 / Chromium 83–safe CSS3 — zero flex `gap` reliance, zero CSS nesting)
-- **Official Jellyfin Android app** (compact rounded hero with swipe, arrows hidden on mobile, 2×2 frosted `MY MEDIA` tiles, horizontal episode strip)
+- **Windows Jellyfin Media Player** (ES2019 JS + Qt 5.15 / Chromium 83–safe CSS3 — zero flex `gap` reliance, zero CSS nesting, full MPV `html.transparentDocument` video transparency)
+- **Official Jellyfin Android app** (compact rounded hero with swipe, bottom navigation bar, Arcana Tarot `MY MEDIA` grid, mobile bottom-sheet Quick-View modal)
 - **Desktop Web browsers** (Chrome, Edge, Firefox)
 
-## What's New in v6 ("Modern Minimalist Era")
-- **Modern Rounded Aesthetic** — 80% sleek frosted-obsidian minimalism (`10px–14px` rounded cards, left-aligned typography, slim glowing progress bars, pill counters) × 20% P5R accents on headings, icons, and hover/transition motion.
-- **Floating Frosted-Glass Header** — transparent over Hero & Detail artwork, smoothly shifting to frosted dark glass on scroll; minimal pill nav links with a glowing slanted crimson underline.
-- **Top Logo + Bottom-Anchored Hero Banner** — badge & ClearLogo pinned top, standardized metadata + 1-line watch-state + 2-line synopsis + 3 uniform `44px` buttons anchored cleanly at the bottom (on both desktop and mobile).
-- **Upgraded Dark-Kanji Logo Halo** — detects dark pixel ratio *and* upper-half dark kanji so mixed dark/bright ClearLogos stay sharp with a smooth luminous halo.
-- **3 Distinct Hero Button Animations** — Play/Resume crimson sheen + sliding triangle, `More Info` glass shimmer + spinning SVG `ⓘ`, and Favorite heartbeat hover + click spring-pop burst.
-- **Interactive P5R Comic Headings** — lighter, cleaner heading styling with staggered letter-wave lift, crimson underline sweep, and gliding chevron on hover.
-- **Episodes-First Detail Page + Smart Seasons** — inline Episodes Strip mounts *above* Seasons, redundant `SEASONS` section & single-season tabs auto-hide when 0 or 1 season exists, secondary/edit controls stay compact, and Episode card clicks / direct links route straight to the parent Series page (hover-only `···` allows `?p5ep=1`).
-- **60fps Crimson-Slash Page Transition** — fast diagonal light streak + subtle slide-fade reveal on route changes (respects `prefers-reduced-motion`).
-- **Qt 5.15 / Chromium 83 Spacing Fix** — replaced flex `gap` with explicit child margins so Rating/Year and Hero/Detail buttons never collide on Windows Jellyfin Media Player.
+## What's New in v7
+
+### Critical Playback & UI Fixes
+- **MPV Black-Screen Fix (Windows JMP):** Scoped obsidian backgrounds away from `html.transparentDocument` and cleared `.backgroundContainer-transparent` / overlays during playback so video renders cleanly underneath QtWebEngine instead of behind a black screen.
+- **Native Episode Playback Bridge:** Replaced direct `window.playbackManager` calls (not exposed in Jellyfin 12) with a hidden `.itemAction` click bridge inside `.itemsContainer`, triggering Jellyfin's real `itemShortcuts.onClick` → MPV playback instead of bouncing back to the Series page.
+- **Clean 3-Button Detail Bar:** Scoped `.detailButton:not(.hide)` so Jellyfin's hidden utility buttons never get forced visible; hides minor tools (`Replay`, `Trailer`, `Shuffle`, `Instant Mix`, `Download`, `Split Versions`, `Delete`, etc.) while keeping essential actions clean and prominent.
+- **Mouse-Scroll & Hover-Clip Fixes:** Removed `scroll-snap-type` / `scroll-snap-align` from horizontal episode strips to stop wheel-scroll glitching, added scroller edge padding, and refined hover lift so left-edge cards never clip.
+- **High-Contrast Frosted Header:** Switched the top header to dark frosted glass (`rgba(9, 9, 14, 0.94)` with backdrop blur) and a deeper top vignette so text stays readable over bright artwork without harsh borders.
+
+### New Design & UX Features
+- **Netflix-Style Quick-View Popup Modal:** Clicking cards (or Hero `More Info`) opens a centered popup (mobile bottom sheet) with backdrop artwork, ClearLogo + dark-kanji halo, left Season poster (swapping smoothly by season), metadata, `[Play / Resume]`, faceted Favorite button, `Open Page ↗`, unified `Show more ▾`, and a vertical top-to-bottom episode list for instant playback.
+- **Tarot Card Jellyfin Emblem & `MY MEDIA` Arcana Deck:** Reimagined the brand logo as a Jellyfin × P5R Tarot card emblem with antique gold border and sparkle, and transformed `MY MEDIA` library tiles into vertical Arcana Tarot cards with Roman numerals (`I`, `II`, …), inner filigree, and foil hover sheen.
+- **Sharp Classic P5R Ransom Cutout Titles + Rounded Containers:** Restored sharp-cornered P5R cutout titles with staggered letter-wave hover animation, underline sweep, and chevron glide, while keeping cards, thumbnails, modals, and buttons smoothly rounded.
+- **Unified Faceted P5R Icons:** Swapped Jellyfin's round heart icons inside detail pages and cards for matching faceted P5R diamond-heart SVGs alongside angled Play and diamond Info icons.
+- **Episodes-First Detail Page:** Mounts the inline Episode Strip directly below primary info (above/replacing duplicate `SEASONS` and `#listChildrenCollapsible`), with left Season poster swap, a single unified `Show more ▾` toggle, and compact inline Cast & Crew (top 3 visible, expandable rest).
+- **Featured Continue Watching Lead Card + Smart Pills:** Enlarges the active `Continue Watching` lead card and adds context pills (`NEW EP`, `RESUME`, `START`, `NEXT`) strictly on `Continue Watching` and `Next Up` — leaving series-focused grids clean.
+- **Mobile Bottom Navigation Bar:** Adds a fixed 5-tab navigation bar (`Home`, `Airing`, `Anime`, `Movies`, `Search`) on mobile viewports, automatically hidden on login and video playback screens.
 
 ## Files in This Repository
-- `p5r-netflix-theme.css` — Full v6 stylesheet (standard CSS3, no nesting/`:has()`/`color-mix()`/`@layer`, no flex `gap` reliance).
-- `p5r-netflix-hero.js` — Lightweight ES2019 enhancer script (Hero Banners, floating header, crimson-slash transition, dark-pixel logo detector, Episodes-first Detail layout, Episode→Series redirector, Continue Watching deduplicator, comic headings, and inline SVG icons).
+- `p5r-netflix-theme.css` — Full v7 stylesheet (standard CSS3, no nesting/`:has()`/`color-mix()`/`@layer`, no flex `gap` reliance, no `scroll-snap-type`, full `html.transparentDocument` transparency).
+- `p5r-netflix-hero.js` — Lightweight ES2019 enhancer script (native playback bridge, Quick-View modal, Tarot emblem & `MY MEDIA` deck, faceted icons, Episodes-first Detail layout, unified `Show more` + compact Cast, CW lead & status pills, header scroll watcher, and mobile bottom nav).
 
 ## Permanent Setup URLs (Paste Once — Auto-Updates!)
 ### GitHub Pages *(Recommended — refreshes in ~1 min on push)*
