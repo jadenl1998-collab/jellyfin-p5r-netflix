@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap");
 
 /* ==========================================================================
-   Phantom Stream v7 — Modern Rounded Streaming × Persona 5 Royal Theme
+   Phantom Stream v8 — Modern Cinema × Persona 5 Royal Theme
    Compatible with: Jellyfin 10.11 / 12.x, Windows Jellyfin Media Player
    (Qt 5.15 / Chromium 83 safe — zero flex gap reliance, zero CSS nesting,
    full html.transparentDocument transparency for MPV video playback),
@@ -15,7 +15,7 @@
     --p5-red-bright: #ff2438;
     --p5-red-deep: #9e000c;
     --p5-obsidian: #09090d;
-    --p5-surface: rgba(18, 18, 26, 0.82);
+    --p5-surface: rgba(18, 18, 26, 0.84);
     --p5-surface-solid: #12121a;
     --p5-surface-2: rgba(255, 255, 255, 0.07);
     --p5-white: #ffffff;
@@ -28,6 +28,8 @@
     --p5-radius-md: 10px;
     --p5-radius-lg: 14px;
     --p5-radius-pill: 999px;
+    --p5-topbar-h: 60px;
+    --p5-rail-w: 204px;
     --p5-font-impact: "Anton", "Barlow Condensed", "Impact", "Noto Sans JP", "Noto Sans TC", sans-serif;
     --p5-font-display: "Barlow Condensed", "Inter", "Noto Sans JP", "Noto Sans TC", sans-serif;
     --p5-font-body: "Inter", "Noto Sans JP", "Noto Sans TC", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -36,6 +38,10 @@
     --theme-primary-color-light: #ff2438;
     --theme-primary-color-dark: #9e000c;
     --accent: #e60012;
+}
+
+body.p5-rail-collapsed {
+    --p5-rail-w: 68px;
 }
 
 /* --- 1. Atmospheric Obsidian Canvas & MPV Video Transparency Fix --- */
@@ -51,6 +57,59 @@ body {
     color: var(--p5-text) !important;
     font-family: var(--p5-font-body);
     overflow-x: hidden !important;
+}
+
+/* Remove yellow browser/Qt focus outlines everywhere; clean crimson keyboard ring only */
+button:focus,
+a:focus,
+[tabindex]:focus,
+.emby-button:focus,
+.MuiButtonBase-root:focus,
+.p5-hero-nav:focus,
+.p5-hero-dot:focus,
+.p5-hero-btn:focus,
+.card:focus,
+.card a:focus,
+.card button:focus {
+    outline: none !important;
+}
+
+button:focus-visible,
+a:focus-visible,
+.emby-button:focus-visible,
+.MuiButtonBase-root:focus-visible,
+.p5-hero-nav:focus-visible,
+.p5-hero-btn:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.72) !important;
+}
+
+/* Disable mobile long-press callouts and accidental text selection */
+.card,
+.card *,
+.p5-hero,
+.p5-hero *,
+.homeLibraryButton,
+.homeLibraryButton *,
+#p5-mobile-nav,
+#p5-mobile-nav *,
+#p5-cat-sheet,
+#p5-cat-sheet *,
+#p5-left-rail,
+#p5-left-rail *,
+.p5-modal-sheet {
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+
+input,
+textarea,
+#p5-top-search-input,
+#p5-mobile-search-input,
+#searchTextInput {
+    -webkit-user-select: text !important;
+    user-select: text !important;
 }
 
 /* CRITICAL: Never block Windows Jellyfin Media Player's underlying MPV video layer */
@@ -83,7 +142,12 @@ header.MuiAppBar-root.osdHeader {
 }
 
 html.transparentDocument .p5-modal-backdrop,
-html.transparentDocument #p5-mobile-nav {
+html.transparentDocument #p5-mobile-nav,
+html.transparentDocument #p5-cat-sheet,
+html.transparentDocument #p5-cat-backdrop,
+html.transparentDocument #p5-search-overlay,
+html.transparentDocument #p5-left-rail,
+html.transparentDocument #p5-topbar-center {
     display: none !important;
 }
 
@@ -107,14 +171,13 @@ html:not(.transparentDocument) body:not(.p5-allow-backdrop) .backgroundContainer
     z-index: -2 !important;
     background-color: #09090d !important;
     background-image:
-        radial-gradient(ellipse 64% 48% at 92% 0%, rgba(230, 0, 18, 0.16) 0%, rgba(158, 0, 12, 0.06) 46%, transparent 78%),
+        radial-gradient(ellipse 64% 48% at 92% 0%, rgba(230, 0, 18, 0.14) 0%, rgba(158, 0, 12, 0.05) 46%, transparent 78%),
         radial-gradient(ellipse 46% 36% at 6% 100%, rgba(230, 0, 18, 0.08) 0%, transparent 72%),
-        linear-gradient(126deg, transparent 0% 56%, rgba(255, 255, 255, 0.018) 56.2% 68%, transparent 68.3%),
-        linear-gradient(306deg, transparent 0% 74%, rgba(230, 0, 18, 0.045) 74.2% 84%, transparent 84.4%),
-        radial-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1.2px) !important;
-    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 22px 22px !important;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat !important;
-    background-position: center, center, center, center, 0 0 !important;
+        linear-gradient(126deg, transparent 0% 56%, rgba(255, 255, 255, 0.015) 56.2% 68%, transparent 68.3%),
+        radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1.2px) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px !important;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat !important;
+    background-position: center, center, center, 0 0 !important;
     pointer-events: none !important;
 }
 
@@ -250,7 +313,7 @@ a:hover,
 .emby-input,
 .emby-select-withcolor,
 .emby-textarea {
-    background-color: rgba(16, 16, 24, 0.9) !important;
+    background-color: rgba(16, 16, 24, 0.92) !important;
     border: 1px solid var(--p5-border-soft) !important;
     border-radius: var(--p5-radius-sm) !important;
     color: var(--p5-text) !important;
@@ -290,85 +353,582 @@ a:hover,
     border-color: var(--p5-red) !important;
 }
 
-/* --- 3. High-Contrast Frosted Header & Jellyfin Tarot Card Brand Emblem --- */
+/* --- 3. Seamless Top Bar, Minimal P5R Play Brand Wordmark & Desktop Shell --- */
 .skinHeader,
 .skinHeader-withBackground,
 .skinHeader.semiTransparent,
 header.MuiAppBar-root {
-    background-color: rgba(9, 9, 14, 0.94) !important;
+    background-color: rgba(8, 8, 13, 0.95) !important;
     background-image: none !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.52) !important;
     -webkit-backdrop-filter: blur(22px);
     backdrop-filter: blur(22px);
-    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+    transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
 }
 
-body.p5-scrolled .skinHeader,
-body.p5-scrolled header.MuiAppBar-root {
-    background-color: rgba(9, 9, 14, 0.94) !important;
-    background-image: none !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72) !important;
-    -webkit-backdrop-filter: blur(22px);
-    backdrop-filter: blur(22px);
+header.MuiAppBar-root .MuiToolbar-root {
+    min-height: var(--p5-topbar-h) !important;
+    height: var(--p5-topbar-h) !important;
+    position: relative !important;
+    padding-left: 14px !important;
+    padding-right: 16px !important;
 }
 
-/* Deeper vignette over Hero/Detail at scroll=0 so white nav stays readable over bright artwork */
-body.p5-has-hero:not(.p5-scrolled) .skinHeader,
-body.p5-has-hero:not(.p5-scrolled) header.MuiAppBar-root,
-body.p5-allow-backdrop:not(.p5-scrolled) .skinHeader,
-body.p5-allow-backdrop:not(.p5-scrolled) header.MuiAppBar-root {
-    background-color: transparent !important;
-    background-image: linear-gradient(180deg, rgba(9, 9, 13, 0.90) 0%, rgba(9, 9, 13, 0.52) 66%, transparent 100%) !important;
-    border-bottom-color: transparent !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-}
-
+/* Minimal P5R Video-Server Brand Wordmark */
 header.MuiAppBar-root a.MuiButton-sizeLarge,
 header.MuiAppBar-root a[href="#/"],
 header.MuiAppBar-root a[href="/"],
-header.MuiAppBar-root a.p5-brand-link {
+header.MuiAppBar-root a.p5-brand-link,
+.MuiDrawer-paper a.p5-brand-link {
     font-family: var(--p5-font-impact) !important;
     font-weight: 400 !important;
-    font-size: 1.12rem !important;
-    letter-spacing: 0.09em !important;
+    font-size: 1.16rem !important;
+    letter-spacing: 0.08em !important;
     text-transform: uppercase !important;
     color: var(--p5-white) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-radius: 0 !important;
-    padding-right: 18px !important;
-    margin-right: 10px !important;
+    border: none !important;
+    border-radius: var(--p5-radius-sm) !important;
+    padding: 4px 10px !important;
+    margin-right: 8px !important;
     background-color: transparent !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
 }
 
 header.MuiAppBar-root a.MuiButton-sizeLarge:hover,
 header.MuiAppBar-root a.p5-brand-link:hover {
-    color: var(--p5-white) !important;
-    background-color: rgba(255, 255, 255, 0.05) !important;
+    background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
-/* Jellyfin × P5R Arcana Tarot Card Brand Emblem */
-.p5-brand-tarot {
+.p5-brand-wordmark {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.p5-brand-play-svg {
     width: 28px;
-    height: 34px;
-    margin-right: 10px;
+    height: 22px;
+    margin-right: 8px;
     display: inline-block;
     vertical-align: middle;
     flex-shrink: 0;
-    transform: rotate(-4deg);
-    filter: drop-shadow(0 3px 10px rgba(230, 0, 18, 0.48));
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+    filter: drop-shadow(0 2px 8px rgba(230, 0, 18, 0.55));
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
 }
 
-header.MuiAppBar-root a.p5-brand-link:hover .p5-brand-tarot,
-.MuiDrawer-root a.p5-brand-link:hover .p5-brand-tarot {
-    transform: rotate(0deg) scale(1.1);
-    filter: drop-shadow(0 0 14px rgba(245, 197, 24, 0.65));
+a.p5-brand-link:hover .p5-brand-play-svg {
+    transform: translateX(1px) scale(1.08);
+    filter: drop-shadow(0 0 12px rgba(255, 36, 56, 0.85));
 }
 
+.p5-brand-text {
+    font-family: var(--p5-font-impact);
+    font-size: 1.14rem;
+    letter-spacing: 0.07em;
+    color: #ffffff;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.p5-brand-num {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 2px 6px 1px 6px;
+    background-color: var(--p5-red);
+    color: #ffffff;
+    border: 1.5px solid #ffffff;
+    border-radius: 3px;
+    box-shadow: 2px 2px 0 #000000;
+    font-family: var(--p5-font-impact);
+    font-size: 0.96rem;
+    line-height: 1;
+    transform: skewX(-10deg) rotate(-3deg);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, color 0.16s ease;
+}
+
+a.p5-brand-link:hover .p5-brand-num {
+    background-color: #ffffff;
+    color: var(--p5-red);
+    border-color: var(--p5-red);
+    transform: skewX(-10deg) rotate(3deg) scale(1.08);
+}
+
+/* Hide default topbar nav links, hamburger, and search icon when Desktop Left Rail is active */
+body.p5-rail-active header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link),
+body.p5-rail-active header.MuiAppBar-root button.MuiButton-root:not(.MuiButton-sizeLarge),
+body.p5-rail-active header.MuiAppBar-root a[href*="search"],
+body.p5-rail-active header.MuiAppBar-root button[aria-label*="Search" i],
+body.p5-rail-active header.MuiAppBar-root button[aria-label*="Menu" i],
+body.p5-rail-active header.MuiAppBar-root button[aria-label*="Open menu" i],
+body.p5-rail-active header.MuiAppBar-root button[aria-label*="Close menu" i] {
+    display: none !important;
+}
+
+/* Centered Topbar Shell: Home + Pill Search Bar + I Feel Lucky */
+#p5-topbar-center {
+    display: none;
+}
+
+body.p5-rail-active #p5-topbar-center {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    pointer-events: auto;
+}
+
+.p5-top-home-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(24, 24, 34, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.85);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-right: 10px;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+}
+
+.p5-top-home-btn svg {
+    width: 19px;
+    height: 19px;
+    fill: currentColor;
+}
+
+.p5-top-home-btn:hover {
+    background-color: rgba(38, 38, 52, 0.96);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+    transform: scale(1.05);
+}
+
+.p5-top-home-btn.is-active {
+    border-color: rgba(230, 0, 18, 0.72);
+    color: var(--p5-red-bright);
+    box-shadow: 0 0 14px rgba(230, 0, 18, 0.34);
+}
+
+.p5-top-search-wrap {
+    position: relative;
+    width: clamp(260px, 30vw, 440px);
+    height: 40px;
+    border-radius: var(--p5-radius-pill);
+    background-color: rgba(24, 24, 34, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    padding: 0 12px 0 14px;
+    box-sizing: border-box;
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.p5-top-search-wrap:hover {
+    border-color: rgba(255, 255, 255, 0.26);
+    background-color: rgba(30, 30, 42, 0.96);
+}
+
+.p5-top-search-wrap:focus-within {
+    border-color: var(--p5-red);
+    background-color: rgba(22, 22, 32, 0.98);
+    box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.28), 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.p5-top-search-icon {
+    width: 17px;
+    height: 17px;
+    color: rgba(255, 255, 255, 0.62);
+    fill: currentColor;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+#p5-top-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: #ffffff !important;
+    font-family: var(--p5-font-body);
+    font-size: 0.9rem;
+    padding: 0 !important;
+}
+
+#p5-top-search-input::placeholder {
+    color: rgba(255, 255, 255, 0.48);
+}
+
+.p5-top-search-clear {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 1.15rem;
+    line-height: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 6px;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.p5-top-search-clear.is-visible {
+    display: inline-flex;
+}
+
+.p5-top-search-clear:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+/* Floating Romaji Search Results Dropdown */
+.p5-search-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    max-height: 440px;
+    overflow-y: auto;
+    background-color: rgba(13, 13, 21, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top: 2px solid var(--p5-red);
+    border-radius: 14px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.84);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    padding: 8px;
+    z-index: 9800;
+    display: none;
+}
+
+.p5-search-dropdown.is-open {
+    display: block;
+    animation: p5FadeIn 0.15s ease;
+}
+
+.p5-search-dd-label {
+    font-family: var(--p5-font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--p5-muted);
+    padding: 4px 10px 6px 10px;
+}
+
+.p5-search-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-align: left;
+    box-sizing: border-box;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.p5-search-row:hover {
+    background-color: rgba(230, 0, 18, 0.16);
+    border-color: rgba(230, 0, 18, 0.45);
+}
+
+.p5-search-row-poster {
+    width: 38px;
+    height: 54px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.08);
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    margin-right: 12px;
+}
+
+.p5-search-row-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.p5-search-row-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.p5-search-row-sub {
+    font-size: 0.76rem;
+    color: var(--p5-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+}
+
+.p5-search-row-badge {
+    font-family: var(--p5-font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #e4e4f2;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin-left: 8px;
+    flex-shrink: 0;
+}
+
+.p5-search-empty {
+    padding: 16px 12px;
+    text-align: center;
+    font-size: 0.86rem;
+    color: var(--p5-muted);
+}
+
+/* "I Feel Lucky" Wildcard Button */
+.p5-lucky-btn {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: var(--p5-radius-pill);
+    background-color: rgba(24, 24, 34, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f4f4fa;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-left: 10px;
+    flex-shrink: 0;
+    font-family: var(--p5-font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
+}
+
+.p5-lucky-btn svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+    color: var(--p5-gold);
+    margin-right: 7px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.p5-lucky-btn:hover {
+    background-color: rgba(230, 0, 18, 0.22);
+    border-color: rgba(245, 197, 24, 0.65);
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(245, 197, 24, 0.24), 0 0 12px rgba(230, 0, 18, 0.28);
+    transform: translateY(-1px);
+}
+
+.p5-lucky-btn:hover svg,
+.p5-lucky-btn.is-rolling svg {
+    animation: p5DiceSpin 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes p5DiceSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(190deg) scale(1.18); }
+    100% { transform: rotate(360deg) scale(1); }
+}
+
+/* Desktop Persistent Left Sidebar Rail */
+#p5-left-rail {
+    display: none;
+}
+
+body.p5-rail-active #p5-left-rail {
+    position: fixed;
+    top: calc(var(--p5-topbar-h) + 6px);
+    left: 10px;
+    bottom: 10px;
+    width: var(--p5-rail-w);
+    background-color: rgba(13, 13, 20, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 8px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.p5-rail-active .mainAnimatedPages {
+    margin-left: calc(var(--p5-rail-w) + 14px) !important;
+    width: auto !important;
+    transition: margin-left 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.p5-rail-active .page {
+    padding-top: calc(var(--p5-topbar-h) + 4px);
+}
+
+body.p5-rail-active #itemDetailPage .p5-detail-backdrop {
+    top: 0;
+}
+
+.p5-rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 2px 2px 8px 2px;
+    margin-bottom: 4px;
+}
+
+body.p5-rail-collapsed .p5-rail-head {
+    justify-content: center;
+}
+
+.p5-rail-toggle {
+    width: 34px;
+    height: 30px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.72);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.p5-rail-toggle svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+}
+
+.p5-rail-toggle:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border-color: rgba(230, 0, 18, 0.55);
+}
+
+.p5-rail-section-label {
+    font-family: var(--p5-font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.42);
+    padding: 12px 10px 6px 10px;
+    white-space: nowrap;
+}
+
+.p5-rail-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.08);
+    margin: 8px 6px;
+}
+
+.p5-rail-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 40px;
+    padding: 0 11px;
+    margin-bottom: 4px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: rgba(255, 255, 255, 0.76);
+    font-family: var(--p5-font-display);
+    font-size: 0.94rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.p5-rail-item .p5-lib-icon,
+.p5-rail-item svg {
+    width: 19px;
+    height: 19px;
+    color: rgba(255, 255, 255, 0.72);
+    fill: currentColor;
+    flex-shrink: 0;
+    margin-right: 12px;
+    transition: color 0.16s ease, transform 0.18s ease;
+}
+
+.p5-rail-item:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.p5-rail-item:hover .p5-lib-icon,
+.p5-rail-item:hover svg {
+    color: var(--p5-red-bright);
+    transform: scale(1.08);
+}
+
+.p5-rail-item.is-active {
+    background-color: rgba(230, 0, 18, 0.22);
+    border-color: rgba(230, 0, 18, 0.55);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(230, 0, 18, 0.24);
+}
+
+.p5-rail-item.is-active .p5-lib-icon,
+.p5-rail-item.is-active svg {
+    color: var(--p5-red-bright);
+}
+
+body.p5-rail-collapsed .p5-rail-label,
+body.p5-rail-collapsed .p5-rail-section-label {
+    display: none !important;
+}
+
+body.p5-rail-collapsed .p5-rail-item {
+    justify-content: center;
+    padding: 0;
+}
+
+body.p5-rail-collapsed .p5-rail-item .p5-lib-icon,
+body.p5-rail-collapsed .p5-rail-item svg {
+    margin-right: 0;
+}
+
+/* Fallback nav tabs styling when rail is inactive */
 header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link),
 header.MuiAppBar-root button.MuiButton-root:not(.MuiButton-sizeLarge),
 .headerTabs .emby-tab-button {
@@ -386,70 +946,14 @@ header.MuiAppBar-root button.MuiButton-root:not(.MuiButton-sizeLarge),
     position: relative !important;
     transform: none !important;
     box-shadow: none !important;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.72);
-    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
 }
 
-header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link) .MuiButton-startIcon {
-    margin-right: 7px !important;
-    margin-left: 0 !important;
-}
-
-header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link) .MuiButton-startIcon,
-header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link) svg {
-    color: rgba(255, 255, 255, 0.78) !important;
-    fill: currentColor !important;
-    transition: color 0.18s ease, transform 0.18s ease !important;
-}
-
-header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link):hover,
-header.MuiAppBar-root button.MuiButton-root:not(.MuiButton-sizeLarge):hover,
-.headerTabs .emby-tab-button:not(.emby-tab-button-active):hover {
-    color: var(--p5-white) !important;
-    background-color: rgba(255, 255, 255, 0.10) !important;
-    border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
-header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link):hover .p5-lib-icon,
-header.MuiAppBar-root a.MuiButton-root:not(.MuiButton-sizeLarge):not(.p5-brand-link):hover svg {
-    color: var(--p5-red-bright) !important;
-    transform: scale(1.1) rotate(-5deg);
-}
-
-header.MuiAppBar-root a.MuiButton-textPrimary,
-header.MuiAppBar-root a[aria-current="page"]:not(.MuiButton-sizeLarge):not(.p5-brand-link),
 .headerTabs .emby-tab-button-active,
 .headerTabs .emby-tab-button[aria-selected="true"] {
-    background-color: rgba(230, 0, 18, 0.20) !important;
+    background-color: rgba(230, 0, 18, 0.22) !important;
     color: var(--p5-white) !important;
-    border-radius: var(--p5-radius-pill) !important;
-    border: 1px solid rgba(230, 0, 18, 0.48) !important;
-    box-shadow: 0 4px 16px rgba(230, 0, 18, 0.26) !important;
-    transform: none !important;
-}
-
-header.MuiAppBar-root a.MuiButton-textPrimary::after,
-header.MuiAppBar-root a[aria-current="page"]:not(.MuiButton-sizeLarge):not(.p5-brand-link)::after,
-.headerTabs .emby-tab-button-active::after,
-.headerTabs .emby-tab-button[aria-selected="true"]::after {
-    content: "";
-    position: absolute;
-    bottom: -3px;
-    left: 18%;
-    right: 18%;
-    height: 3px;
-    background: var(--p5-red);
-    border-radius: 999px;
-    box-shadow: 0 0 10px rgba(230, 0, 18, 0.85);
-    transform: skewX(-18deg);
-    pointer-events: none;
-}
-
-header.MuiAppBar-root a.MuiButton-textPrimary .p5-lib-icon,
-header.MuiAppBar-root a.MuiButton-textPrimary svg,
-header.MuiAppBar-root a[aria-current="page"]:not(.MuiButton-sizeLarge):not(.p5-brand-link) .p5-lib-icon,
-header.MuiAppBar-root a[aria-current="page"]:not(.MuiButton-sizeLarge):not(.p5-brand-link) svg {
-    color: var(--p5-red-bright) !important;
+    border-color: rgba(230, 0, 18, 0.48) !important;
 }
 
 .headerTabs .emby-tab-button .emby-button-foreground {
@@ -493,22 +997,6 @@ header.MuiAppBar-root .headerButton:hover {
     transition: color 0.18s ease, transform 0.18s ease;
 }
 
-.headerTabs .emby-tab-button:hover .p5-lib-icon,
-.navMenuOption:hover .p5-lib-icon {
-    color: var(--p5-red-bright);
-    transform: scale(1.1) rotate(-5deg);
-}
-
-.headerTabs .emby-tab-button-active .p5-lib-icon,
-.navMenuOption-selected .p5-lib-icon {
-    color: var(--p5-red-bright) !important;
-}
-
-.navMenuOption .p5-lib-icon {
-    margin-right: 12px;
-    color: var(--p5-red-bright);
-}
-
 .headerUserButton,
 .headerUserButtonRound,
 header .MuiAvatar-root,
@@ -528,12 +1016,7 @@ header .MuiAvatar-root:hover {
     box-shadow: 0 0 14px rgba(230, 0, 18, 0.45) !important;
 }
 
-.headerUserButton .material-icons,
-header .MuiAvatar-root svg {
-    color: var(--p5-white) !important;
-}
-
-/* Unified P5R Faceted Heart Icon (Detail & Card Overlay Buttons) */
+/* Unified P5R Faceted Heart Icon (Detail, Cards & OSD) */
 .p5-heart-svg {
     width: 18px;
     height: 18px;
@@ -543,27 +1026,32 @@ header .MuiAvatar-root svg {
 }
 
 emby-ratingbutton[data-isfavorite="true"] .p5-heart-svg,
+button[is="emby-ratingbutton"][data-isfavorite="true"] .p5-heart-svg,
 .btnUserRating[data-isfavorite="true"] .p5-heart-svg,
-.ratingbutton-icon-withrating .p5-heart-svg {
+.ratingbutton-icon-withrating .p5-heart-svg,
+.p5-heart-is-fav .p5-heart-svg {
     color: var(--p5-red-bright) !important;
 }
 
 emby-ratingbutton:hover .p5-heart-svg,
-.btnUserRating:hover .p5-heart-svg {
-    transform: scale(1.14);
+button[is="emby-ratingbutton"]:hover .p5-heart-svg,
+.btnUserRating:hover .p5-heart-svg,
+.p5-heart-btn:hover .p5-heart-svg {
+    transform: scale(1.16);
 }
 
-/* --- 4. Modern Cinema Hero Banner (Top Logo + Bottom-Anchored Details) --- */
+/* --- 4. Solo Framed Cinema Billboard Hero + Hover Arrows + P5R Wipe --- */
 .p5-hero {
     position: relative;
-    width: 100%;
-    height: clamp(465px, 60vh, 570px);
-    min-height: 465px;
+    width: auto;
+    height: clamp(440px, 56vh, 540px);
+    min-height: 430px;
+    margin: 14px 2.4% 18px 2.4%;
     overflow: hidden;
     background-color: var(--p5-obsidian);
-    border-bottom: none;
-    box-shadow: none;
-    margin: 0 0 10px 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.68);
     box-sizing: border-box;
     user-select: none;
     -webkit-user-select: none;
@@ -580,14 +1068,41 @@ emby-ratingbutton:hover .p5-heart-svg,
     background-position: center 22%;
     background-repeat: no-repeat;
     opacity: 0;
-    transform: scale(1.04);
-    transition: opacity 0.7s ease, transform 7s ease-out;
+    transform: scale(1.045);
+    transition: opacity 0.45s ease, transform 6.5s ease-out;
     will-change: opacity, transform;
 }
 
 .p5-hero-bg.is-active {
     opacity: 1;
     transform: scale(1.0);
+}
+
+/* Quick diagonal P5R slash wipe on billboard slide change */
+.p5-hero-wipe {
+    position: absolute;
+    top: -15%;
+    left: 0;
+    width: 60%;
+    height: 130%;
+    z-index: 6;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(230, 0, 18, 0.0) 15%,
+        rgba(230, 0, 18, 0.56) 44%,
+        rgba(255, 255, 255, 0.34) 50%,
+        rgba(9, 9, 13, 0.42) 56%,
+        transparent 88%
+    );
+    transform: translateX(-125%) skewX(-24deg);
+    animation: p5BillboardWipe 0.30s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes p5BillboardWipe {
+    0% { transform: translateX(-125%) skewX(-24deg); opacity: 0.95; }
+    100% { transform: translateX(270%) skewX(-24deg); opacity: 0; }
 }
 
 .p5-hero-scrim {
@@ -600,8 +1115,8 @@ emby-ratingbutton:hover .p5-heart-svg,
     z-index: 1;
     pointer-events: none;
     background:
-        linear-gradient(0deg, #09090d 0%, rgba(9, 9, 13, 0.92) 22%, rgba(9, 9, 13, 0.45) 48%, rgba(9, 9, 13, 0.18) 76%, rgba(9, 9, 13, 0.48) 100%),
-        linear-gradient(100deg, rgba(9, 9, 13, 0.86) 0%, rgba(9, 9, 13, 0.52) 38%, transparent 72%);
+        linear-gradient(0deg, rgba(9, 9, 13, 0.96) 0%, rgba(9, 9, 13, 0.80) 24%, rgba(9, 9, 13, 0.36) 52%, rgba(9, 9, 13, 0.14) 80%, rgba(9, 9, 13, 0.34) 100%),
+        linear-gradient(100deg, rgba(9, 9, 13, 0.88) 0%, rgba(9, 9, 13, 0.50) 38%, transparent 72%);
 }
 
 .p5-hero-content {
@@ -609,12 +1124,21 @@ emby-ratingbutton:hover .p5-heart-svg,
     z-index: 3;
     height: 100%;
     max-width: min(680px, 72%);
-    padding: 30px 3% 38px clamp(72px, 6%, 100px);
+    padding: 28px 3% 34px 36px;
     display: flex;
     flex-direction: column;
     justify-content: space-between !important;
     align-items: flex-start;
     box-sizing: border-box;
+}
+
+.p5-hero-content.p5-slide-in {
+    animation: p5SlideIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes p5SlideIn {
+    from { opacity: 0; transform: translateX(-14px); }
+    to { opacity: 1; transform: translateX(0); }
 }
 
 .p5-hero-top {
@@ -637,7 +1161,7 @@ emby-ratingbutton:hover .p5-heart-svg,
 .p5-hero-badge {
     display: inline-flex;
     align-items: center;
-    background-color: rgba(14, 14, 22, 0.74);
+    background-color: rgba(14, 14, 22, 0.78);
     color: #f4f4fa;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: var(--p5-radius-pill);
@@ -665,7 +1189,7 @@ emby-ratingbutton:hover .p5-heart-svg,
 }
 
 .p5-hero-slot-logo {
-    height: 112px;
+    height: 108px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -676,7 +1200,7 @@ emby-ratingbutton:hover .p5-heart-svg,
 .p5-hero-logo,
 .p5-modal-logo {
     max-width: min(390px, 85%);
-    max-height: 106px;
+    max-height: 102px;
     width: auto;
     height: auto;
     object-fit: contain;
@@ -698,7 +1222,7 @@ emby-ratingbutton:hover .p5-heart-svg,
 .p5-hero-title {
     margin: 0;
     font-family: var(--p5-font-impact);
-    font-size: clamp(1.85rem, 3.8vw, 3rem);
+    font-size: clamp(1.85rem, 3.6vw, 2.9rem);
     font-weight: 400;
     line-height: 1.06;
     letter-spacing: 0.02em;
@@ -804,7 +1328,7 @@ emby-ratingbutton:hover .p5-heart-svg,
     font-size: clamp(0.84rem, 1.15vw, 0.93rem);
     font-weight: 600;
     color: #f3f3f8;
-    background-color: rgba(14, 14, 22, 0.68);
+    background-color: rgba(14, 14, 22, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-left: 3px solid var(--p5-red);
     border-radius: var(--p5-radius-sm);
@@ -862,7 +1386,7 @@ emby-ratingbutton:hover .p5-heart-svg,
     align-items: center;
     justify-content: center;
     font-family: var(--p5-font-display);
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -899,7 +1423,8 @@ emby-ratingbutton:hover .p5-heart-svg,
 }
 
 .p5-hero-btn-play .p5-btn-svg,
-.p5-hero-btn-info .p5-btn-svg {
+.p5-hero-btn-info .p5-btn-svg,
+.p5-modal-lucky-reroll .p5-btn-svg {
     margin-right: 8px;
 }
 
@@ -942,7 +1467,7 @@ emby-ratingbutton:hover .p5-heart-svg,
 
 .p5-hero-btn-info {
     padding: 0 20px;
-    background-color: rgba(20, 20, 28, 0.72);
+    background-color: rgba(20, 20, 28, 0.74);
     color: #f4f4fa;
     border: 1px solid rgba(255, 255, 255, 0.22);
     -webkit-backdrop-filter: blur(14px);
@@ -950,30 +1475,12 @@ emby-ratingbutton:hover .p5-heart-svg,
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
-.p5-hero-btn-info::before {
-    content: "";
-    position: absolute;
-    top: -10%;
-    left: 0;
-    width: 45%;
-    height: 120%;
-    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.18) 50%, transparent 100%);
-    transform: translateX(-140%) skewX(-24deg);
-    transition: transform 0.5s ease;
-    z-index: 1;
-    pointer-events: none;
-}
-
 .p5-hero-btn-info:hover {
     transform: translateY(-2px);
-    background-color: rgba(34, 34, 46, 0.85);
+    background-color: rgba(34, 34, 46, 0.88);
     border-color: rgba(230, 0, 18, 0.72);
     color: var(--p5-white);
     box-shadow: 0 0 18px rgba(230, 0, 18, 0.28), 0 6px 20px rgba(0, 0, 0, 0.42);
-}
-
-.p5-hero-btn-info:hover::before {
-    transform: translateX(270%) skewX(-24deg);
 }
 
 .p5-hero-btn-info:hover .p5-svg-info {
@@ -981,10 +1488,24 @@ emby-ratingbutton:hover .p5-heart-svg,
     color: var(--p5-red-bright);
 }
 
+.p5-modal-lucky-reroll {
+    padding: 0 16px;
+    background-color: rgba(245, 197, 24, 0.14);
+    color: var(--p5-gold);
+    border: 1px solid rgba(245, 197, 24, 0.48);
+}
+
+.p5-modal-lucky-reroll:hover {
+    background-color: rgba(245, 197, 24, 0.24);
+    border-color: var(--p5-gold);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
 .p5-hero-btn-fav {
     width: 44px;
     padding: 0;
-    background-color: rgba(20, 20, 28, 0.72);
+    background-color: rgba(20, 20, 28, 0.74);
     color: #f4f4fa;
     border: 1px solid rgba(255, 255, 255, 0.22);
     -webkit-backdrop-filter: blur(14px);
@@ -1054,6 +1575,7 @@ emby-ratingbutton:hover .p5-heart-svg,
     100% { opacity: 0; transform: scale(1.62); }
 }
 
+/* Hover-only Hero Arrows (ultra clean at rest) */
 .p5-hero-nav {
     position: absolute;
     top: 50%;
@@ -1061,11 +1583,11 @@ emby-ratingbutton:hover .p5-heart-svg,
     transform: translateY(-50%);
     width: 38px;
     height: 50px;
-    background-color: rgba(14, 14, 22, 0.52);
+    background-color: rgba(14, 14, 22, 0.62);
     color: var(--p5-white);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: var(--p5-radius-md);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1073,41 +1595,47 @@ emby-ratingbutton:hover .p5-heart-svg,
     font-size: 1.55rem;
     line-height: 1;
     cursor: pointer;
-    opacity: 0.55;
+    opacity: 0;
+    pointer-events: none;
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    transition: opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    transition: opacity 0.2s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.p5-hero:hover .p5-hero-nav {
+    opacity: 0.88;
+    pointer-events: auto;
 }
 
 .p5-hero-nav:hover {
-    opacity: 1;
-    background-color: rgba(230, 0, 18, 0.78);
-    border-color: rgba(255, 255, 255, 0.45);
-    box-shadow: 0 0 20px rgba(230, 0, 18, 0.45);
+    opacity: 1 !important;
+    background-color: rgba(230, 0, 18, 0.82);
+    border-color: rgba(255, 255, 255, 0.48);
+    box-shadow: 0 0 20px rgba(230, 0, 18, 0.48);
 }
 
 .p5-hero-prev {
-    left: 16px;
+    left: 14px;
 }
 
 .p5-hero-next {
-    right: 16px;
+    right: 14px;
 }
 
 .p5-hero-dots {
     position: absolute;
-    right: 26px;
-    bottom: 20px;
+    right: 22px;
+    bottom: 18px;
     z-index: 4;
     display: flex;
     align-items: center;
 }
 
 .p5-hero-dot {
-    width: 18px;
-    height: 5px;
+    width: 16px;
+    height: 4px;
     border-radius: var(--p5-radius-pill);
-    background-color: rgba(255, 255, 255, 0.26);
+    background-color: rgba(255, 255, 255, 0.28);
     border: none;
     cursor: pointer;
     padding: 0;
@@ -1119,25 +1647,21 @@ emby-ratingbutton:hover .p5-heart-svg,
 }
 
 .p5-hero-dot.is-active {
-    width: 34px;
+    width: 32px;
     background-color: var(--p5-red);
     box-shadow: 0 0 10px rgba(230, 0, 18, 0.75);
 }
 
-#p5-hero-lib {
-    margin-top: 6px;
-}
-
 #p5-hero-lib .p5-hero-next {
-    right: 54px;
+    right: 48px;
 }
 
 #p5-hero-lib .p5-hero-dots {
-    right: 58px;
+    right: 52px;
 }
 
 #p5-hero-lib .p5-hero-content {
-    padding-right: 70px;
+    padding-right: 64px;
 }
 
 /* --- 5. Sharp Classic P5R Ransom Cutout Titles WITH Staggered Hover Wave --- */
@@ -1226,17 +1750,27 @@ emby-ratingbutton:hover .p5-heart-svg,
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease !important;
 }
 
+/* Static non-clickable Next Up / Continue Watching headings */
+.p5-static-heading,
+a.p5-static-heading,
+button.p5-static-heading {
+    pointer-events: none !important;
+    cursor: default !important;
+}
+
+.p5-static-heading .chevron_right {
+    display: none !important;
+}
+
 .p5-blk-interactive:hover .p5-blk,
-.sectionTitleTextButton:hover .p5-blk,
-a:hover .p5-blk-interactive .p5-blk,
-button:hover .p5-blk-interactive .p5-blk {
+.sectionTitleTextButton:not(.p5-static-heading):hover .p5-blk,
+a:not(.p5-static-heading):hover .p5-blk-interactive .p5-blk,
+button:not(.p5-static-heading):hover .p5-blk-interactive .p5-blk {
     transform: translateY(-4px) rotate(0deg) scale(1.06);
 }
 
 .p5-blk-interactive:hover .p5-blk-acc,
-.sectionTitleTextButton:hover .p5-blk-acc,
-a:hover .p5-blk-interactive .p5-blk-acc,
-button:hover .p5-blk-interactive .p5-blk-acc {
+.sectionTitleTextButton:not(.p5-static-heading):hover .p5-blk-acc {
     background-color: var(--p5-white);
     color: var(--p5-red) !important;
     border-color: var(--p5-red);
@@ -1245,9 +1779,7 @@ button:hover .p5-blk-interactive .p5-blk-acc {
 }
 
 .p5-blk-interactive:hover .p5-blk-inv,
-.sectionTitleTextButton:hover .p5-blk-inv,
-a:hover .p5-blk-interactive .p5-blk-inv,
-button:hover .p5-blk-interactive .p5-blk-inv {
+.sectionTitleTextButton:not(.p5-static-heading):hover .p5-blk-inv {
     background-color: var(--p5-red);
     color: var(--p5-white) !important;
     box-shadow: 3px 3px 0 #ffffff;
@@ -1255,33 +1787,35 @@ button:hover .p5-blk-interactive .p5-blk-inv {
 }
 
 .p5-blk-interactive:hover::after,
-.sectionTitleTextButton:hover .p5-blk-interactive::after,
-a:hover .p5-blk-interactive::after,
-button:hover .p5-blk-interactive::after {
+.sectionTitleTextButton:not(.p5-static-heading):hover .p5-blk-interactive::after {
     transform: scaleX(1);
 }
 
-.sectionTitleTextButton:hover .chevron_right {
+.sectionTitleTextButton:not(.p5-static-heading):hover .chevron_right {
     transform: translateX(6px);
     color: var(--p5-red-bright) !important;
 }
 
-/* --- 6. Featured Continue Watching Spotlight & Smart Status Pills --- */
+/* --- 6. Uniform Continue Watching, Pixel Mascot, Hover Preview & Icon Pills --- */
 .emby-scroller,
 .scrollSlider,
 .homeSectionsContainer .itemsContainer {
-    padding-top: 8px !important;
-    padding-bottom: 14px !important;
-    padding-left: 6px !important;
+    padding: 10px 16px 16px 12px !important;
+    box-sizing: border-box !important;
+}
+
+.card,
+.cardBox {
+    overflow: visible !important;
 }
 
 .homeSectionsContainer .section0:not(.hide) {
     background:
-        radial-gradient(ellipse 65% 80% at 15% 0%, rgba(230, 0, 18, 0.14) 0%, transparent 72%),
-        linear-gradient(180deg, rgba(20, 20, 30, 0.54) 0%, rgba(9, 9, 13, 0) 100%) !important;
+        radial-gradient(ellipse 65% 80% at 15% 0%, rgba(230, 0, 18, 0.12) 0%, transparent 72%),
+        linear-gradient(180deg, rgba(20, 20, 30, 0.48) 0%, rgba(9, 9, 13, 0) 100%) !important;
     border-top: none !important;
     border-bottom: none !important;
-    padding: 18px 0 12px 0 !important;
+    padding: 14px 0 10px 0 !important;
     margin: 0 0 14px 0 !important;
     box-shadow: none !important;
 }
@@ -1294,10 +1828,10 @@ button:hover .p5-blk-interactive::after {
     border-left: 3.5px solid var(--p5-red) !important;
     box-shadow: none !important;
     padding: 2px 0 2px 12px !important;
-    margin: 0 0 12px 3.3% !important;
+    margin: 0 0 10px 2.6% !important;
     transform: none !important;
     font-family: var(--p5-font-impact) !important;
-    font-size: clamp(1.1rem, 3.6vw, 1.38rem) !important;
+    font-size: clamp(1.1rem, 3.4vw, 1.38rem) !important;
     font-weight: 400 !important;
     letter-spacing: 0.05em !important;
     text-transform: uppercase !important;
@@ -1305,18 +1839,66 @@ button:hover .p5-blk-interactive::after {
     color: var(--p5-white) !important;
 }
 
-/* Make the first stopped-at episode card noticeably larger */
-.layout-desktop .homeSectionsContainer .section0 .card.p5-cw-lead {
-    width: 34% !important;
-    min-width: 340px !important;
-    max-width: 480px !important;
+/* Animated Pixel Anime Mascot beside Continue Watching */
+.p5-cw-mascot {
+    width: 30px;
+    height: 30px;
+    margin-left: 12px;
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    cursor: pointer;
+    animation: p5MascotBounce 1.1s steps(2, end) infinite;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
 }
 
-.homeSectionsContainer .section0 .card.p5-cw-lead .cardScalable {
-    border-color: rgba(230, 0, 18, 0.55) !important;
-    box-shadow: 0 12px 32px rgba(230, 0, 18, 0.20), 0 8px 24px rgba(0, 0, 0, 0.65) !important;
+.p5-cw-mascot .p5-m-tail {
+    transform-origin: 12px 11px;
+    animation: p5MascotTail 0.65s steps(2, end) infinite;
 }
 
+.p5-cw-mascot .p5-m-eyes {
+    transform-origin: 7px 6px;
+    animation: p5MascotBlink 3.8s steps(1, end) infinite;
+}
+
+.p5-cw-mascot .p5-m-spark {
+    opacity: 0;
+    transition: opacity 0.16s ease;
+}
+
+.p5-cw-mascot:hover {
+    animation: p5MascotHop 0.48s steps(3, end) infinite;
+}
+
+.p5-cw-mascot:hover .p5-m-spark {
+    opacity: 1;
+}
+
+@keyframes p5MascotBounce {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+    100% { transform: translateY(0px); }
+}
+
+@keyframes p5MascotHop {
+    0% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(-6deg); }
+    100% { transform: translateY(0px) rotate(4deg); }
+}
+
+@keyframes p5MascotTail {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(18deg); }
+    100% { transform: rotate(-10deg); }
+}
+
+@keyframes p5MascotBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95%, 97% { transform: scaleY(0.12); }
+}
+
+/* Uniform Continue Watching card sizing & straight lift (zero right-edge clipping!) */
 .homeSectionsContainer .section0 .cardScalable {
     border-radius: var(--p5-radius-md) !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -1327,10 +1909,97 @@ button:hover .p5-blk-interactive::after {
 .homeSectionsContainer .section0 .card:focus-within .cardScalable {
     border-color: rgba(230, 0, 18, 0.85) !important;
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(230, 0, 18, 0.58) !important;
-    transform: translateY(-3px) scale(1.015) !important;
+    transform: translateY(-4px) !important;
 }
 
-/* Smart Status Badges (Continue Watching & Next Up only) */
+/* BIG Episode Text / Compact Show Name on Continue Watching & Next Up */
+.p5-ep-focus-card .cardFooter,
+.p5-ep-focus-card .cardFooterText {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+}
+
+.p5-ep-focus-card .cardText-secondary {
+    order: 1 !important;
+    font-size: 0.98em !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    line-height: 1.28 !important;
+    margin-bottom: 2px !important;
+    width: 100% !important;
+}
+
+.p5-ep-focus-card .cardText-secondary bdi,
+.p5-ep-focus-card .cardText-secondary a {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 1em !important;
+}
+
+.p5-ep-focus-card .cardText-first {
+    order: 2 !important;
+    font-size: 0.79em !important;
+    font-weight: 500 !important;
+    color: var(--p5-muted) !important;
+    line-height: 1.25 !important;
+    width: 100% !important;
+}
+
+.p5-ep-focus-card .cardText-first bdi,
+.p5-ep-focus-card .cardText-first a {
+    color: var(--p5-muted) !important;
+    font-weight: 500 !important;
+    font-size: 1em !important;
+}
+
+/* Interactive Episode Thumbnail Hover Preview */
+.p5-ep-hover-preview {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transform: scale(1.0);
+    transition: opacity 0.28s ease, transform 2.8s ease-out;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.p5-ep-preview-tag {
+    position: absolute;
+    left: 8px;
+    bottom: 10px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background-color: rgba(9, 9, 13, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #f4f4fa;
+    font-family: var(--p5-font-display);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.card:hover .p5-ep-hover-preview.is-loaded {
+    opacity: 1;
+    transform: scale(1.07);
+}
+
+.card:hover .p5-ep-hover-preview.is-loaded .p5-ep-preview-tag {
+    opacity: 1;
+}
+
+/* Icon-Equipped Smart Status Badges (Continue Watching & Next Up only) */
 .p5-card-badges {
     position: absolute;
     top: 8px;
@@ -1345,13 +2014,13 @@ button:hover .p5-blk-interactive::after {
     display: inline-flex;
     align-items: center;
     border-radius: var(--p5-radius-pill);
-    padding: 2px 9px;
+    padding: 3px 9px 3px 7px;
     font-family: var(--p5-font-display);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    line-height: 1.25;
+    line-height: 1.2;
     white-space: nowrap;
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
@@ -1361,6 +2030,15 @@ button:hover .p5-blk-interactive::after {
     margin-right: 6px;
 }
 
+.p5-pill-icon {
+    width: 11px;
+    height: 11px;
+    margin-right: 4px;
+    display: inline-block;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+
 .p5-pill-new {
     background-color: #e60012;
     color: #ffffff;
@@ -1368,22 +2046,40 @@ button:hover .p5-blk-interactive::after {
     box-shadow: 0 4px 12px rgba(230, 0, 18, 0.55);
 }
 
+.p5-pill-new .p5-pill-icon {
+    color: var(--p5-gold);
+    animation: p5SparkPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes p5SparkPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.78; }
+}
+
 .p5-pill-resume {
-    background-color: rgba(10, 10, 16, 0.84);
+    background-color: rgba(10, 10, 16, 0.86);
     color: #ffffff;
-    border: 1px solid rgba(230, 0, 18, 0.65);
+    border: 1px solid rgba(230, 0, 18, 0.68);
+}
+
+.p5-pill-resume .p5-pill-icon {
+    color: var(--p5-red-bright);
 }
 
 .p5-pill-start {
-    background-color: rgba(12, 12, 20, 0.78);
-    color: #e8e8f2;
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(12, 12, 20, 0.82);
+    color: #f4f4fa;
+    border: 1px solid rgba(245, 197, 24, 0.45);
+}
+
+.p5-pill-start .p5-pill-icon {
+    color: var(--p5-gold);
 }
 
 .p5-pill-next {
-    background-color: rgba(10, 10, 16, 0.76);
-    color: #d0d0e0;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background-color: rgba(10, 10, 16, 0.80);
+    color: #dcdceb;
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 /* --- 7. Modern Rounded Browsing Rows & MY MEDIA Arcana Tarot Card Deck --- */
@@ -1417,7 +2113,7 @@ button:hover .p5-blk-interactive::after {
     text-transform: uppercase !important;
     color: var(--p5-white) !important;
     border-left: 3.5px solid var(--p5-red) !important;
-    margin: 18px 0 12px 3.3% !important;
+    margin: 18px 0 12px 2.6% !important;
     padding-left: 11px !important;
     white-space: nowrap !important;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
@@ -1459,7 +2155,6 @@ a.homeLibraryButton,
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.24s ease, background-image 0.22s ease !important;
 }
 
-/* Ornate Tarot inner filigree border */
 a.homeLibraryButton::before,
 .homeLibraryButton::before {
     content: "";
@@ -1474,7 +2169,6 @@ a.homeLibraryButton::before,
     transition: border-color 0.22s ease;
 }
 
-/* Diagonal foil sheen on hover */
 a.homeLibraryButton::after,
 .homeLibraryButton::after {
     content: "";
@@ -1546,15 +2240,12 @@ a.homeLibraryButton::after,
 }
 
 a.homeLibraryButton:hover,
-a.homeLibraryButton:focus,
 .homeLibraryButton:hover,
-.homeLibraryButton:focus,
-.raised.homeLibraryButton:hover,
-.raised.homeLibraryButton:focus {
+.raised.homeLibraryButton:hover {
     background-image: linear-gradient(160deg, #220b12 0%, #14080d 55%, #2a070e 100%) !important;
     border-color: rgba(245, 197, 24, 0.9) !important;
     box-shadow: 0 18px 36px rgba(230, 0, 18, 0.34), 0 0 0 1px rgba(245, 197, 24, 0.45) !important;
-    transform: translateY(-8px) rotate(-1.5deg) !important;
+    transform: translateY(-6px) rotate(-1.2deg) !important;
 }
 
 a.homeLibraryButton:hover::before,
@@ -1567,8 +2258,7 @@ a.homeLibraryButton:hover::after,
     transform: translateX(260%) skewX(-24deg);
 }
 
-.homeLibraryButton:hover .p5-tarot-crest,
-.homeLibraryButton:focus .p5-tarot-crest {
+.homeLibraryButton:hover .p5-tarot-crest {
     border-color: rgba(255, 255, 255, 0.72);
     background: radial-gradient(circle, rgba(230, 0, 18, 0.65) 0%, rgba(28, 10, 16, 0.92) 72%);
     box-shadow: 0 0 18px rgba(230, 0, 18, 0.55);
@@ -1593,9 +2283,10 @@ a.homeLibraryButton:hover::after,
 .card[data-type="CollectionFolder"]:focus-within .cardScalable {
     border-color: rgba(245, 197, 24, 0.85) !important;
     box-shadow: 0 14px 32px rgba(230, 0, 18, 0.3), 0 0 0 1px rgba(245, 197, 24, 0.42) !important;
-    transform: translateY(-3px) scale(1.015) !important;
+    transform: translateY(-4px) !important;
 }
 
+/* Zero hover clipping: lift cardScalable straight up, zoom inner image inside overflow:hidden */
 .cardScalable {
     border-radius: var(--p5-radius-md) !important;
     border: 1px solid rgba(255, 255, 255, 0.09) !important;
@@ -1605,17 +2296,29 @@ a.homeLibraryButton:hover::after,
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease !important;
 }
 
+.cardImageContainer {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .cardImageContainer,
 .cardOverlayContainer,
 .cardPadder {
     border-radius: var(--p5-radius-md) !important;
 }
 
+.cardOverlayContainer {
+    z-index: 5 !important;
+}
+
 .card:hover .cardScalable,
 .card:focus-within .cardScalable {
     border-color: rgba(230, 0, 18, 0.82) !important;
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(230, 0, 18, 0.55) !important;
-    transform: translateY(-3px) scale(1.015) !important;
+    transform: translateY(-4px) !important;
+}
+
+.card:hover .cardImageContainer {
+    transform: scale(1.055);
 }
 
 .cardText {
@@ -1643,7 +2346,7 @@ a.homeLibraryButton:hover::after,
 }
 
 .cardOverlayFab-primary {
-    background-color: rgba(230, 0, 18, 0.9) !important;
+    background-color: rgba(230, 0, 18, 0.92) !important;
     color: var(--p5-white) !important;
     border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
     border-radius: 50% !important;
@@ -1657,13 +2360,15 @@ a.homeLibraryButton:hover::after,
     transform: scale(1.1) !important;
 }
 
+/* Sleek Filter/View Bar */
 .viewSettings {
-    background-color: rgba(10, 10, 15, 0.78) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    padding: 8px 3.3% !important;
-    margin-bottom: 12px !important;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background-color: rgba(12, 12, 20, 0.84) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 14px !important;
+    padding: 8px 14px !important;
+    margin: 10px 2.4% 14px 2.4% !important;
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
 }
 
 /* --- 8. Slim Glowing Progress Bars & Minimal Pill Counters --- */
@@ -1887,7 +2592,6 @@ a.homeLibraryButton:hover::after,
     font-weight: 700 !important;
 }
 
-/* Unified Show more toggle — hide Jellyfin's duplicate .overview-controls */
 #itemDetailPage .overview {
     color: #dcdce8 !important;
     max-width: 68ch;
@@ -1953,7 +2657,6 @@ a.homeLibraryButton:hover::after,
     color: var(--p5-white);
 }
 
-/* Compact inline Cast & Crew inside Show more (Top 3 + expandable rest) */
 .p5-cast-inline {
     margin-top: 14px;
 }
@@ -2097,7 +2800,7 @@ a.homeLibraryButton:hover::after,
     color: var(--p5-white) !important;
 }
 
-/* CRITICAL: Respect .hide class! Clean 3-button Detail Bar (Play/Resume, Favorite, More) */
+/* CRITICAL: Respect .hide class! Clean 3-button Detail Bar */
 #itemDetailPage .mainDetailButtons {
     display: flex !important;
     flex-wrap: wrap !important;
@@ -2175,7 +2878,6 @@ a.homeLibraryButton:hover::after,
     transform: translateY(-2px) !important;
 }
 
-/* Remove duplicate Next Up, SEASONS row, and giant CAST & CREW row */
 #itemDetailPage.p5-has-inline-episodes .nextUpSection,
 #itemDetailPage.p5-has-inline-episodes #childrenCollapsible,
 #itemDetailPage.p5-has-inline-episodes #listChildrenCollapsible,
@@ -2186,11 +2888,11 @@ a.homeLibraryButton:hover::after,
 }
 
 .p5-episodes-panel.p5-single-season .p5-season-tabs,
-.p5-modal-episodes.p5-single-season .p5-season-tabs {
+.p5-modal-episodes.p5-single-season .p5-season-tabs,
+.p5-osd-drawer-seasons.p5-single-season {
     display: none !important;
 }
 
-/* Inline Episodes Strip — Mounted at TOP right below overview */
 .p5-episodes-panel {
     position: relative;
     z-index: 3;
@@ -2290,13 +2992,12 @@ a.homeLibraryButton:hover::after,
     transform: scale(1.06);
 }
 
-/* Smooth mouse-scroll strip (NO scroll-snap glitches!) with left breathing room */
 .p5-ep-strip {
     display: flex;
     flex-direction: row;
     overflow-x: auto;
     overflow-y: hidden;
-    padding: 8px 6px 16px 6px;
+    padding: 10px 16px 16px 10px;
 }
 
 .p5-ep-empty {
@@ -2328,7 +3029,7 @@ a.homeLibraryButton:hover::after,
 .p5-ep-card:hover {
     border-color: rgba(230, 0, 18, 0.85);
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(230, 0, 18, 0.5);
-    transform: translateY(-3px) scale(1.015);
+    transform: translateY(-4px);
 }
 
 .p5-ep-thumb {
@@ -2578,10 +3279,10 @@ a.homeLibraryButton:hover::after,
 .personCard:hover .cardScalable {
     border-color: rgba(230, 0, 18, 0.75) !important;
     box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65) !important;
-    transform: translateY(-3px) scale(1.015) !important;
+    transform: translateY(-4px) !important;
 }
 
-/* --- 10. Video Player OSD, Skip Intro & Up Next --- */
+/* --- 10. Video Player OSD, Skip Intro, Up Next & Non-Interrupting Episode Switcher --- */
 .osdHeader {
     background: linear-gradient(180deg, rgba(9, 9, 13, 0.9) 0%, rgba(9, 9, 13, 0.42) 65%, transparent 100%) !important;
     padding-bottom: 1.2em !important;
@@ -2626,24 +3327,195 @@ a.homeLibraryButton:hover::after,
     backdrop-filter: blur(14px);
 }
 
-.sliderBubbleText,
-.chapterThumbText {
-    font-family: var(--p5-font-display) !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.04em !important;
-}
-
 .osdControls .paper-icon-button-light {
     color: var(--p5-white) !important;
     border-radius: 50% !important;
     transition: color 0.16s ease, background-color 0.16s ease, transform 0.16s ease !important;
 }
 
-.osdControls .paper-icon-button-light:hover,
-.osdControls .paper-icon-button-light:focus {
+.osdControls .paper-icon-button-light:hover {
     color: var(--p5-red-bright) !important;
-    background-color: rgba(255, 255, 255, 0.1) !important;
+    background-color: rgba(255, 255, 255, 0.12) !important;
     transform: scale(1.08);
+}
+
+.p5-osd-ep-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.92);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    margin: 0 4px;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.p5-osd-ep-btn svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.p5-osd-ep-btn:hover,
+.p5-osd-ep-btn.is-open {
+    background-color: rgba(230, 0, 18, 0.28);
+    color: var(--p5-white);
+    transform: scale(1.08);
+}
+
+#p5-osd-ep-drawer {
+    position: fixed;
+    top: 72px;
+    right: 20px;
+    bottom: 92px;
+    width: min(400px, calc(100vw - 32px));
+    z-index: 9995;
+    background-color: rgba(10, 10, 16, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-left: 3px solid var(--p5-red);
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: p5DrawerIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes p5DrawerIn {
+    from { opacity: 0; transform: translateX(28px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.p5-osd-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+    flex-shrink: 0;
+}
+
+.p5-osd-drawer-title {
+    font-family: var(--p5-font-impact);
+    font-size: 1.12rem;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-right: 12px;
+}
+
+.p5-osd-drawer-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 1.2rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.p5-osd-drawer-close:hover {
+    background-color: var(--p5-red);
+    border-color: #ffffff;
+}
+
+.p5-osd-drawer-seasons {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 10px 14px 4px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.p5-osd-drawer-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 12px;
+}
+
+.p5-osd-ep-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.p5-osd-ep-row:hover {
+    background-color: rgba(230, 0, 18, 0.18);
+    border-color: rgba(230, 0, 18, 0.62);
+}
+
+.p5-osd-ep-row.is-current-ep {
+    background-color: rgba(230, 0, 18, 0.20);
+    border-color: var(--p5-red);
+}
+
+.p5-osd-ep-thumb {
+    position: relative;
+    flex: 0 0 104px;
+    width: 104px;
+    height: 58px;
+    border-radius: 7px;
+    background-color: #161622;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    margin-right: 12px;
+}
+
+.p5-osd-ep-playing {
+    position: absolute;
+    left: 5px;
+    bottom: 5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background-color: var(--p5-red);
+    color: #ffffff;
+    font-family: var(--p5-font-display);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    animation: p5SparkPulse 1.6s ease-in-out infinite;
+}
+
+.p5-osd-ep-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.p5-osd-ep-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.p5-osd-ep-sub {
+    font-size: 0.74rem;
+    color: var(--p5-muted);
+    margin-top: 2px;
 }
 
 .actionSheetMenuItem {
@@ -2652,8 +3524,7 @@ a.homeLibraryButton:hover::after,
     transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
 }
 
-.actionSheetMenuItem:hover,
-.actionSheetMenuItem:focus {
+.actionSheetMenuItem:hover {
     background-color: rgba(230, 0, 18, 0.18) !important;
     border-left-color: var(--p5-red) !important;
     color: var(--p5-white) !important;
@@ -2711,7 +3582,7 @@ button.skip-button:hover,
     backdrop-filter: blur(16px);
 }
 
-/* --- 11. Unified Modern Rounded Elements, Drawer, Dialogs & Scrollbars --- */
+/* --- 11. Unified Modern Elements, MUI Drawer, Filter Popover & Minimal Scrollbars --- */
 .emby-scrollbuttons-button,
 .emby-scrollbuttons .paper-icon-button-light {
     background-color: rgba(255, 255, 255, 0.07) !important;
@@ -2769,19 +3640,84 @@ button.skip-button:hover,
 
 #searchTextInput,
 .searchFields .emby-input {
-    background-color: rgba(16, 16, 24, 0.88) !important;
+    background-color: rgba(16, 16, 24, 0.90) !important;
     color: var(--p5-white) !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    border-left: 3.5px solid var(--p5-red) !important;
-    border-radius: 12px !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: var(--p5-radius-pill) !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42) !important;
-    padding: 0.68em 1em !important;
+    padding: 0.68em 1.2em !important;
 }
 
 #searchTextInput:focus,
 .searchFields .emby-input:focus {
     border-color: var(--p5-red) !important;
     box-shadow: 0 0 0 2px rgba(230, 0, 18, 0.38), 0 8px 26px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Romaji Search Section on native #searchPage */
+#p5-romaji-results {
+    margin: 6px 3.3% 24px 3.3%;
+}
+
+.p5-romaji-heading {
+    display: inline-flex;
+    align-items: center;
+    border-left: 3.5px solid var(--p5-red);
+    padding-left: 11px;
+    margin-bottom: 14px;
+    font-family: var(--p5-font-impact);
+    font-size: 1.15rem;
+    color: #ffffff;
+}
+
+.p5-romaji-grid {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.p5-romaji-card {
+    width: 152px;
+    margin: 0 14px 16px 0;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.p5-romaji-card:hover {
+    transform: translateY(-4px);
+}
+
+.p5-romaji-poster {
+    width: 152px;
+    height: 224px;
+    border-radius: 10px;
+    background-color: #161622;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    margin-bottom: 7px;
+    transition: border-color 0.18s ease;
+}
+
+.p5-romaji-card:hover .p5-romaji-poster {
+    border-color: var(--p5-red);
+}
+
+.p5-romaji-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.p5-romaji-sub {
+    font-size: 0.74rem;
+    color: var(--p5-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .searchSuggestions {
@@ -2807,20 +3743,154 @@ button.skip-button:hover,
     color: var(--p5-white) !important;
 }
 
-.viewSettings,
-.viewControls {
+/* Jellyfin 12 MUI Side Drawer P5R Makeover */
+.mainDrawer,
+.MuiDrawer-paper {
+    background-color: rgba(10, 10, 16, 0.96) !important;
+    background-image: linear-gradient(180deg, rgba(230, 0, 18, 0.08) 0%, transparent 18%) !important;
     color: var(--p5-text) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.82) !important;
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
 }
 
-.libraryPage .MuiButton-contained,
-.libraryPage .emby-button.raised.button-submit {
-    margin-right: 10px !important;
-    padding: 0.45em 1.05em !important;
+.MuiDrawer-paper .MuiListSubheader-root {
+    background-color: transparent !important;
+    color: rgba(255, 255, 255, 0.48) !important;
+    font-family: var(--p5-font-display) !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
 }
 
-.libraryPage .MuiButtonGroup-grouped {
-    border-radius: var(--p5-radius-md) !important;
-    margin-right: 8px !important;
+.MuiDrawer-paper .MuiDivider-root {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    margin: 6px 12px !important;
+}
+
+.MuiDrawer-paper .MuiListItemButton-root {
+    border-radius: 10px !important;
+    margin: 3px 10px !important;
+    padding: 9px 14px !important;
+    border-left: 3px solid transparent !important;
+    color: rgba(255, 255, 255, 0.82) !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+
+.MuiDrawer-paper .MuiListItemButton-root:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+
+.MuiDrawer-paper .MuiListItemButton-root.Mui-selected {
+    background-color: rgba(230, 0, 18, 0.22) !important;
+    border-left-color: var(--p5-red) !important;
+    color: #ffffff !important;
+}
+
+.MuiDrawer-paper .MuiListItemIcon-root {
+    color: var(--p5-red-bright) !important;
+    min-width: 36px !important;
+}
+
+.MuiDrawer-paper .MuiListItemIcon-root svg {
+    fill: currentColor !important;
+}
+
+/* Sleek Dark Glass Filter Popover, Accordions, Dialogs & Action Sheets */
+.dialog,
+.actionSheet,
+.filterDialog,
+.MuiPaper-root.MuiDialog-paper,
+.MuiMenu-paper,
+.MuiPopover-paper {
+    background-color: rgba(13, 13, 21, 0.96) !important;
+    background-image: none !important;
+    color: var(--p5-text) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-top: 2px solid var(--p5-red) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.84) !important;
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+}
+
+.MuiAccordion-root {
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    color: var(--p5-text) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none !important;
+    background-image: none !important;
+}
+
+.MuiAccordion-root::before {
+    display: none !important;
+}
+
+.MuiAccordionSummary-root {
+    font-family: var(--p5-font-display) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: #ffffff !important;
+}
+
+.MuiAccordionSummary-expandIconWrapper {
+    color: var(--p5-red-bright) !important;
+}
+
+.MuiAccordionDetails-root {
+    background-color: rgba(8, 8, 14, 0.55) !important;
+}
+
+.MuiFormControlLabel-label {
+    color: #e4e4f2 !important;
+    font-size: 0.9rem !important;
+}
+
+.emby-select,
+.selectContainer select {
+    background-color: rgba(20, 20, 30, 0.92) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: var(--p5-radius-pill) !important;
+    padding: 6px 14px !important;
+}
+
+.formDialogHeader,
+.actionSheetTitle {
+    background-color: rgba(10, 10, 16, 0.72) !important;
+    color: var(--p5-white) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    font-family: var(--p5-font-display) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.055em !important;
+    text-transform: uppercase !important;
+}
+
+.formDialogFooter {
+    background-color: rgba(10, 10, 16, 0.65) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.navMenuOption {
+    border-left: 3px solid transparent;
+    border-radius: var(--p5-radius-sm);
+    margin: 2px 8px;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.navMenuOption:hover {
+    background-color: rgba(255, 255, 255, 0.07) !important;
+    border-left-color: var(--p5-red) !important;
+}
+
+.navMenuOption-selected {
+    background-color: rgba(230, 0, 18, 0.18) !important;
+    color: var(--p5-white) !important;
+    border-left: 3px solid var(--p5-red) !important;
+    font-weight: 700 !important;
 }
 
 .listPaging .btnPreviousPage,
@@ -2871,70 +3941,6 @@ button.skip-button:hover,
     transform: scale(1.1);
 }
 
-.itemSelectionPanel {
-    border: 1.5px solid var(--p5-red) !important;
-    border-radius: var(--p5-radius-md) !important;
-    background-color: rgba(230, 0, 18, 0.14) !important;
-}
-
-.mainDrawer {
-    background-color: rgba(11, 11, 17, 0.96) !important;
-    color: var(--p5-text) !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
-    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.75) !important;
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-}
-
-.dialog,
-.actionSheet,
-.MuiPaper-root.MuiDialog-paper,
-.MuiMenu-paper,
-.MuiPopover-paper {
-    background-color: rgba(16, 16, 24, 0.94) !important;
-    color: var(--p5-text) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-radius: var(--p5-radius-lg) !important;
-    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78) !important;
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-}
-
-.formDialogHeader,
-.actionSheetTitle {
-    background-color: rgba(10, 10, 16, 0.72) !important;
-    color: var(--p5-white) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-    font-family: var(--p5-font-display) !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.055em !important;
-    text-transform: uppercase !important;
-}
-
-.formDialogFooter {
-    background-color: rgba(10, 10, 16, 0.65) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-
-.navMenuOption {
-    border-left: 3px solid transparent;
-    border-radius: var(--p5-radius-sm);
-    margin: 2px 8px;
-    transition: background-color 0.14s ease, border-color 0.14s ease;
-}
-
-.navMenuOption:hover {
-    background-color: rgba(255, 255, 255, 0.07) !important;
-    border-left-color: var(--p5-red) !important;
-}
-
-.navMenuOption-selected {
-    background-color: rgba(230, 0, 18, 0.18) !important;
-    color: var(--p5-white) !important;
-    border-left: 3px solid var(--p5-red) !important;
-    font-weight: 700 !important;
-}
-
 .MuiLinearProgress-root {
     background-color: rgba(255, 255, 255, 0.12) !important;
     border-radius: 999px !important;
@@ -2949,28 +3955,49 @@ button.skip-button:hover,
     border-right-color: var(--p5-white) !important;
 }
 
+/* Minimal Auto-Hiding P5R Scrollbars (invisible until engaged!) */
 * {
-    scrollbar-color: rgba(230, 0, 18, 0.72) #09090d;
+    scrollbar-color: transparent transparent;
     scrollbar-width: thin;
 }
 
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 5px;
+    height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #09090d;
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(230, 0, 18, 0.65);
-    border: 2px solid #09090d;
+    background: transparent;
     border-radius: 999px;
+    transition: background-color 0.25s ease;
+}
+
+body.p5-scrolling *,
+.p5-modal-sheet:hover,
+.p5-ep-strip:hover,
+#p5-left-rail:hover,
+.p5-search-dropdown:hover,
+#p5-osd-ep-drawer:hover,
+.p5-osd-drawer-list:hover {
+    scrollbar-color: rgba(230, 0, 18, 0.78) transparent;
+}
+
+body.p5-scrolling ::-webkit-scrollbar-thumb,
+.p5-modal-sheet:hover::-webkit-scrollbar-thumb,
+.p5-ep-strip:hover::-webkit-scrollbar-thumb,
+#p5-left-rail:hover::-webkit-scrollbar-thumb,
+.p5-search-dropdown:hover::-webkit-scrollbar-thumb,
+#p5-osd-ep-drawer:hover::-webkit-scrollbar-thumb,
+.p5-osd-drawer-list:hover::-webkit-scrollbar-thumb {
+    background: rgba(230, 0, 18, 0.78);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #ff2438;
+    background: #ff2438 !important;
 }
 
 /* --- 12A. Netflix-Style Quick-View Popup Modal --- */
@@ -2990,7 +4017,7 @@ button.skip-button:hover,
     justify-content: center;
     padding: 24px 16px;
     box-sizing: border-box;
-    animation: p5FadeIn 0.2s ease;
+    animation: p5FadeIn 0.18s ease;
 }
 
 .p5-modal-sheet {
@@ -3004,7 +4031,7 @@ button.skip-button:hover,
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 16px;
     box-shadow: 0 28px 80px rgba(0, 0, 0, 0.86);
-    animation: p5ModalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: p5ModalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .p5-modal-hero {
@@ -3294,11 +4321,11 @@ button.skip-button:hover,
 }
 
 @keyframes p5ModalIn {
-    from { opacity: 0; transform: translateY(22px) scale(0.97); }
+    from { opacity: 0; transform: translateY(20px) scale(0.97); }
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* --- 12B. 60fps Crimson-Slash Page Transition & Modern Login Screen --- */
+/* --- 12B. Snappy P5R Blade Transition, Mini Loader & Login Screen --- */
 .p5-page-slash {
     position: fixed;
     top: 0;
@@ -3315,56 +4342,93 @@ button.skip-button:hover,
     position: absolute;
     top: -12%;
     left: 0;
-    width: 55vw;
+    width: 58vw;
     height: 124%;
     background: linear-gradient(
         90deg,
         transparent 0%,
-        rgba(230, 0, 18, 0) 20%,
-        rgba(230, 0, 18, 0.42) 48%,
-        rgba(255, 255, 255, 0.22) 52%,
-        rgba(230, 0, 18, 0) 80%,
-        transparent 100%
+        rgba(230, 0, 18, 0.0) 18%,
+        rgba(230, 0, 18, 0.56) 44%,
+        rgba(255, 255, 255, 0.30) 50%,
+        rgba(9, 9, 13, 0.45) 56%,
+        transparent 84%
     );
-    transform: translateX(-110%) skewX(-22deg);
-    animation: p5SlashSweep 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transform: translateX(-115%) skewX(-24deg);
+    animation: p5SlashSweep 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes p5SlashSweep {
-    0% { transform: translateX(-110%) skewX(-22deg); opacity: 0.9; }
-    100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+    0% { transform: translateX(-115%) skewX(-24deg); opacity: 0.95; }
+    100% { transform: translateX(265%) skewX(-24deg); opacity: 0; }
 }
 
 .p5-page-enter {
-    animation: p5PageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: p5PageEnter 0.20s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes p5PageEnter {
-    from { opacity: 0.45; transform: translateY(14px); }
+    from { opacity: 0.5; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+#p5-route-loader {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9998;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 18px;
+    border-radius: var(--p5-radius-pill);
+    background-color: rgba(11, 11, 18, 0.90);
+    border: 1px solid rgba(230, 0, 18, 0.55);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), 0 0 18px rgba(230, 0, 18, 0.28);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    pointer-events: none;
+}
+
+.p5-loader-star {
+    width: 18px;
+    height: 18px;
+    color: var(--p5-red-bright);
+    fill: currentColor;
+    margin-right: 10px;
+    animation: p5StarSpin 0.65s linear infinite;
+}
+
+.p5-loader-text {
+    font-family: var(--p5-font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #ffffff;
+    text-transform: uppercase;
+}
+
+@keyframes p5StarSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .p5-page-slash,
-    .p5-page-slash::before {
+    .p5-page-slash::before,
+    .p5-hero-wipe {
         display: none !important;
         animation: none !important;
     }
 
     .p5-page-enter,
+    .p5-hero-content.p5-slide-in,
     .p5-modal-backdrop,
     .p5-modal-sheet,
-    .p5-hero-btn-fav:hover .p5-svg-heart,
-    .p5-hero-btn-fav.p5-fav-burst .p5-svg-heart,
-    .p5-hero-btn-fav.p5-fav-burst::after {
+    .p5-cw-mascot,
+    .p5-cw-mascot .p5-m-tail,
+    .p5-cw-mascot .p5-m-eyes,
+    .p5-pill-new .p5-pill-icon {
         animation: none !important;
-    }
-
-    .p5-blk,
-    .p5-blk-interactive::after,
-    .p5-hero-btn-play::before,
-    .p5-hero-btn-info::before {
-        transition: none !important;
     }
 }
 
@@ -3386,7 +4450,6 @@ button.skip-button:hover,
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72) !important;
     padding: 2em !important;
     border-radius: 16px !important;
-    transform: none;
     -webkit-backdrop-filter: blur(20px);
     backdrop-filter: blur(20px);
 }
@@ -3402,230 +4465,278 @@ button.skip-button:hover,
     box-shadow: 0 12px 28px rgba(230, 0, 18, 0.3) !important;
 }
 
-/* --- 13A. Responsive Design — Samsung S25 Ultra / Mobile --- */
-#p5-mobile-nav {
+/* --- 13. Mobile Floating Pill Dock, Category Sheet & Romaji Search Overlay --- */
+#p5-mobile-nav,
+#p5-cat-backdrop,
+#p5-cat-sheet,
+#p5-search-overlay {
     display: none;
 }
 
-.layout-mobile .p5-hero {
-    width: auto;
-    height: 390px;
-    min-height: 380px;
-    margin: 10px 3.3% 14px 3.3%;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--p5-radius-lg);
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
-}
-
-.layout-mobile .p5-hero-scrim {
-    background:
-        linear-gradient(0deg, rgba(9, 9, 13, 0.96) 0%, rgba(9, 9, 13, 0.76) 44%, rgba(9, 9, 13, 0.14) 76%, rgba(9, 9, 13, 0.42) 100%),
-        linear-gradient(108deg, rgba(9, 9, 13, 0.52) 0%, transparent 66%);
-}
-
-.layout-mobile .p5-hero-content {
-    max-width: 100%;
-    height: 100%;
-    justify-content: space-between !important;
-    padding: 16px 16px 32px 16px;
-}
-
-.layout-mobile .p5-hero-slot-badge {
-    height: auto;
-    margin-bottom: 8px;
-}
-
-.layout-mobile .p5-hero-slot-logo {
-    height: auto;
-    min-height: 52px;
-    max-height: 66px;
-}
-
-.layout-mobile .p5-hero-logo {
-    max-width: 72%;
-    max-height: 62px;
-}
-
-.layout-mobile .p5-hero-slot-meta,
-.layout-mobile .p5-hero-slot-ep,
-.layout-mobile .p5-hero-slot-actions {
-    height: auto;
-    min-height: 0;
-}
-
-.layout-mobile .p5-hero-slot-meta,
-.layout-mobile .p5-hero-slot-ep {
-    margin-bottom: 8px;
-}
-
-.layout-mobile .p5-hero-slot-desc {
-    display: none;
-}
-
-.layout-mobile .p5-hero-btn {
-    height: 40px;
-    font-size: 0.84rem;
-}
-
-.layout-mobile .p5-hero-btn:not(:last-child) {
-    margin-right: 8px;
-}
-
-.layout-mobile .p5-hero-btn-play {
-    flex: 1 1 auto;
-    padding: 0 14px;
-}
-
-.layout-mobile .p5-hero-btn-info {
-    flex: 0 0 auto;
-    padding: 0 14px;
-}
-
-.layout-mobile .p5-hero-btn-fav {
-    width: 40px;
-    flex: 0 0 40px;
-    padding: 0;
-}
-
-.layout-mobile .p5-hero-nav {
+body.p5-is-login #p5-mobile-nav,
+body.p5-is-login #p5-cat-sheet,
+body.p5-is-login #p5-cat-backdrop,
+body.p5-is-login #p5-search-overlay {
     display: none !important;
 }
 
-.layout-mobile .p5-hero-dots,
-.layout-mobile #p5-hero-lib .p5-hero-dots {
-    right: 16px;
-    bottom: 11px;
-}
-
-.layout-mobile #p5-hero-lib .p5-hero-content {
-    padding-right: 16px;
-}
-
-.layout-mobile .homeSectionsContainer .section0 .card.p5-cw-lead {
-    width: 78vw !important;
-}
-
-.layout-mobile a.homeLibraryButton,
-.layout-mobile .homeLibraryButton {
-    width: calc(32% - 8px) !important;
-    min-width: calc(31% - 8px) !important;
-    height: 146px !important;
-    min-height: 146px !important;
-    padding: 10px 6px !important;
-    margin: 0 8px 8px 0 !important;
-}
-
-.layout-mobile .p5-tarot-crest {
-    width: 44px;
-    height: 44px;
-}
-
-.layout-mobile #itemDetailPage .detailImageContainer .card {
-    position: relative !important;
-    left: auto !important;
-    top: auto !important;
-}
-
-.layout-mobile #itemDetailPage .detailRibbon,
-.layout-mobile #itemDetailPage .detailPagePrimaryContent {
-    padding-left: 4% !important;
-    padding-right: 4% !important;
-}
-
-.layout-mobile .p5-ep-card {
-    flex: 0 0 228px;
-}
-
-.layout-mobile .page {
-    padding-bottom: 84px !important;
-}
-
-/* --- 13B. Mobile Bottom Navigation Bar --- */
-.layout-mobile #p5-mobile-nav {
-    display: flex;
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 9500;
-    height: 62px;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    background-color: rgba(11, 11, 17, 0.94);
-    -webkit-backdrop-filter: blur(22px);
-    backdrop-filter: blur(22px);
-    border-top: 1px solid rgba(255, 255, 255, 0.10);
-    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
-    align-items: center;
-    justify-content: space-around;
-}
-
-body.p5-is-login #p5-mobile-nav {
+.layout-mobile .itemSelectionPanel {
     display: none !important;
 }
 
-.p5-bnav-item {
-    position: relative;
-    flex: 1 1 0;
-    height: 100%;
-    background: transparent;
-    border: none;
-    padding: 6px 2px 4px 2px;
-    color: rgba(255, 255, 255, 0.62);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-family: var(--p5-font-display);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    transition: color 0.16s ease;
-}
+@media (max-width: 899px) {
+    .itemSelectionPanel {
+        display: none !important;
+    }
 
-.p5-bnav-item::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 24%;
-    right: 24%;
-    height: 3px;
-    border-radius: 0 0 999px 999px;
-    background-color: var(--p5-red);
-    box-shadow: 0 2px 10px rgba(230, 0, 18, 0.85);
-    opacity: 0;
-    transition: opacity 0.18s ease;
-}
+    #p5-left-rail,
+    #p5-topbar-center {
+        display: none !important;
+    }
 
-.p5-bnav-icon {
-    width: 21px;
-    height: 21px;
-    margin-bottom: 3px;
-    display: block;
-}
+    /* Floating Pill Bottom Dock (4 visible tabs) */
+    #p5-mobile-nav {
+        display: flex !important;
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        max-width: 400px;
+        margin: 0 auto;
+        height: 58px;
+        padding: 5px 8px;
+        box-sizing: border-box;
+        z-index: 9500;
+        background-color: rgba(12, 12, 20, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 999px;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.76);
+        -webkit-backdrop-filter: blur(22px);
+        backdrop-filter: blur(22px);
+        align-items: center;
+        justify-content: space-between;
+    }
 
-.p5-bnav-item.is-active {
-    color: var(--p5-white);
-}
+    .p5-bnav-item {
+        flex: 1 1 0;
+        height: 100%;
+        background: transparent;
+        border: none;
+        border-radius: 999px;
+        padding: 4px 2px;
+        color: rgba(255, 255, 255, 0.74);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-family: var(--p5-font-display);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        transition: background-color 0.18s ease, color 0.18s ease;
+    }
 
-.p5-bnav-item.is-active .p5-bnav-icon {
-    color: var(--p5-red-bright);
-}
+    .p5-bnav-icon {
+        width: 20px;
+        height: 20px;
+        margin-bottom: 2px;
+        display: block;
+        color: inherit !important;
+        fill: currentColor !important;
+        flex-shrink: 0;
+    }
 
-.p5-bnav-item.is-active::before {
-    opacity: 1;
-}
+    .p5-bnav-item.is-active {
+        background-color: rgba(230, 0, 18, 0.24);
+        color: #ffffff;
+    }
 
-@media (max-width: 768px) {
+    .p5-bnav-item.is-active .p5-bnav-icon {
+        color: var(--p5-red-bright) !important;
+        fill: var(--p5-red-bright) !important;
+    }
+
+    /* Floating Category Picker Sheet */
+    #p5-cat-backdrop.is-open {
+        display: block;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        inset: 0;
+        z-index: 9480;
+        background-color: rgba(5, 5, 9, 0.62);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+    }
+
+    #p5-cat-sheet.is-open {
+        display: block;
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+        max-width: 400px;
+        margin: 0 auto;
+        z-index: 9490;
+        background-color: rgba(13, 13, 21, 0.96);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-top: 2px solid var(--p5-red);
+        border-radius: 18px;
+        padding: 14px;
+        box-sizing: border-box;
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.84);
+        -webkit-backdrop-filter: blur(22px);
+        backdrop-filter: blur(22px);
+        animation: p5ModalIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .p5-cat-sheet-title {
+        font-family: var(--p5-font-display);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--p5-muted);
+        margin: 0 0 10px 4px;
+    }
+
+    .p5-cat-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .p5-cat-tile {
+        width: calc(50% - 5px);
+        min-height: 52px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        box-sizing: border-box;
+        border-radius: 12px;
+        background-color: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-family: var(--p5-font-display);
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .p5-cat-tile svg {
+        width: 19px;
+        height: 19px;
+        color: var(--p5-red-bright);
+        fill: currentColor;
+        margin-right: 10px;
+        flex-shrink: 0;
+    }
+
+    .p5-cat-tile:active,
+    .p5-cat-tile.is-active {
+        background-color: rgba(230, 0, 18, 0.24);
+        border-color: var(--p5-red);
+    }
+
+    /* Mobile Romaji Search Overlay */
+    #p5-search-overlay.is-open {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        inset: 0;
+        z-index: 9600;
+        background-color: rgba(9, 9, 14, 0.96);
+        -webkit-backdrop-filter: blur(22px);
+        backdrop-filter: blur(22px);
+        padding: 16px 14px 92px 14px;
+        box-sizing: border-box;
+        animation: p5FadeIn 0.16s ease;
+    }
+
+    .p5-ms-head {
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .p5-ms-input-wrap {
+        flex: 1 1 auto;
+        height: 44px;
+        border-radius: 999px;
+        background-color: rgba(24, 24, 34, 0.96);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+    }
+
+    .p5-ms-input-wrap svg {
+        width: 18px;
+        height: 18px;
+        color: rgba(255, 255, 255, 0.65);
+        fill: currentColor;
+        margin-right: 9px;
+        flex-shrink: 0;
+    }
+
+    #p5-mobile-search-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        background: transparent !important;
+        border: none !important;
+        outline: none !important;
+        color: #ffffff !important;
+        font-size: 0.96rem;
+    }
+
+    .p5-ms-close {
+        margin-left: 10px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        font-family: var(--p5-font-display);
+        font-size: 0.84rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    .p5-ms-lucky {
+        width: 100%;
+        height: 40px;
+        margin-bottom: 12px;
+        margin-left: 0;
+        justify-content: center;
+    }
+
+    .p5-ms-results {
+        flex: 1 1 auto;
+        overflow-y: auto;
+    }
+
+    .page {
+        padding-bottom: 92px !important;
+    }
+
     .p5-hero {
-        width: auto;
         height: 390px;
         min-height: 380px;
         margin: 10px 3.3% 14px 3.3%;
-        border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: var(--p5-radius-lg);
-        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
     }
 
     .p5-hero-scrim {
@@ -3637,18 +4748,16 @@ body.p5-is-login #p5-mobile-nav {
     .p5-hero-content {
         max-width: 100%;
         height: 100%;
-        justify-content: space-between !important;
         padding: 16px 16px 32px 16px;
     }
 
-    .p5-hero-slot-badge {
+    .p5-hero-slot-badge,
+    .p5-hero-slot-meta,
+    .p5-hero-slot-ep,
+    .p5-hero-slot-actions {
         height: auto;
+        min-height: 0;
         margin-bottom: 8px;
-    }
-
-    .p5-hero-badge {
-        font-size: 0.72rem;
-        padding: 3px 10px;
     }
 
     .p5-hero-slot-logo {
@@ -3662,37 +4771,8 @@ body.p5-is-login #p5-mobile-nav {
         max-height: 62px;
     }
 
-    .p5-hero-title {
-        font-size: clamp(1.32rem, 6.2vw, 1.88rem);
-    }
-
-    .p5-hero-slot-meta,
-    .p5-hero-slot-ep,
-    .p5-hero-slot-actions {
-        height: auto;
-        min-height: 0;
-    }
-
-    .p5-hero-slot-meta,
-    .p5-hero-slot-ep {
-        margin-bottom: 8px;
-    }
-
     .p5-hero-slot-desc {
         display: none;
-    }
-
-    .p5-hero-meta {
-        font-size: 0.78rem;
-    }
-
-    .p5-hero-meta > *:not(:last-child) {
-        margin-right: 8px;
-    }
-
-    .p5-hero-ep-sub {
-        font-size: 0.8rem;
-        padding: 3px 10px;
     }
 
     .p5-hero-actions {
@@ -3737,11 +4817,6 @@ body.p5-is-login #p5-mobile-nav {
 
     #p5-hero-lib .p5-hero-content {
         padding-right: 16px;
-    }
-
-    .homeSectionsContainer .section0 .card.p5-cw-lead {
-        width: 78vw !important;
-        min-width: 240px !important;
     }
 
     a.homeLibraryButton,
@@ -3790,45 +4865,14 @@ body.p5-is-login #p5-mobile-nav {
         max-height: 62px;
     }
 
-    #itemDetailPage .mainDetailButtons .btnPlay:not(.hide),
-    #itemDetailPage .mainDetailButtons .btnResume:not(.hide) {
-        flex: 1 1 100%;
-        justify-content: center;
-        margin-right: 0 !important;
-        margin-bottom: 10px !important;
-    }
-
-    .p5-episodes-panel {
-        margin: 18px 0 18px 0;
-    }
-
-    #itemDetailPage .detailPageSecondaryContainer .p5-episodes-panel {
-        padding-right: 4%;
-    }
-
-    #itemDetailPage > .p5-episodes-panel,
-    #itemDetailPage .detailPagePrimaryContainer > .p5-episodes-panel {
-        padding-left: 4%;
-        padding-right: 4%;
-    }
-
     .p5-ep-card {
         flex: 0 0 228px;
-    }
-
-    .p5-ep-card:not(:last-child) {
-        margin-right: 12px;
     }
 
     .p5-ep-scroll-btn {
         display: none;
     }
 
-    .p5-ep-more-btn {
-        opacity: 0.65;
-    }
-
-    /* Mobile Bottom-Sheet Modal */
     .p5-modal-backdrop {
         padding: 16px 0 0 0;
         align-items: flex-end;
@@ -3875,55 +4919,15 @@ body.p5-is-login #p5-mobile-nav {
         margin-right: 10px;
     }
 
-    /* Show Mobile Bottom Nav Bar */
-    #p5-mobile-nav {
-        display: flex;
-        position: fixed;
+    #p5-osd-ep-drawer {
+        top: auto;
         left: 0;
         right: 0;
         bottom: 0;
-        z-index: 9500;
-        height: 62px;
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-        background-color: rgba(11, 11, 17, 0.94);
-        -webkit-backdrop-filter: blur(22px);
-        backdrop-filter: blur(22px);
-        border-top: 1px solid rgba(255, 255, 255, 0.10);
-        box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
-        align-items: center;
-        justify-content: space-around;
-    }
-
-    .page {
-        padding-bottom: 84px !important;
-    }
-
-    .homeSectionsContainer .section0 > .sectionTitle {
-        margin: 0 0 10px 3.3% !important;
-        font-size: 1.04rem !important;
-    }
-
-    .sectionTitleContainer .sectionTitle,
-    .sectionTitleContainer .sectionTitleTextButton > .sectionTitle,
-    .verticalSection:not(.section0) > .sectionTitle {
-        font-size: 0.98rem !important;
-    }
-
-    #loginPage .manualLoginForm,
-    #loginPage .visualLoginForm {
-        padding: 1.4em !important;
-    }
-}
-
-/* --- 14. Tablet / Narrow Desktop Tweaks (769px-899px) --- */
-@media (min-width: 769px) and (max-width: 899px) {
-    .p5-hero {
-        height: 430px;
-        min-height: 420px;
-    }
-
-    .p5-hero-content {
-        max-width: 82%;
-        padding: 26px 24px 32px clamp(60px, 6%, 80px);
+        width: 100%;
+        height: 62vh;
+        border-left: none;
+        border-top: 3px solid var(--p5-red);
+        border-radius: 18px 18px 0 0;
     }
 }
