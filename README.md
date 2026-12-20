@@ -1,37 +1,39 @@
-# Phantom Stream v8 — Modern Cinema × Persona 5 Royal Theme for Jellyfin
+# Phantom Stream v9 — Modern Cinema × Persona 5 Royal Theme for Jellyfin
 
-A sleek, responsive **Jellyfin 10.11 / 12.x** theme combining **modern streaming minimalism** (persistent desktop rail, centered pill Romaji search, solo framed billboard, floating mobile pill dock, auto-hiding scrollbars) with **Persona 5 Royal identity** (sharp ransom cutout titles, slanted Play wordmark, faceted diamond-heart icons, diagonal slash wipes, and crimson accents).
+A sleek, responsive **Jellyfin 10.11 / 12.x** theme combining **modern streaming minimalism** (non-overlapping collapsible desktop rail, body-mounted centered pill Romaji search with Dynamic Island cat mascot, subway train-gate digital ads hero, floating mobile pill dock, auto-hiding scrollbars) with **Persona 5 Royal identity** (Royal `JD2` emblem, sharp ransom cutout titles, faceted diamond-heart icons, passing express train transitions, wildcard booster pack reveal, and crimson-gold accents).
 
 Compatible with:
 - **Windows Jellyfin Media Player** (ES2019 JS + Qt 5.15 / Chromium 83–safe CSS3 — zero flex `gap` reliance, zero CSS nesting, full MPV `html.transparentDocument` video transparency)
-- **Official Jellyfin Android app** (floating 4-tab pill dock, Category picker sheet, full-screen Romaji search overlay, hardware Back closes popups, styled MUI drawer & filter popovers, long-press suppressed)
+- **Official Jellyfin Android app** (floating 4-tab pill dock, Category picker sheet with Lucky tile, full-screen Romaji search overlay with recommendations & recent chips, hardware Back closes popups, styled MUI drawer & filter popovers, long-press suppressed; switch **Client Settings → Video player type → Web player** to use the custom in-video Episodes drawer)
 - **Desktop Web browsers** (Chrome, Edge, Firefox)
 
-## What's New in v8
+## What's New in v9
 
-### Desktop Shell, Search & Discovery
-- **Collapsible Left Sidebar Rail & Seamless Top Bar:** Moves library navigation into a persistent rounded left rail (`Home`, `Favorites`, and all libraries with a collapse toggle remembered in `localStorage`) so the top bar stays clean and blends beneath the native window frame.
-- **Romaji Search Engine (Zero Pinyin):** Adds a centered **Pill Search Bar** (plus mobile overlay and a `ROMAJI MATCHES` row on `#searchPage`) that indexes your folder-level Romaji titles and converts Hiragana/Katakana to Hepburn Romaji directly in the browser.
-- **"I Feel Lucky" Wildcard Button:** Picks a random unwatched series or movie and opens it straight in the Quick-View popup (with a **Roll Again** button) without navigating away from your current page.
-- **Minimal P5R Video-Server Wordmark:** Replaces the default Jellyfin teardrop with a compact slanted crimson Play emblem and uppercase wordmark dynamically styled from your server name (splitting any trailing digits into a tilted P5R tile).
+### Fixes & Core Desktop Shell
+- **Non-Overlapping Left Sidebar Rail:** Offsets `<main>` directly (with a legacy `.mainAnimatedPages` fallback) and tracks header height dynamically (`--p5-header-bottom`) so the rail sits cleanly beside content and never overlaps home rows or library pages. Added floating hover tooltips when collapsed.
+- **Restored User Profile Avatar / Settings Menu:** Narrowed desktop topbar hiding selectors so the user avatar menu button (`aria-controls="app-user-menu"`) stays protected and visible at all times.
+- **Royal `JD2` Emblem:** Replaces the previous brand wordmark with a P5R-inspired inline SVG `JD2` emblem featuring white ink-outlined interlocking `JD`, a striped 3D metallic-gold `2`, subtle crimson ribbon slash, and unique gradient IDs per SVG instance.
+- **Bulletproof Pill Search + Dynamic Island Mascot:** Mounts `#p5-topbar-center` directly onto `document.body` so hidden legacy headers never swallow it, with `Ctrl+K` / `/` focus shortcuts, `ArrowUp`/`ArrowDown` + `Enter` dropdown navigation, and a walking pixel-art phantom cat mascot patrolling the top rim of the search pill.
 
-### Billboard, Playback & Popup UX
-- **Solo Framed Cinema Billboard + Hover-Only Arrows:** Frames the Hero carousel as a rounded cinema billboard with a quick diagonal P5R slide wipe; prev/next arrows remain hidden until hover.
-- **Universal Quick-View Popup Modal:** Capture-phase interceptor ensures **every** `Series`, `Movie`, `Episode`, or `Season` card opens the Quick-View popup (leaving only small Play/Favorite/Watched/Menu overlay buttons independent).
-- **In-Video Episode Switcher Drawer:** Adds an Episodes icon button to the video OSD that slides open a translucent episode/season drawer **without pausing playback**, backed by Jellyfin's Session Play API when switching episodes mid-stream.
-- **Hardware Back-Button Support:** Closing popups, Category sheets, mobile Search, or the in-video Episode Drawer works cleanly with Esc and the Android Back button without leaving the current page.
-- **Snappier Transitions & Mini Loader:** Tightens the diagonal blade page wipe to ~220ms with an optional spinning P5R star loader only when routes take over 140ms.
+### Search, Recommendations & Wildcard Pack Reveal
+- **Search Recommendations & Recent Searches:** Displays personalized recommendations (`All`, `Unwatched`, `Series`, `Movies` filters + `Shuffle` + `Lucky`) inside `#searchPage`, the desktop pill dropdown, and the mobile search overlay, plus recent search chips saved in `localStorage`. Default Jellyfin results can be collapsed/expanded beneath `ROMAJI MATCHES`.
+- **"I Feel Lucky" Booster Pack Reveal:** Preloads metadata, backdrop, poster, logo, and first-season episode rows behind a holographic crimson-and-gold wildcard pack tearing animation so picks pop out completely loaded. Includes `All` / `Anime` / `Movies` filters beside **Roll Again**.
 
-### Continue Watching, Icons & Mobile Overhaul
-- **Uniform Continue Watching & Next Up Cards:** Removed lead-card enlargement so every card aligns uniformly, flipped card labels so **episode info is big and bright** while show names sit underneath, and eliminated right-edge hover clipping by zooming images inside their rounded frame.
-- **Interactive Hover Episode Preview, Icon Pills & Pixel Mascot:** Hovering Continue Watching or Next Up cards smoothly crossfades to the actual episode scene thumbnail; status pills now include mini SVG icons (`NEW EP`, `RESUME`, `START`, `NEXT`); and an animated inline pixel-art phantom cat mascot bounces beside `CONTINUE WATCHING`.
-- **Non-Clickable `Next Up` & `Continue Watching` Headings:** Removes hover/chevron links so headings stay cleanly informational.
-- **Distinct `Shows` vs `TV` Icons & Unified Faceted Hearts:** Gives animated `Shows` a custom portal-burst icon (distinct from `TV`), and standardizes favorite hearts across Detail pages, legacy cards, React hover menus, and the video OSD.
-- **Mobile Floating Pill Dock & Theme Polish:** Replaces the bottom bar with a floating 4-tab pill dock (`Home`, `Search`, `Favorites`, `Category` opening a 2-column library sheet), restyles Jellyfin 12's MUI side drawer and filter popovers, removes yellow focus outlines, blocks mobile long-press callouts/multi-select bars, and hides minimal slim P5R scrollbars until actively scrolled or hovered.
+### Train-Gate Hero, Previews & Playback
+- **Subway Train-Gate Digital Ads Hero:** Frames featured picks inside station header/footer rails flanked by tinted platform screen doors with a `NEXT →` indicator and counter. Changing slides sweeps an animated multi-car express train across the screen while swapping cleanly mid-pass.
+- **Clickable Banner & Dual Anime Preview:** Clicking the hero banner opens the Quick-View popup. Hovering displays a compact episode HUD and cycles a zero-CPU storyboard reel (episode thumb + chapter frames); clicking **`Live Clip`** starts an opt-in muted preview clip with strict teardown on leave/stop.
+- **Mobile In-Video Episode Switcher & Card Polish:** Adds a mobile-visible `Episodes` pill button in the player header, watched checkmarks & progress bars in drawer rows, a landscape right-side drawer layout, a `1100ms` Session Play API switch fallback, true big-episode-above-show-subtitle ordering with 1-line ellipsis on Continue Watching/Next Up, and a `250ms` mini route loader threshold.
+
+## What Was Already in v8
+- Romaji Search Engine (folder Romaji + Hiragana/Katakana to Hepburn Romaji, zero Pinyin)
+- Universal Quick-View Popup Modal for all `Series`, `Movie`, `Episode`, and `Season` cards
+- Hardware Back-button / Escape overlay stack
+- Uniform Continue Watching & Next Up cards with hover episode preview, icon pills, and pixel mascot
+- Non-clickable `Next Up` & `Continue Watching` headings, Tarot `MY MEDIA` deck, distinct `Shows` vs `TV` icons, unified faceted hearts, and auto-hiding slim crimson scrollbars
 
 ## Files in This Repository
-- `p5r-netflix-theme.css` — Full v8 stylesheet (standard CSS3, no nesting/`:has()`/`color-mix()`/`@layer`, no flex `gap` reliance, no `scroll-snap-type`, full `html.transparentDocument` transparency).
-- `p5r-netflix-hero.js` — Lightweight ES2019 enhancer script (desktop rail, Romaji search engine, I Feel Lucky, minimal brand wordmark, universal Quick-View modal + Back stack, in-video episode switcher, hover previews, pixel mascot, icon pills, mobile pill dock & Category sheet).
+- `p5r-netflix-theme.css` — Full v9 stylesheet (standard CSS3, Qt 5.15 / Chromium 83–safe, no nesting/`:has()`/`color-mix()`/`@layer`, no flex `gap` reliance, no `scroll-snap-type`, full `html.transparentDocument` transparency).
+- `p5r-netflix-hero.js` — Lightweight ES2019 enhancer script (non-overlapping rail + tooltips, Royal `JD2` SVG, body-mounted Dynamic Island search + mascot, Romaji search & recommendations, Lucky booster pack reveal, Train-Gate Hero & previews, universal Quick-View modal, in-video episode switcher for PC & mobile Web player, and mobile pill dock).
 
 ## Permanent Setup URLs (Paste Once — Auto-Updates!)
 ### GitHub Pages *(Recommended — refreshes in ~1 min on push)*
