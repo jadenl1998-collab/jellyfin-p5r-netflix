@@ -544,7 +544,7 @@
     function playItem(itemId, opts) {
         if (!itemId) return;
         var meta = opts || {};
-        if (!meta.fromVideo) closeQuickView();
+        if (!meta.fromVideo) closeQuickView(true);
         var itemType = meta.type || 'Episode';
         var posTicks = (typeof meta.positionTicks === 'number' && meta.positionTicks > 0) ? meta.positionTicks : 0;
         try {
@@ -855,7 +855,7 @@
             catEl.innerHTML = html;
             catEl.querySelectorAll('.d2-cat-opt').forEach(function (btn) {
                 btn.addEventListener('click', function () {
-                    closeCatDropdown(); closeQuickView();
+                    closeCatDropdown(); closeQuickView(true);
                     window.location.hash = btn.getAttribute('data-cat-hash');
                 });
             });
@@ -892,7 +892,7 @@
             document.body.appendChild(shell);
 
             var island = shell.querySelector('#d2-island'), catBtn = shell.querySelector('#d2-cat-toggle'), catDD = shell.querySelector('#d2-cat-dropdown');
-            shell.querySelector('[data-d2-nav="home"]').addEventListener('click', function () { closeCatDropdown(); closeSearchDropdown(); closeQuickView(); window.location.hash = '#/home'; });
+            shell.querySelector('[data-d2-nav="home"]').addEventListener('click', function () { closeCatDropdown(); closeSearchDropdown(); closeQuickView(true); window.location.hash = '#/home'; });
             catBtn.addEventListener('click', function (ev) {
                 ev.stopPropagation(); closeSearchDropdown();
                 var open = catDD.classList.toggle('is-open');
@@ -1288,7 +1288,7 @@
             row.addEventListener('click', function (ev) { if (ev.target.closest('.d2-ep-info-btn')) return; playItem(row.getAttribute('data-ep-id'), { type: 'Episode', positionTicks: parseInt(row.getAttribute('data-pos') || '0', 10) }); });
         });
         listEl.querySelectorAll('.d2-ep-info-btn').forEach(function (btn) {
-            btn.addEventListener('click', function (ev) { ev.stopPropagation(); var id = btn.getAttribute('data-ep-page'); closeQuickView(); window.location.hash = '#/details?id=' + encodeURIComponent(id) + '&p5ep=1'; });
+            btn.addEventListener('click', function (ev) { ev.stopPropagation(); var id = btn.getAttribute('data-ep-page'); closeQuickView(true); window.location.hash = '#/details?id=' + encodeURIComponent(id) + '&p5ep=1'; });
         });
     }
     function updateDeckChrome() {
@@ -1364,7 +1364,7 @@
             body.querySelector('.d2-qv-play').addEventListener('click', function () { playItem(playId, { type: playType, positionTicks: playTicks }); });
             var favBtn = body.querySelector('.d2-qv-fav'), fState = { v: !!ud.IsFavorite };
             favBtn.addEventListener('click', function () { toggleFavorite(item.Id, fState.v, favBtn, function (nv) { fState.v = nv; }); });
-            body.querySelector('.d2-qv-open-page').addEventListener('click', function () { closeQuickView(); window.location.hash = '#/details?id=' + encodeURIComponent(item.Id); });
+            body.querySelector('.d2-qv-open-page').addEventListener('click', function () { closeQuickView(true); window.location.hash = '#/details?id=' + encodeURIComponent(item.Id); });
             var ov = body.querySelector('.d2-qv-overview'); if (ov) ov.addEventListener('click', function () { ov.classList.toggle('is-expanded'); });
             body.querySelectorAll('.d2-lucky-pill[data-lf]').forEach(function (lp) {
                 lp.addEventListener('click', function () { pickLuckyAndOpen(lp.getAttribute('data-lf')); });

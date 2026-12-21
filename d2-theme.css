@@ -928,33 +928,41 @@ body.d2-nav-hidden header.MuiAppBar-root {
 
 /* --- 10. Tight Top Page Padding (Removes Excess Gap Above Hero!) --- */
 body.d2-shell-active .page:not(#videoOsdPage):not(#loginPage) {
-    padding-top: 72px !important;
+    padding-top: 66px !important;
 }
 body.d2-shell-active #homePage,
 body.d2-shell-active #indexPage {
-    padding-top: 72px !important;
+    padding-top: 66px !important;
 }
 body.d2-shell-active #homePage > .pageContainer,
 body.d2-shell-active #indexPage > .pageContainer,
 body.d2-shell-active #homeTab,
 body.d2-shell-active .homePage .padded-top-page,
 body.d2-shell-active #homePage .sections,
-body.d2-shell-active #indexPage .tabContent {
-    padding-top: 0 !important;
+body.d2-shell-active #indexPage .tabContent,
+body.d2-shell-active .homeSectionsContainer {
+    padding-top: 4px !important;
     margin-top: 0 !important;
 }
 body.d2-shell-active #tvshowsPage,
 body.d2-shell-active #moviesPage {
-    padding-top: 86px !important;
+    padding-top: 72px !important;
 }
+body.d2-shell-active #tvshowsPage > .pageContainer,
+body.d2-shell-active #moviesPage > .pageContainer,
 body.d2-shell-active #tvshowsPage .padded-top-focusscale,
 body.d2-shell-active #moviesPage .padded-top-focusscale,
 body.d2-shell-active #tvshowsPage .padded-top-page,
 body.d2-shell-active #moviesPage .padded-top-page {
-    padding-top: 16px !important;
+    padding-top: 8px !important;
+    margin-top: 0 !important;
 }
 body.d2-shell-active #itemDetailPage {
     padding-top: 72px !important;
+}
+body.d2-shell-active #d2-hero-home,
+body.d2-shell-active #d2-hero-lib {
+    margin-top: 4px !important;
 }
 body.d2-shell-active .homeSectionsContainer,
 body.d2-shell-active #homeTab .sections {
@@ -1270,7 +1278,8 @@ body.d2-shell-active #homeTab .sections {
 .cardBox { border-radius: 12px !important; background: rgba(13, 15, 22, 0.68) !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; overflow: hidden !important; }
 .card:hover { transform: translateY(-5px) scale(1.025) !important; z-index: 20 !important; }
 .card:hover .cardBox { border-color: rgba(220, 20, 40, 0.82) !important; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72) !important; }
-.cardImageContainer { position: relative !important; border-radius: 11px !important; overflow: hidden !important; background-color: #12141c !important; }
+.cardImageContainer { border-radius: 11px !important; overflow: hidden !important; background-color: #12141c !important; }
+.cardScalable { position: relative !important; }
 .cardText-first { font-weight: 700 !important; color: var(--d2-white) !important; }
 .cardText-secondary { color: var(--d2-muted) !important; }
 .countIndicator { background: var(--d2-red) !important; color: var(--d2-white) !important; border: 1.5px solid rgba(255, 255, 255, 0.25) !important; font-family: var(--d2-font-display) !important; font-weight: 800 !important; }
@@ -1494,7 +1503,7 @@ body.d2-shell-active #homeTab .sections {
     top: 0; right: 0; bottom: 0; left: 0;
     background-size: cover;
     background-position: center 22%;
-    filter: grayscale(100%) contrast(1.42) brightness(0.86);
+    filter: grayscale(100%) contrast(1.28) brightness(1.04);
 }
 .d2-tarot-duotone {
     position: absolute;
@@ -1668,11 +1677,15 @@ body.d2-shell-active #homeTab .sections {
 }
 .d2-pack-status {
     margin-top: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(9, 10, 15, 0.78);
     font-family: var(--d2-font-display);
     font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.16em;
     color: var(--d2-white);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
     text-transform: uppercase;
 }
 
@@ -2036,8 +2049,9 @@ body.d2-shell-active #homeTab .sections {
     .d2-hero-dot.is-active { width: 34px; }
 
     /* Scaled-Up Mobile Section Titles, Cards & Typography */
-    .d2-blk { font-size: 21px; padding: 2px 5.5px; }
-    .d2-cw-mascot { width: 26px; height: 26px; }
+    .d2-blk { font-size: 18.5px; padding: 1.5px 4.5px; }
+    .d2-blk-sp { width: 6px; }
+    .d2-cw-mascot { width: 22px; height: 22px; margin-left: 7px; }
     .homeSectionsContainer .backdropCard,
     .homeSectionsContainer .overflowBackdropCard {
         width: 74vw !important;
@@ -2079,6 +2093,7 @@ body.d2-shell-active #homeTab .sections {
         transform: translateX(-50%) translateY(4px) scale(0.92);
         font-size: 12px;
         padding: 5px 11px;
+        border-color: var(--d2-red);
     }
     #d2-mascot-bubble::after {
         top: 100%; left: 50%; right: auto;
@@ -2111,12 +2126,17 @@ body.d2-shell-active #homeTab .sections {
     .d2-ep-desc { font-size: 12.5px; }
     .d2-season-tab { padding: 7px 15px; font-size: 13.5px; }
 
-    /* Mobile Detail Page */
+    /* Mobile Detail Page (Clean Stacked Layout, Zero Cramping) */
     .d2-detail-backdrop { height: 38vh; min-height: 260px; }
-    #itemDetailPage .detailImageContainer .card { position: relative !important; left: auto !important; top: auto !important; width: 132px !important; }
+    #itemDetailPage .detailPagePrimaryContainer { display: flex !important; flex-direction: column !important; align-items: stretch !important; padding: 0 16px !important; }
+    #itemDetailPage .detailImageContainer { position: relative !important; width: 100% !important; margin: 12px 0 10px !important; display: flex !important; justify-content: flex-start !important; }
+    #itemDetailPage .detailImageContainer .card { position: relative !important; left: auto !important; top: auto !important; width: 128px !important; max-width: 128px !important; margin: 0 !important; }
     #itemDetailPage .detailRibbon,
-    #itemDetailPage .detailPagePrimaryContent { padding-left: 16px !important; padding-right: 16px !important; }
-    .d2-episodes-panel { padding: 0 16px; }
+    #itemDetailPage .detailPagePrimaryContent { padding-left: 0 !important; padding-right: 0 !important; width: 100% !important; max-width: 100% !important; }
+    #itemDetailPage .detailRibbon { display: flex !important; flex-direction: column !important; align-items: flex-start !important; }
+    #itemDetailPage .mainDetailButtons { width: 100% !important; flex-wrap: nowrap !important; }
+    .d2-detail-logo { max-width: 82%; max-height: 68px; }
+    .d2-episodes-panel { padding: 0 16px; margin-top: 22px; }
     .d2-ep-card { flex: 0 0 256px; }
     .d2-ep-scroll-btn { display: none; }
 
