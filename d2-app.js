@@ -31,7 +31,6 @@
     var ASSET_BASE = resolveAssetBase();
     var LOGO_URL = window.__D2_LOGO_URL__ || (ASSET_BASE + 'd2-logo.png');
     var TRAIN_URL = window.__D2_TRAIN_URL__ || (ASSET_BASE + 'subway-train-side.png');
-    var TAROT_BACK_URL = window.__D2_TAROT_BACK_URL__ || (ASSET_BASE + 'tarot-back.jpg');
 
     var HERO_LIMIT = 8;
     var HERO_ROTATE_MS = 9000;
@@ -50,9 +49,9 @@
         heroEl: null, heroTimer: null, heroPaused: false, heroTransitioning: false,
         slides: [], activeIndex: 0,
         modalEl: null, modalDeck: [], modalDeckIndex: -1, modalReqToken: 0, modalKeyBound: false, modalFromLucky: false,
+        modalItemCache: {}, modalSuppressBackdrop: false, modalRailCoolUntil: 0,
         osdDrawerOpen: false, osdSeriesId: '', osdCurrentEpId: '',
         catSheetOpen: false, mobileSearchOpen: false,
-        historyBound: false, ignoreNextPop: false, overlayDepth: 0,
         searchKbdIdx: -1, searchTimer: null, mobileSearchTimer: null,
         flipTimer: null, flipCursor: 0,
         badgeCache: null, badgeFetchedAt: 0, badgeLoading: false,
@@ -60,6 +59,7 @@
         mascotScenario: 'patrol', mascotPos: 22,
         mascotPatrolTimer: null, mascotIdleTimer: null, mascotBubbleTimer: null, mascotReturnTimer: null,
         mascotPetIdx: 0, mascotLocked: false, mascotDragging: false, mascotReturning: false,
+        mascotDragToken: 0, mascotGrappleRaf: 0,
         scrollBound: false, scrollIdleTimer: null, lastScrollY: 0, anchorRestTop: null, anchorEl: null,
         observer: null, refreshTimer: null, cardInterceptBound: false, shortcutsBound: false, resizeBound: false
     };
@@ -80,7 +80,6 @@
         pillNext: '<svg class="d2-pill-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l10 7-10 7V5zm11 0h3.2v14H15V5z"/></svg>'
     };
 
-    /* Distinct P5R Library Icons for Sidebar Drawer (Shows != TV!) */
     var LIB_ICONS = {
         home: '<svg class="d2-drawer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l9.5 8.2-1.4 1.6-1.6-1.4V20h-5v-5.5h-3V20h-5v-8.8L3.9 12.6 2.5 11 12 2.8z"/></svg>',
         airing: '<svg class="d2-drawer-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 1L3 14h7l-1 9 12-14h-8l0-8z"/></svg>',
@@ -158,41 +157,12 @@
     }
     function isMovieLib(lib) { return !!lib && (String(lib.collectionType || '').toLowerCase() === 'movies' || String(lib.name || '').toLowerCase().indexOf('movie') !== -1); }
 
-    /* --- Hardware Back-Button Overlay Stack (from v9) --- */
-    function hasAnyOverlayOpen() { return !!(state.osdDrawerOpen || state.luckyPackOpen || state.modalEl || state.mobileSearchOpen || state.catSheetOpen); }
-    function pushOverlayHistory() {
-        if (!state.historyBound) {
-            state.historyBound = true;
-            window.addEventListener('popstate', function () {
-                if (state.ignoreNextPop) { state.ignoreNextPop = false; return; }
-                if (hasAnyOverlayOpen()) closeTopOverlay(true);
-            });
-        }
-        try {
-            if (window.history && typeof window.history.pushState === 'function') {
-                window.history.pushState({ d2Overlay: true }, '', window.location.href);
-                state.overlayDepth++;
-            }
-        } catch (e) { /* ignore */ }
-    }
-    function popOverlayHistory() {
-        if (state.overlayDepth > 0) {
-            state.overlayDepth--;
-            try {
-                if (window.history && window.history.state && window.history.state.d2Overlay) {
-                    state.ignoreNextPop = true;
-                    window.history.back();
-                }
-            } catch (e) { state.ignoreNextPop = false; }
-        }
-    }
-    function closeTopOverlay(fromPop) {
-        if (state.osdDrawerOpen) { closeOsdEpisodeDrawer(fromPop); return true; }
-        if (state.luckyPackOpen) { closeLuckyPackOverlay(fromPop); return true; }
-        if (state.modalEl) { closeQuickView(fromPop); return true; }
-        if (state.mobileSearchOpen) { closeMobileSearch(fromPop); return true; }
-        if (state.catSheetOpen) { closeMobileCatSheet(fromPop); return true; }
-        return false;
+    /* Native Jellyfin 12.4 Details Navigation (NEVER touches history.pushState!) */
+    function navigateToDetails(itemId, extraQuery) {
+        if (!itemId) return;
+        var sid = getServerId();
+        var hash = '#/details?id=' + encodeURIComponent(itemId) + (sid ? ('&serverId=' + encodeURIComponent(sid)) : '') + (extraQuery || '');
+        window.location.hash = hash;
     }
 
     /* --- Romaji Search Dictionary --- */
@@ -220,7 +190,7 @@
     }
     function normKey(s) { return String(s || '').toLowerCase().replace(/[\u3000\s\-_:.,!?'"()\[\]\/\\]+/g, ' ').trim(); }
 
-    /* --- Image Builders with Guaranteed Fallback --- */
+    /* --- Image Builders --- */
     function buildBackdropInfo(item) {
         if (!item) return { url: '', isFallback: false };
         if (item.ParentBackdropItemId && item.ParentBackdropImageTags && item.ParentBackdropImageTags.length)
@@ -276,13 +246,12 @@
         } catch (e) { /* ignore */ }
     }
 
-    /* --- Backdrops: Upper Subway Station + Lower Inked Tokyo Cityscape --- */
+    /* --- Backdrops --- */
     function ensureBackdrops() {
         if (!document.body) return;
         if (!document.getElementById('d2-city-backdrop')) {
             var city = document.createElement('div');
-            city.id = 'd2-city-backdrop';
-            city.setAttribute('aria-hidden', 'true');
+            city.id = 'd2-city-backdrop'; city.setAttribute('aria-hidden', 'true');
             document.body.insertBefore(city, document.body.firstChild);
         }
         var activePage = document.querySelector('#homePage:not(.hide), #tvshowsPage:not(.hide), #moviesPage:not(.hide)');
@@ -291,8 +260,7 @@
             if (!oldSub || oldSub.parentNode !== activePage) {
                 if (oldSub && oldSub.parentNode) oldSub.parentNode.removeChild(oldSub);
                 var sub = document.createElement('div');
-                sub.id = 'd2-subway-backdrop';
-                sub.setAttribute('aria-hidden', 'true');
+                sub.id = 'd2-subway-backdrop'; sub.setAttribute('aria-hidden', 'true');
                 activePage.insertBefore(sub, activePage.firstChild);
             }
         } else if (oldSub && oldSub.parentNode) {
@@ -300,7 +268,7 @@
         }
     }
 
-    /* --- Infallible Scroll-Hide + Auto-Hiding Crimson Scrollbar Engine --- */
+    /* --- Scroll-Hide + Auto-Hiding Crimson Scrollbar Engine --- */
     function getPrimaryScrollAnchor() {
         return (
             document.getElementById('d2-hero-home') ||
@@ -315,38 +283,22 @@
         if (!document.body) return;
         document.body.classList.add('d2-scrolling');
         if (state.scrollIdleTimer) window.clearTimeout(state.scrollIdleTimer);
-        state.scrollIdleTimer = window.setTimeout(function () {
-            if (document.body) document.body.classList.remove('d2-scrolling');
-        }, 950);
+        state.scrollIdleTimer = window.setTimeout(function () { if (document.body) document.body.classList.remove('d2-scrolling'); }, 950);
     }
     function getScrollY(ev) {
         var el = ev && ev.target;
-        var docY = Math.max(
-            window.scrollY || 0,
-            window.pageYOffset || 0,
-            (document.documentElement && document.documentElement.scrollTop) || 0,
-            (document.body && document.body.scrollTop) || 0
-        );
+        var docY = Math.max(window.scrollY || 0, window.pageYOffset || 0, (document.documentElement && document.documentElement.scrollTop) || 0, (document.body && document.body.scrollTop) || 0);
         var elY = 0;
         if (el && el !== document && el !== window && typeof el.scrollTop === 'number') {
-            if (!(el.classList && (el.classList.contains('emby-scroller') || el.classList.contains('scrollSlider') || el.classList.contains('d2-ep-strip')))) {
-                elY = el.scrollTop;
-            }
+            if (!(el.classList && (el.classList.contains('emby-scroller') || el.classList.contains('scrollSlider') || el.classList.contains('d2-ep-strip')))) elY = el.scrollTop;
         }
         var activePage = document.querySelector('.page:not(.hide)');
         var pageY = (activePage && typeof activePage.scrollTop === 'number') ? activePage.scrollTop : 0;
-
-        var anchorY = 0;
-        var anchor = getPrimaryScrollAnchor();
+        var anchorY = 0, anchor = getPrimaryScrollAnchor();
         if (anchor && anchor.getBoundingClientRect) {
             var top = anchor.getBoundingClientRect().top;
-            if (state.anchorEl !== anchor) {
-                state.anchorEl = anchor;
-                state.anchorRestTop = top + Math.max(docY, elY, pageY);
-            }
-            if (typeof state.anchorRestTop === 'number') {
-                anchorY = Math.max(0, state.anchorRestTop - top);
-            }
+            if (state.anchorEl !== anchor) { state.anchorEl = anchor; state.anchorRestTop = top + Math.max(docY, elY, pageY); }
+            if (typeof state.anchorRestTop === 'number') anchorY = Math.max(0, state.anchorRestTop - top);
         }
         return Math.max(docY, elY, pageY, anchorY);
     }
@@ -354,51 +306,33 @@
         if (state.scrollBound) return;
         state.scrollBound = true;
         var pendingRaf = false;
-
         function evaluate(ev) {
             pendingRaf = false;
             if (isVideoPage() || isDashboardRoute() || isLoginPage()) return;
             var el = ev && ev.target;
-            if (el && el.closest && (el.closest('#d2-quickview-backdrop') || el.closest('#d2-search-dropdown') || el.closest('#d2-cat-dropdown') || el.closest('#d2-mobile-search') || el.closest('#d2-osd-ep-drawer') || el.closest('.MuiDrawer-paper') || el.closest('.mainDrawer'))) {
-                return;
-            }
+            if (el && el.closest && (el.closest('#d2-quickview-backdrop') || el.closest('#d2-search-dropdown') || el.closest('#d2-cat-dropdown') || el.closest('#d2-mobile-search') || el.closest('#d2-osd-ep-drawer') || el.closest('.MuiDrawer-paper') || el.closest('.mainDrawer'))) return;
             var y = getScrollY(ev);
             var city = document.getElementById('d2-city-backdrop');
-            if (city && !isReducedMotion()) {
-                city.style.setProperty('--d2-city-parallax', Math.min(28, Math.round(y * 0.04)) + 'px');
-            }
+            if (city && !isReducedMotion()) city.style.setProperty('--d2-city-parallax', Math.min(28, Math.round(y * 0.04)) + 'px');
             var island = document.getElementById('d2-island');
             var lockOpen = state.mascotDragging || state.mascotReturning ||
                 (island && (island.classList.contains('is-search-active') || island.classList.contains('is-cat-open'))) ||
                 document.activeElement === document.getElementById('d2-search-input');
-            if (lockOpen || y < 56) {
-                document.body.classList.remove('d2-nav-hidden');
-                state.lastScrollY = y;
-                return;
-            }
+            if (lockOpen || y < 56) { document.body.classList.remove('d2-nav-hidden'); state.lastScrollY = y; return; }
             var delta = y - state.lastScrollY;
             if (Math.abs(delta) < 8) return;
-            if (delta > 0 && y > 80) {
-                document.body.classList.add('d2-nav-hidden');
-            } else if (delta < 0) {
-                document.body.classList.remove('d2-nav-hidden');
-            }
+            if (delta > 0 && y > 80) document.body.classList.add('d2-nav-hidden');
+            else if (delta < 0) document.body.classList.remove('d2-nav-hidden');
             state.lastScrollY = y;
         }
-        function onScrollEvent(ev) {
-            markScrolling();
-            evaluate(ev);
-        }
+        function onScrollEvent(ev) { markScrolling(); evaluate(ev); }
         function onGestureEvent(ev) {
             markScrolling();
             if (pendingRaf) return;
             pendingRaf = true;
-            var savedEv = ev;
-            if (typeof window.requestAnimationFrame === 'function') {
-                window.requestAnimationFrame(function () { evaluate(savedEv); });
-            } else {
-                window.setTimeout(function () { evaluate(savedEv); }, 16);
-            }
+            var saved = ev;
+            if (typeof window.requestAnimationFrame === 'function') window.requestAnimationFrame(function () { evaluate(saved); });
+            else window.setTimeout(function () { evaluate(saved); }, 16);
         }
         window.addEventListener('scroll', onScrollEvent, { passive: true });
         document.addEventListener('scroll', onScrollEvent, { passive: true, capture: true });
@@ -409,25 +343,19 @@
     /* --- Cleanup Any Stale Cached v9 .p5-* Nodes --- */
     function purgeStaleP5Artifacts() {
         var stale = document.querySelectorAll('#p5-mobile-nav, #p5-left-rail, #p5-topbar-center, #p5-hero-home, #p5-hero-lib, .p5-cw-mascot, .p5-card-badges, .p5-ep-hover-preview, .p5-lib-numeral, .p5-lib-icon-badge');
-        for (var i = 0; i < stale.length; i++) {
-            if (stale[i].parentNode) stale[i].parentNode.removeChild(stale[i]);
-        }
+        for (var i = 0; i < stale.length; i++) if (stale[i].parentNode) stale[i].parentNode.removeChild(stale[i]);
     }
 
-    /* --- Decorate Sidebar Drawer (Subway Header + Hide Native Triangle + P5R Icons) --- */
+    /* --- Sidebar Drawer Enhancement --- */
     function enhanceDrawerBrand() {
         var drawers = document.querySelectorAll('.mainDrawer, .MuiDrawer-paper');
         for (var i = 0; i < drawers.length; i++) {
             var d = drawers[i];
             if (!d.querySelector('.d2-drawer-brand')) {
-                var hdr = document.createElement('div');
-                hdr.className = 'd2-drawer-brand';
-                hdr.innerHTML =
-                    '<img src="' + escapeHtml(LOGO_URL) + '" alt="DOUBLE2" />' +
-                    '<div class="d2-drawer-brand-text"><span class="d2-drawer-wordmark">DOUBLE2</span><span class="d2-drawer-line-tag">LINE 02 &middot; STREAMING</span></div>';
+                var hdr = document.createElement('div'); hdr.className = 'd2-drawer-brand';
+                hdr.innerHTML = '<img src="' + escapeHtml(LOGO_URL) + '" alt="DOUBLE2" /><div class="d2-drawer-brand-text"><span class="d2-drawer-wordmark">DOUBLE2</span><span class="d2-drawer-line-tag">LINE 02 &middot; STREAMING</span></div>';
                 d.insertBefore(hdr, d.firstChild);
             }
-            /* Hide Jellyfin's duplicate native triangle server header block */
             var items = d.querySelectorAll('a, .MuiListItemButton-root, .MuiBox-root');
             for (var j = 0; j < items.length; j++) {
                 var el = items[j];
@@ -438,17 +366,12 @@
                     el.classList.add('d2-hide-native-brand');
                 }
             }
-            /* Inject distinct P5R library icons (Shows != TV!) */
             var btns = d.querySelectorAll('.MuiListItemButton-root');
             for (var k = 0; k < btns.length; k++) {
-                var btn = btns[k];
-                var iconWrap = btn.querySelector('.MuiListItemIcon-root');
+                var btn = btns[k], iconWrap = btn.querySelector('.MuiListItemIcon-root');
                 if (!iconWrap || iconWrap.getAttribute('data-d2-icon') === '1') continue;
                 var label = ((btn.querySelector('.MuiListItemText-primary') || btn).textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-                if (LIB_ICONS[label]) {
-                    iconWrap.innerHTML = LIB_ICONS[label];
-                    iconWrap.setAttribute('data-d2-icon', '1');
-                }
+                if (LIB_ICONS[label]) { iconWrap.innerHTML = LIB_ICONS[label]; iconWrap.setAttribute('data-d2-icon', '1'); }
             }
         }
     }
@@ -456,10 +379,7 @@
         var login = document.querySelector('#loginPage:not(.hide)');
         if (!login || login.querySelector('.d2-login-logo')) return;
         var box = login.querySelector('.padded-left.padded-right.padded-bottom-page') || login;
-        var img = document.createElement('img');
-        img.className = 'd2-login-logo';
-        img.src = LOGO_URL;
-        img.alt = 'DOUBLE2';
+        var img = document.createElement('img'); img.className = 'd2-login-logo'; img.src = LOGO_URL; img.alt = 'DOUBLE2';
         box.insertBefore(img, box.firstChild);
     }
 
@@ -489,9 +409,7 @@
         }).then(function (res) {
             var items = (res && res.Items) ? res.Items : [];
             state.catalog = items.filter(function (it) { return it && it.Id; }).map(function (it) {
-                var romaji = extractRomajiFromPath(it.Path);
-                var genres = it.Genres || [];
-                var isAnimeFlag = false;
+                var romaji = extractRomajiFromPath(it.Path), genres = it.Genres || [], isAnimeFlag = false;
                 for (var g = 0; g < genres.length; g++) {
                     var gl = String(genres[g] || '').toLowerCase();
                     if (gl.indexOf('anime') !== -1 || gl.indexOf('animation') !== -1) { isAnimeFlag = true; break; }
@@ -502,9 +420,7 @@
                     year: it.ProductionYear ? String(it.ProductionYear) : '',
                     rating: (typeof it.CommunityRating === 'number' && it.CommunityRating > 0) ? it.CommunityRating.toFixed(1) : '',
                     ratingNum: (typeof it.CommunityRating === 'number') ? it.CommunityRating : 0,
-                    posterUrl: buildPosterUrl(it),
-                    played: !!(it.UserData && it.UserData.Played),
-                    isAnime: isAnimeFlag,
+                    posterUrl: buildPosterUrl(it), played: !!(it.UserData && it.UserData.Played), isAnime: isAnimeFlag,
                     keys: [normKey(romaji), normKey(it.Name), normKey(kanaToRomaji(it.Name)), normKey(it.OriginalTitle), normKey(kanaToRomaji(it.OriginalTitle))]
                 };
             });
@@ -544,7 +460,7 @@
     function playItem(itemId, opts) {
         if (!itemId) return;
         var meta = opts || {};
-        if (!meta.fromVideo) closeQuickView(true);
+        if (!meta.fromVideo) closeQuickView();
         var itemType = meta.type || 'Episode';
         var posTicks = (typeof meta.positionTicks === 'number' && meta.positionTicks > 0) ? meta.positionTicks : 0;
         try {
@@ -567,7 +483,7 @@
             window.setTimeout(function () { if (btn.parentNode) btn.parentNode.removeChild(btn); }, 80);
             return;
         }
-        window.location.hash = '#/details?id=' + encodeURIComponent(itemId);
+        navigateToDetails(itemId);
     }
     function toggleFavorite(targetId, curFav, btnEl, onDone) {
         if (!isApiReady() || !targetId || typeof window.ApiClient.updateFavoriteStatus !== 'function') return;
@@ -578,7 +494,7 @@
         }).catch(function () { /* ignore */ });
     }
 
-    /* --- 8+2 Scenario Drag-and-Drop Morgana Mascot (Desktop Top / Mobile Bottom!) --- */
+    /* --- Drag-and-Drop Morgana Mascot + Logical Spy Grappling-Hook Return! --- */
     function buildMascotSvg() {
         return (
             '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
@@ -596,19 +512,33 @@
         );
     }
     var PET_LINES = ['Looking cool, Jaden!', 'Whoa! Not the ears!', 'Meow! Pick something good!', 'One ep? Never just one.'];
+    function removeGrappleSvg() {
+        if (state.mascotGrappleRaf) { window.cancelAnimationFrame(state.mascotGrappleRaf); state.mascotGrappleRaf = 0; }
+        var old = document.getElementById('d2-grapple-svg');
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+    }
     function getActiveMascotTrack() {
         if (!isDesktopWidth()) return document.getElementById('d2-mobile-mascot-track') || document.getElementById('d2-mascot-track');
         return document.getElementById('d2-mascot-track') || document.getElementById('d2-mobile-mascot-track');
+    }
+    function redockMascot(mascotBtn, targetPct) {
+        removeGrappleSvg();
+        var track = getActiveMascotTrack();
+        mascotBtn.classList.remove('is-floating', 'is-returning');
+        mascotBtn.style.top = '';
+        mascotBtn.style.right = '';
+        mascotBtn.style.bottom = '0px';
+        mascotBtn.style.transform = '';
+        if (track && mascotBtn.parentNode !== track) track.appendChild(mascotBtn);
+        state.mascotPos = targetPct;
+        mascotBtn.style.left = targetPct + '%';
+        state.mascotReturning = false;
     }
     function syncMascotHost() {
         var m = document.getElementById('d2-mascot');
         if (!m || state.mascotDragging || state.mascotReturning) return;
         var track = getActiveMascotTrack();
-        if (track && m.parentNode !== track) {
-            track.appendChild(m);
-            m.style.top = '';
-            m.style.left = state.mascotPos + '%';
-        }
+        if (track && m.parentNode !== track) redockMascot(m, state.mascotPos);
     }
     function showMascotBubble(text, sfx, ms) {
         var m = document.getElementById('d2-mascot'), b = document.getElementById('d2-mascot-bubble'), s = document.getElementById('d2-mascot-sfx');
@@ -640,7 +570,7 @@
         else if (scenario === 'night-owl') showMascotBubble("Aren't you tired? ...Okay, one more ep.", '☽', 3200);
         else if (scenario === 'popcorn-watch') showMascotBubble(o.bubble || 'Good pick!', 'POP', 2000);
         else if (scenario === 'dragged') showMascotBubble('Hey! Put me down!', '!!', 0);
-        else if (scenario === 'returning') showMascotBubble('Heading back!', '!', 1600);
+        else if (scenario === 'returning') showMascotBubble(o.bubble || 'Grappling hook!', o.sfx || 'SHING!', 0);
         if (o.durationMs > 0) {
             state.mascotLocked = true;
             if (state.mascotReturnTimer) window.clearTimeout(state.mascotReturnTimer);
@@ -654,10 +584,116 @@
             if (!state.modalEl && !state.mascotLocked && !state.mascotDragging && !state.mascotReturning && state.mascotScenario === 'patrol') setMascotScenario('nap');
         }, 25000);
     }
+
+    /* Spy Grappling-Hook Swing Return (curved wire + golden hook claw!) */
+    function runGrappleReturn(mascotBtn, dropX, dropY, targetX, targetY, targetPct, useGrapple, token) {
+        var mSize = isDesktopWidth() ? 28 : 32;
+        var half = mSize / 2;
+        var endX = targetX + half;
+        var endY = targetY + mSize - 4;
+
+        mascotBtn.classList.remove('is-floating');
+        mascotBtn.classList.add('is-returning');
+        mascotBtn.classList.toggle('is-facing-left', targetX < dropX);
+
+        if (!useGrapple || isReducedMotion()) {
+            /* Short hop back onto the bar */
+            setMascotScenario('returning', { bubble: 'Hopping back!', sfx: 'HOP!' });
+            var hStart = performance.now(), hDur = 440;
+            function hopStep(now) {
+                if (token !== state.mascotDragToken) return;
+                var t = Math.min(1, (now - hStart) / hDur);
+                var ease = 1 - Math.pow(1 - t, 3);
+                var arc = -Math.sin(t * Math.PI) * 34;
+                mascotBtn.style.left = (dropX + (targetX - dropX) * ease) + 'px';
+                mascotBtn.style.top = (dropY + (targetY - dropY) * ease + arc) + 'px';
+                if (t < 1) { state.mascotGrappleRaf = window.requestAnimationFrame(hopStep); }
+                else { redockMascot(mascotBtn, targetPct); setMascotScenario('patrol'); showMascotBubble('Made it back!', '✓', 1300); }
+            }
+            state.mascotGrappleRaf = window.requestAnimationFrame(hopStep);
+            return;
+        }
+
+        /* Far away: Aim -> Fire Spy Grappling Wire -> Zip-Line Swing! */
+        setMascotScenario('returning', { bubble: 'Grappling hook!', sfx: 'SHING!' });
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.id = 'd2-grapple-svg';
+        svg.setAttribute('aria-hidden', 'true');
+
+        var wireGlow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        wireGlow.setAttribute('stroke', '#dc1428'); wireGlow.setAttribute('stroke-width', '4');
+        wireGlow.setAttribute('stroke-opacity', '0.45'); wireGlow.setAttribute('stroke-linecap', 'round');
+
+        var wire = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        wire.setAttribute('stroke', '#f5f6fa'); wire.setAttribute('stroke-width', '2');
+        wire.setAttribute('stroke-linecap', 'round'); wire.setAttribute('stroke-dasharray', '6 2');
+
+        var hook = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        hook.setAttribute('r', '5'); hook.setAttribute('fill', '#f5c518'); hook.setAttribute('stroke', '#090a0f'); hook.setAttribute('stroke-width', '1.5');
+
+        var spark = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        spark.setAttribute('cx', endX); spark.setAttribute('cy', endY); spark.setAttribute('r', '0');
+        spark.setAttribute('fill', 'none'); spark.setAttribute('stroke', '#f5c518'); spark.setAttribute('stroke-width', '2.5');
+        spark.setAttribute('opacity', '0');
+
+        svg.appendChild(wireGlow); svg.appendChild(wire); svg.appendChild(hook); svg.appendChild(spark);
+        document.body.appendChild(svg);
+
+        var sx0 = dropX + half, sy0 = dropY + half;
+        var ctrlX = (dropX + targetX) / 2 + (dropX < targetX ? -40 : 40);
+        var ctrlY = Math.max(dropY, targetY) + 46;
+
+        function setLine(x1, y1, x2, y2) {
+            wireGlow.setAttribute('x1', x1); wireGlow.setAttribute('y1', y1); wireGlow.setAttribute('x2', x2); wireGlow.setAttribute('y2', y2);
+            wire.setAttribute('x1', x1); wire.setAttribute('y1', y1); wire.setAttribute('x2', x2); wire.setAttribute('y2', y2);
+            hook.setAttribute('cx', x2); hook.setAttribute('cy', y2);
+        }
+        setLine(sx0, sy0, sx0, sy0);
+
+        /* Phase 1: Shoot wire out (240ms) -> Phase 2: Reel in along swing arc (640ms) */
+        var fireStart = performance.now(), fireDur = 240;
+        function fireStep(now) {
+            if (token !== state.mascotDragToken) return;
+            var t = Math.min(1, (now - fireStart) / fireDur);
+            var hx = sx0 + (endX - sx0) * t;
+            var hy = sy0 + (endY - sy0) * t;
+            setLine(sx0, sy0, hx, hy);
+            if (t < 1) { state.mascotGrappleRaf = window.requestAnimationFrame(fireStep); return; }
+
+            /* Anchor spark burst! */
+            spark.setAttribute('r', '14'); spark.setAttribute('opacity', '1');
+            showMascotBubble('Reeling in!', 'ZIP!', 0);
+            var zipStart = performance.now(), zipDur = 640;
+            function zipStep(zNow) {
+                if (token !== state.mascotDragToken) return;
+                var zt = Math.min(1, (zNow - zipStart) / zipDur);
+                var ze = zt < 0.5 ? 2 * zt * zt : 1 - Math.pow(-2 * zt + 2, 2) / 2;
+                var inv = 1 - ze;
+                var cx = inv * inv * dropX + 2 * inv * ze * ctrlX + ze * ze * targetX;
+                var cy = inv * inv * dropY + 2 * inv * ze * ctrlY + ze * ze * targetY;
+                mascotBtn.style.left = cx + 'px';
+                mascotBtn.style.top = cy + 'px';
+                var tilt = Math.sin(zt * Math.PI) * (dropX < targetX ? -22 : 22);
+                mascotBtn.style.transform = 'rotate(' + tilt + 'deg)';
+                setLine(cx + half, cy + half, endX, endY);
+                spark.setAttribute('r', String(14 + zt * 16));
+                spark.setAttribute('opacity', String(Math.max(0, 1 - zt * 2.2)));
+                if (zt < 1) { state.mascotGrappleRaf = window.requestAnimationFrame(zipStep); }
+                else { redockMascot(mascotBtn, targetPct); setMascotScenario('patrol'); showMascotBubble('Looking cool!', '★', 1600); }
+            }
+            state.mascotGrappleRaf = window.requestAnimationFrame(zipStep);
+        }
+        window.setTimeout(function () {
+            if (token === state.mascotDragToken) state.mascotGrappleRaf = window.requestAnimationFrame(fireStep);
+        }, 160);
+    }
+
     function wireMascotDrag(mascotBtn) {
         var dragging = false, moved = false, startX = 0, startY = 0, curX = 0, curY = 0;
         mascotBtn.addEventListener('pointerdown', function (ev) {
-            if (state.mascotReturning) return;
+            state.mascotDragToken++;
+            removeGrappleSvg();
+            state.mascotReturning = false;
             dragging = true; moved = false;
             startX = ev.clientX; startY = ev.clientY;
             var rect = mascotBtn.getBoundingClientRect();
@@ -682,6 +718,8 @@
             var ny = Math.max(8, Math.min(window.innerHeight - 38, curY + dy));
             mascotBtn.style.left = nx + 'px';
             mascotBtn.style.top = ny + 'px';
+            mascotBtn.style.bottom = 'auto';
+            mascotBtn.style.transform = '';
             mascotBtn.classList.toggle('bubble-left', nx > window.innerWidth * 0.58);
         });
         mascotBtn.addEventListener('pointerup', function () {
@@ -696,33 +734,18 @@
             state.mascotDragging = false;
             state.mascotReturning = true;
             document.body.classList.remove('d2-nav-hidden');
-            setMascotScenario('returning');
 
+            var token = ++state.mascotDragToken;
             var dropRect = mascotBtn.getBoundingClientRect();
-            window.setTimeout(function () {
-                var track = getActiveMascotTrack();
-                if (!track) { state.mascotReturning = false; return; }
-                var tr = track.getBoundingClientRect();
-                var mSize = isDesktopWidth() ? 28 : 32;
-                var targetPct = 24 + Math.round(Math.random() * 52);
-                var targetX = tr.left + (tr.width * targetPct / 100);
-                var targetY = tr.top + tr.height - mSize;
-                mascotBtn.classList.remove('is-floating');
-                mascotBtn.classList.add('is-returning');
-                mascotBtn.classList.toggle('is-facing-left', targetX < dropRect.left);
-                mascotBtn.style.left = targetX + 'px';
-                mascotBtn.style.top = targetY + 'px';
-                window.setTimeout(function () {
-                    mascotBtn.classList.remove('is-returning');
-                    mascotBtn.style.top = '';
-                    track.appendChild(mascotBtn);
-                    state.mascotPos = targetPct;
-                    mascotBtn.style.left = targetPct + '%';
-                    state.mascotReturning = false;
-                    setMascotScenario('patrol');
-                    showMascotBubble('Made it back!', '✓', 1400);
-                }, 880);
-            }, 340);
+            var track = getActiveMascotTrack();
+            if (!track) { redockMascot(mascotBtn, 32); return; }
+            var tr = track.getBoundingClientRect();
+            var mSize = isDesktopWidth() ? 28 : 32;
+            var targetPct = 18 + Math.round(Math.random() * 64);
+            var targetX = tr.left + (tr.width * targetPct / 100);
+            var targetY = tr.top + tr.height - mSize;
+            var dist = Math.sqrt(Math.pow(dropRect.left - targetX, 2) + Math.pow(dropRect.top - targetY, 2));
+            runGrappleReturn(mascotBtn, dropRect.left, dropRect.top, targetX, targetY, targetPct, dist >= 140, token);
         });
     }
     function startMascotLoop() {
@@ -731,7 +754,7 @@
             var m = document.getElementById('d2-mascot');
             if (!m || document.hidden || isReducedMotion() || state.mascotDragging || state.mascotReturning) return;
             if (state.mascotScenario !== 'patrol' || state.mascotLocked) return;
-            var next = 8 + Math.round(Math.random() * 78);
+            var next = isDesktopWidth() ? (3 + Math.round(Math.random() * 90)) : (4 + Math.round(Math.random() * 86));
             m.classList.toggle('is-facing-left', next < state.mascotPos);
             m.classList.toggle('bubble-left', next > 55);
             m.classList.add('is-moving');
@@ -763,19 +786,17 @@
         if (state.mascotScenario === 'search-peek') setMascotScenario('patrol');
     }
 
-    /* --- Wildcard Tarot Lucky Reveal Overlay (from v9) --- */
-    function closeLuckyPackOverlay(fromPop) {
+    /* --- Wildcard Tarot Lucky Reveal Overlay --- */
+    function closeLuckyPackOverlay() {
         state.luckyPackToken++;
         var ov = document.getElementById('d2-lucky-pack-overlay');
         if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
-        var wasOpen = state.luckyPackOpen;
         state.luckyPackOpen = false;
-        if (wasOpen && !fromPop) popOverlayHistory();
     }
     function pickLuckyAndOpen(overrideFilter) {
         if (!isApiReady()) return;
         if (overrideFilter) state.luckyFilter = overrideFilter;
-        setMascotScenario('lucky-hype', { pos: 78, durationMs: 2000 });
+        setMascotScenario('lucky-hype', { pos: 82, durationMs: 2000 });
         ensureSearchCatalog().then(function (list) {
             if (!list || !list.length) return;
             var scoped = list.filter(function (x) {
@@ -792,34 +813,20 @@
             if (state.luckyHistory.length > 6) state.luckyHistory.shift();
 
             var token = ++state.luckyPackToken;
-            var hadModal = !!state.modalEl;
-            if (hadModal) closeQuickView(true);
-            var oldPack = document.getElementById('d2-lucky-pack-overlay');
-            if (oldPack && oldPack.parentNode) oldPack.parentNode.removeChild(oldPack);
+            if (state.modalEl) closeQuickView();
+            closeLuckyPackOverlay();
 
             if (isReducedMotion()) {
                 openQuickView(pick.id, pick.type, [{ id: pick.id, type: pick.type, title: pick.title, posterUrl: pick.posterUrl }], 0, true);
                 return;
             }
-            var ov = document.createElement('div');
-            ov.id = 'd2-lucky-pack-overlay';
-            ov.innerHTML =
-                '<div class="d2-pack-rays" aria-hidden="true"></div>' +
-                '<div class="d2-pack-card"><div class="d2-pack-label">WILDCARD</div><div class="d2-pack-status">DRAWING FATE...</div></div>';
+            var ov = document.createElement('div'); ov.id = 'd2-lucky-pack-overlay';
+            ov.innerHTML = '<div class="d2-pack-rays" aria-hidden="true"></div><div class="d2-pack-card"><div class="d2-pack-label">WILDCARD</div><div class="d2-pack-status">DRAWING FATE...</div></div>';
             document.body.appendChild(ov);
-            if (!state.luckyPackOpen && !hadModal) pushOverlayHistory();
             state.luckyPackOpen = true;
-            ov.addEventListener('click', function (ev) { if (ev.target === ov) closeLuckyPackOverlay(false); });
+            ov.addEventListener('click', function (ev) { if (ev.target === ov) closeLuckyPackOverlay(); });
 
-            var preload = new Promise(function (resolve) {
-                var img = new Image();
-                var done = false;
-                function fin() { if (!done) { done = true; resolve(); } }
-                img.onload = fin; img.onerror = fin;
-                if (pick.posterUrl) img.src = pick.posterUrl; else fin();
-                window.setTimeout(fin, 1600);
-            });
-            Promise.all([new Promise(function (r) { window.setTimeout(r, 780); }), preload]).then(function () {
+            Promise.all([new Promise(function (r) { window.setTimeout(r, 760); }), fetchModalData(pick.id, pick.type)]).then(function () {
                 if (state.luckyPackToken !== token || !document.body.contains(ov)) return;
                 var st = ov.querySelector('.d2-pack-status'); if (st) st.textContent = 'REVEALED!';
                 ov.classList.add('is-ripping');
@@ -829,13 +836,13 @@
                     state.luckyPackOpen = false;
                     var deck = pool.slice(0, DECK_MAX);
                     if (deck.indexOf(pick) === -1) deck[0] = pick;
-                    openQuickView(pick.id, pick.type, deck.map(function (d) { return { id: d.id, type: d.type, title: d.title, posterUrl: d.posterUrl }; }), deck.indexOf(pick), true, true);
-                }, 380);
+                    openQuickView(pick.id, pick.type, deck.map(function (d) { return { id: d.id, type: d.type, title: d.title, posterUrl: d.posterUrl }; }), deck.indexOf(pick), true);
+                }, 360);
             });
         });
     }
 
-    /* --- Compact Dynamic Island with Categories Dropdown Toggle --- */
+    /* --- Compact Dynamic Island --- */
     function renderDropdownRows(results, label) {
         if (!results || !results.length) return '<div class="d2-search-empty">No Romaji matches found.</div>';
         return '<div class="d2-dd-label">' + escapeHtml(label) + '</div>' + results.map(function (r) {
@@ -847,17 +854,12 @@
     function populateCatDropdown(catEl) {
         ensureViews().then(function () {
             var curLib = getCurrentLibraryId();
-            var html = state.viewsOrder.map(function (lib, idx) {
+            catEl.innerHTML = state.viewsOrder.map(function (lib, idx) {
                 var act = curLib === lib.id ? ' is-active' : '';
                 return '<button type="button" class="d2-cat-opt' + act + '" data-cat-hash="' + escapeHtml(getLibraryHash(lib)) + '"><span class="d2-cat-opt-left"><span class="d2-cat-opt-num">' + (ROMAN[idx] || idx + 1) + '</span><span>' + escapeHtml(lib.name) + '</span></span></button>';
-            }).join('') +
-                '<button type="button" class="d2-cat-opt" data-cat-hash="#/home?tab=1"><span class="d2-cat-opt-left"><span class="d2-cat-opt-num">★</span><span>Favorites</span></span></button>';
-            catEl.innerHTML = html;
+            }).join('') + '<button type="button" class="d2-cat-opt" data-cat-hash="#/home?tab=1"><span class="d2-cat-opt-left"><span class="d2-cat-opt-num">★</span><span>Favorites</span></span></button>';
             catEl.querySelectorAll('.d2-cat-opt').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    closeCatDropdown(); closeQuickView(true);
-                    window.location.hash = btn.getAttribute('data-cat-hash');
-                });
+                btn.addEventListener('click', function () { closeCatDropdown(); closeQuickView(); window.location.hash = btn.getAttribute('data-cat-hash'); });
             });
         });
     }
@@ -866,12 +868,10 @@
         document.body.classList.toggle('d2-shell-active', active);
         var shell = document.getElementById('d2-island-shell'), brand = document.querySelector('.d2-brand-btn');
         if (!active) { if (shell) shell.style.display = 'none'; if (brand) brand.style.display = 'none'; return; }
-        if (shell) shell.style.display = '';
-        if (brand) brand.style.display = '';
+        if (shell) shell.style.display = ''; if (brand) brand.style.display = '';
 
         if (!brand) {
-            brand = document.createElement('button');
-            brand.type = 'button'; brand.className = 'd2-brand-btn';
+            brand = document.createElement('button'); brand.type = 'button'; brand.className = 'd2-brand-btn';
             brand.title = 'DOUBLE2 Home'; brand.setAttribute('aria-label', 'DOUBLE2 Home');
             brand.innerHTML = '<img src="' + escapeHtml(LOGO_URL) + '" alt="DOUBLE2" />';
             brand.addEventListener('click', function () { window.location.hash = '#/home'; });
@@ -892,15 +892,14 @@
             document.body.appendChild(shell);
 
             var island = shell.querySelector('#d2-island'), catBtn = shell.querySelector('#d2-cat-toggle'), catDD = shell.querySelector('#d2-cat-dropdown');
-            shell.querySelector('[data-d2-nav="home"]').addEventListener('click', function () { closeCatDropdown(); closeSearchDropdown(); closeQuickView(true); window.location.hash = '#/home'; });
+            shell.querySelector('[data-d2-nav="home"]').addEventListener('click', function () { closeCatDropdown(); closeSearchDropdown(); closeQuickView(); window.location.hash = '#/home'; });
             catBtn.addEventListener('click', function (ev) {
                 ev.stopPropagation(); closeSearchDropdown();
-                var open = catDD.classList.toggle('is-open');
-                island.classList.toggle('is-cat-open', open);
+                var open = catDD.classList.toggle('is-open'); island.classList.toggle('is-cat-open', open);
                 if (open) populateCatDropdown(catDD);
             });
             var luckyBtn = shell.querySelector('.d2-lucky-btn');
-            luckyBtn.addEventListener('mouseenter', function () { if (!state.mascotLocked && !state.mascotDragging) setMascotScenario('lucky-hype', { pos: 82, durationMs: 1400, bubble: 'Feeling lucky?' }); });
+            luckyBtn.addEventListener('mouseenter', function () { if (!state.mascotLocked && !state.mascotDragging) setMascotScenario('lucky-hype', { pos: 88, durationMs: 1400, bubble: 'Feeling lucky?' }); });
             luckyBtn.addEventListener('click', function () { pickLuckyAndOpen(); });
             wireMascotDrag(shell.querySelector('#d2-mascot'));
 
@@ -928,8 +927,7 @@
             }
             function runSearch() {
                 if (document.activeElement !== input) return;
-                var val = (input.value || '').trim();
-                clearBtn.classList.toggle('is-visible', !!val);
+                var val = (input.value || '').trim(); clearBtn.classList.toggle('is-visible', !!val);
                 if (!val) { renderRecs(); return; }
                 searchRomaji(val).then(function (res) {
                     if (document.activeElement !== input || (input.value || '').trim() !== val) return;
@@ -950,7 +948,14 @@
             });
             clearBtn.addEventListener('click', function () { input.value = ''; clearBtn.classList.remove('is-visible'); renderRecs(); input.focus(); });
             document.addEventListener('click', function (ev) { if (!island.contains(ev.target)) { closeCatDropdown(); if (dd.classList.contains('is-open')) closeSearchDropdown(); } });
-            document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !state.modalEl) { closeCatDropdown(); if (dd.classList.contains('is-open') || document.activeElement === input) closeSearchDropdown(); } }, true);
+            document.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Escape') {
+                    if (state.luckyPackOpen) closeLuckyPackOverlay();
+                    else if (state.osdDrawerOpen) closeOsdEpisodeDrawer();
+                    else if (state.modalEl) closeQuickView();
+                    else { closeCatDropdown(); if (dd.classList.contains('is-open') || document.activeElement === input) closeSearchDropdown(); }
+                }
+            }, true);
             startMascotLoop();
         }
         if (!state.shortcutsBound) {
@@ -968,13 +973,10 @@
         if (catTgl) catTgl.classList.toggle('is-active', !!getCurrentLibraryId());
     }
 
-    /* --- Subway Platform Screen Gate Hero (Bigger + Swipeable!) --- */
+    /* --- Taller Subway Platform Screen Gate Hero (60fps Zero-Lag Train!) --- */
     function toSlide(item, mode, libName) {
-        var isEp = item.Type === 'Episode';
-        var title = isEp ? (item.SeriesName || item.Name || '') : (item.Name || '');
-        var ud = item.UserData || {};
-        var pos = typeof ud.PlaybackPositionTicks === 'number' ? ud.PlaybackPositionTicks : 0;
-        var pct = typeof ud.PlayedPercentage === 'number' ? Math.round(ud.PlayedPercentage) : 0;
+        var isEp = item.Type === 'Episode', title = isEp ? (item.SeriesName || item.Name || '') : (item.Name || ''), ud = item.UserData || {};
+        var pos = typeof ud.PlaybackPositionTicks === 'number' ? ud.PlaybackPositionTicks : 0, pct = typeof ud.PlayedPercentage === 'number' ? Math.round(ud.PlayedPercentage) : 0;
         var code = (typeof item.ParentIndexNumber === 'number' && typeof item.IndexNumber === 'number') ? ('S' + pad2(item.ParentIndexNumber) + ' E' + pad2(item.IndexNumber)) : (typeof item.IndexNumber === 'number' ? ('EP ' + pad2(item.IndexNumber)) : '');
         var bgInfo = buildBackdropInfo(item);
         return {
@@ -985,20 +987,15 @@
             playLabel: pos > 0 ? 'Resume' : (isEp ? 'Play Latest' : 'Play'),
             overview: item.Overview ? trimText(item.Overview, 170) : 'Open Quick View to pick a season or episode immediately.',
             rating: (typeof item.CommunityRating === 'number' && item.CommunityRating > 0) ? item.CommunityRating.toFixed(1) : '',
-            cert: item.OfficialRating ? trimText(item.OfficialRating, 10) : '',
-            year: item.ProductionYear ? String(item.ProductionYear) : '',
-            genres: (item.Genres || []).slice(0, 2),
-            backdropUrl: bgInfo.url,
-            posterUrl: buildPosterUrl(item) || (item.SeriesId ? getApiUrl('Items/' + item.SeriesId + '/Images/Primary', { maxWidth: 960, quality: 86 }) : ''),
-            isPosterFallback: bgInfo.isFallback,
-            logoUrl: buildLogoUrl(item)
+            cert: item.OfficialRating ? trimText(item.OfficialRating, 10) : '', year: item.ProductionYear ? String(item.ProductionYear) : '', genres: (item.Genres || []).slice(0, 2),
+            backdropUrl: bgInfo.url, posterUrl: buildPosterUrl(item) || (item.SeriesId ? getApiUrl('Items/' + item.SeriesId + '/Images/Primary', { maxWidth: 960, quality: 86 }) : ''),
+            isPosterFallback: bgInfo.isFallback, logoUrl: buildLogoUrl(item)
         };
     }
     function fetchHomeSlides() {
         var fields = 'Overview,Genres,CommunityRating,OfficialRating,ProductionYear,RunTimeTicks,UserData,SeriesName,SeriesId,SeriesPrimaryImageTag,ParentIndexNumber,IndexNumber,ImageTags,BackdropImageTags,ParentBackdropImageTags,ParentBackdropItemId,ParentLogoItemId,ParentLogoImageTag,Path';
         return getJSON('Users/' + getUserId() + '/Items/Latest', { Limit: 16, Fields: fields }).then(function (res) {
-            var items = Array.isArray(res) ? res : ((res && res.Items) ? res.Items : []);
-            var seen = {}, withBg = [], fb = [];
+            var items = Array.isArray(res) ? res : ((res && res.Items) ? res.Items : []), seen = {}, withBg = [], fb = [];
             for (var i = 0; i < items.length; i++) {
                 var it = items[i]; if (!it || (it.Type !== 'Episode' && it.Type !== 'Series' && it.Type !== 'Movie')) continue;
                 var k = it.SeriesId || it.Id; if (seen[k]) continue; seen[k] = true;
@@ -1011,8 +1008,7 @@
     function fetchLibSlides(lib) {
         var fields = 'Overview,Genres,CommunityRating,OfficialRating,ProductionYear,UserData,SeriesName,SeriesId,SeriesPrimaryImageTag,ParentIndexNumber,IndexNumber,ImageTags,BackdropImageTags,ParentBackdropImageTags,ParentBackdropItemId,ParentLogoItemId,ParentLogoImageTag,Path';
         return getJSON('Users/' + getUserId() + '/Items', { ParentId: lib.id, IncludeItemTypes: isMovieLib(lib) ? 'Movie' : 'Episode', Recursive: true, SortBy: 'DateCreated,PremiereDate', SortOrder: 'Descending', Limit: 18, Fields: fields }).then(function (res) {
-            var items = (res && res.Items) ? res.Items : [];
-            var seen = {}, withBg = [], fb = [];
+            var items = (res && res.Items) ? res.Items : [], seen = {}, withBg = [], fb = [];
             for (var i = 0; i < items.length; i++) {
                 var it = items[i], k = it.SeriesId || it.Id; if (seen[k]) continue; seen[k] = true;
                 var sl = toSlide(it, isMovieLib(lib) ? 'movie' : 'tv', lib.name);
@@ -1045,10 +1041,7 @@
         var titleHtml = s.logoUrl ? '<img class="d2-hero-logo" src="' + escapeHtml(s.logoUrl) + '" alt="' + escapeHtml(s.title) + '" /><h1 class="d2-hero-title" style="display:none;">' + escapeHtml(s.title) + '</h1>' : '<h1 class="d2-hero-title">' + escapeHtml(s.title) + '</h1>';
         content.innerHTML =
             '<div class="d2-hero-badge"><span class="d2-hero-badge-dot"></span><span>' + escapeHtml(s.badge) + '</span></div>' +
-            titleHtml +
-            '<div class="d2-hero-meta">' + meta.join('') + '</div>' +
-            '<p class="d2-hero-ep-sub">' + escapeHtml(s.epSub) + '</p>' +
-            '<p class="d2-hero-overview">' + escapeHtml(s.overview) + '</p>' +
+            titleHtml + '<div class="d2-hero-meta">' + meta.join('') + '</div><p class="d2-hero-ep-sub">' + escapeHtml(s.epSub) + '</p><p class="d2-hero-overview">' + escapeHtml(s.overview) + '</p>' +
             '<div class="d2-hero-actions">' +
                 '<button type="button" class="d2-btn d2-btn-primary d2-h-play">' + ICONS.play + '<span>' + escapeHtml(s.playLabel) + '</span></button>' +
                 '<button type="button" class="d2-btn d2-btn-glass d2-h-info">' + ICONS.info + '<span>Quick View</span></button>' +
@@ -1075,8 +1068,8 @@
         if (stage) { stage.classList.remove('is-train-flashing'); void stage.offsetWidth; stage.classList.add('is-train-flashing'); }
         if (content) content.classList.add('is-swapping');
         try { window.dispatchEvent(new CustomEvent('d2:train-pass', { detail: { direction: dir } })); } catch (e) { /* ignore */ }
-        window.setTimeout(function () { renderHeroContent(target); if (content) content.classList.remove('is-swapping'); }, 520);
-        window.setTimeout(function () { if (stage) stage.classList.remove('is-train-flashing'); if (train) train.classList.remove('is-passing-right', 'is-passing-left'); state.heroTransitioning = false; }, 1420);
+        window.setTimeout(function () { renderHeroContent(target); if (content) content.classList.remove('is-swapping'); }, 460);
+        window.setTimeout(function () { if (stage) stage.classList.remove('is-train-flashing'); if (train) train.classList.remove('is-passing-right', 'is-passing-left'); state.heroTransitioning = false; }, 1240);
     }
     function removeHero() { stopHeroTimer(); document.querySelectorAll('.d2-hero-gate').forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); }); state.heroEl = null; state.slides = []; }
     function mountHeroGate(id, targetEl, slides, libTitle) {
@@ -1086,31 +1079,18 @@
         var bgsHtml = slides.map(function (sl, i) { return '<div class="d2-hero-slide-bg' + (i === 0 ? ' is-active' : '') + (sl.isPosterFallback ? ' is-poster-fallback' : '') + '"' + (sl.backdropUrl ? (' style="background-image:url(\'' + sl.backdropUrl.replace(/'/g, '%27') + '\')"') : '') + '></div>'; }).join('');
         var dotsHtml = slides.length > 1 ? '<div class="d2-hero-dots">' + slides.map(function (_, i) { return '<button type="button" class="d2-hero-dot' + (i === 0 ? ' is-active' : '') + '" data-didx="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>'; }).join('') + '</div>' : '';
         hero.innerHTML =
-            '<div class="d2-gate-top-rail">' +
-                '<div class="d2-gate-top-left"><span class="d2-gate-line-badge">D2</span><span class="d2-gate-live-dot"></span><span class="d2-gate-station">TOKYO SUBWAY · ' + escapeHtml(libTitle ? libTitle.toUpperCase() : 'PLATFORM 02') + '</span></div>' +
-                '<div class="d2-gate-top-right">' + (slides.length > 1 ? '<span class="d2-gate-next-wrap">NEXT <strong class="d2-gate-next-title"></strong></span>' : '') + '<span class="d2-gate-counter">01 / ' + pad2(slides.length) + '</span></div>' +
-            '</div>' +
-            '<div class="d2-gate-stage">' +
-                '<div class="d2-tunnel-track" aria-hidden="true"><img class="d2-passing-train" src="' + escapeHtml(TRAIN_URL) + '" alt="" /></div>' +
-                '<div class="d2-gate-frame">' +
-                    '<div class="d2-gate-wing d2-gate-wing-left">' + (slides.length > 1 ? '<button type="button" class="d2-gate-nav-btn d2-hero-prev" aria-label="Previous">&#8249;</button>' : '') + '</div>' +
+            '<div class="d2-gate-top-rail"><div class="d2-gate-top-left"><span class="d2-gate-line-badge">D2</span><span class="d2-gate-live-dot"></span><span class="d2-gate-station">TOKYO SUBWAY · ' + escapeHtml(libTitle ? libTitle.toUpperCase() : 'PLATFORM 02') + '</span></div>' +
+                '<div class="d2-gate-top-right">' + (slides.length > 1 ? '<span class="d2-gate-next-wrap">NEXT <strong class="d2-gate-next-title"></strong></span>' : '') + '<span class="d2-gate-counter">01 / ' + pad2(slides.length) + '</span></div></div>' +
+            '<div class="d2-gate-stage"><div class="d2-tunnel-track" aria-hidden="true"><img class="d2-passing-train" src="' + escapeHtml(TRAIN_URL) + '" alt="" /></div>' +
+                '<div class="d2-gate-frame"><div class="d2-gate-wing d2-gate-wing-left">' + (slides.length > 1 ? '<button type="button" class="d2-gate-nav-btn d2-hero-prev" aria-label="Previous">&#8249;</button>' : '') + '</div>' +
                     '<div class="d2-digital-ad">' + bgsHtml + '<div class="d2-hero-scrim"></div><div class="d2-train-flash-layer" aria-hidden="true"><div class="d2-light-wash d2-light-wash-1"></div><div class="d2-light-wash d2-light-wash-2"></div></div><div class="d2-hero-content"></div>' + dotsHtml + '</div>' +
-                    '<div class="d2-gate-wing d2-gate-wing-right">' + (slides.length > 1 ? '<button type="button" class="d2-gate-nav-btn d2-hero-next" aria-label="Next">&#8250;</button>' : '') + '</div>' +
-                '</div>' +
-            '</div>' +
+                    '<div class="d2-gate-wing d2-gate-wing-right">' + (slides.length > 1 ? '<button type="button" class="d2-gate-nav-btn d2-hero-next" aria-label="Next">&#8250;</button>' : '') + '</div></div></div>' +
             '<div class="d2-gate-bottom-rail" aria-hidden="true"></div>';
-        targetEl.parentNode.insertBefore(hero, targetEl); state.heroEl = hero;
-        state.anchorEl = null; state.anchorRestTop = null;
+        targetEl.parentNode.insertBefore(hero, targetEl); state.heroEl = hero; state.anchorEl = null; state.anchorRestTop = null;
 
         hero.querySelectorAll('.d2-hero-slide-bg').forEach(function (bgDiv, idx) {
             var sl = slides[idx], fb = sl.posterUrl;
-            function applyFb() {
-                if (fb && bgDiv.getAttribute('data-fb') !== '1') {
-                    bgDiv.setAttribute('data-fb', '1');
-                    bgDiv.style.backgroundImage = 'url(\'' + fb.replace(/'/g, '%27') + '\')';
-                    bgDiv.classList.add('is-poster-fallback'); sl.backdropUrl = fb; sl.isPosterFallback = true;
-                }
-            }
+            function applyFb() { if (fb && bgDiv.getAttribute('data-fb') !== '1') { bgDiv.setAttribute('data-fb', '1'); bgDiv.style.backgroundImage = 'url(\'' + fb.replace(/'/g, '%27') + '\')'; bgDiv.classList.add('is-poster-fallback'); sl.backdropUrl = fb; sl.isPosterFallback = true; } }
             if (!sl.backdropUrl) { applyFb(); return; }
             var probe = new Image(); probe.onerror = applyFb; probe.src = sl.backdropUrl;
         });
@@ -1121,21 +1101,13 @@
         if (prev) prev.addEventListener('click', function (e) { e.stopPropagation(); triggerTrainSwap(state.activeIndex - 1, -1); });
         if (next) next.addEventListener('click', function (e) { e.stopPropagation(); triggerTrainSwap(state.activeIndex + 1, 1); });
 
-        var ad = hero.querySelector('.d2-digital-ad');
-        var swX0 = 0, swY0 = 0, swActive = false, swDidSwipe = false;
-        ad.addEventListener('touchstart', function (ev) {
-            if (!ev.touches || !ev.touches.length) return;
-            swActive = true; swDidSwipe = false;
-            swX0 = ev.touches[0].clientX; swY0 = ev.touches[0].clientY;
-        }, { passive: true });
+        var ad = hero.querySelector('.d2-digital-ad'), swX0 = 0, swY0 = 0, swActive = false, swDidSwipe = false;
+        ad.addEventListener('touchstart', function (ev) { if (!ev.touches || !ev.touches.length) return; swActive = true; swDidSwipe = false; swX0 = ev.touches[0].clientX; swY0 = ev.touches[0].clientY; }, { passive: true });
         ad.addEventListener('touchend', function (ev) {
-            if (!swActive || !ev.changedTouches || !ev.changedTouches.length) return;
-            swActive = false;
-            var dx = ev.changedTouches[0].clientX - swX0;
-            var dy = ev.changedTouches[0].clientY - swY0;
+            if (!swActive || !ev.changedTouches || !ev.changedTouches.length) return; swActive = false;
+            var dx = ev.changedTouches[0].clientX - swX0, dy = ev.changedTouches[0].clientY - swY0;
             if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4 && state.slides.length > 1) {
-                swDidSwipe = true;
-                triggerTrainSwap(state.activeIndex + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+                swDidSwipe = true; triggerTrainSwap(state.activeIndex + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
                 window.setTimeout(function () { swDidSwipe = false; }, 120);
             }
         }, { passive: true });
@@ -1149,19 +1121,19 @@
         renderHeroContent(0); startHeroTimer();
     }
 
-    /* --- Ransom-Note Titles, Dedupe, Ep-Focus Cards, Hover Preview & High-Contrast Badges --- */
+    /* --- Animated Ransom-Note Hover Wave Titles + Ep Hover Preview + Badges --- */
     function buildRansomHtml(text) {
         var idx = 0;
         var out = String(text || '').split(/\s+/).map(function (w) {
             var letters = '';
             for (var i = 0; i < w.length; i++) {
-                var ch = w.charAt(i), cls = 'd2-blk d2-t' + (idx % 8);
+                var ch = w.charAt(i), cls = 'd2-blk d2-t' + (idx % 8) + ' d2-d' + (idx % 12);
                 if (idx === 0) cls += ' d2-blk-acc'; else if (idx === 5 && /[A-Za-z]/.test(ch)) cls += ' d2-blk-inv';
                 letters += '<span class="' + cls + '">' + escapeHtml(ch) + '</span>'; idx++;
             }
             return '<span class="d2-blk-word">' + letters + '</span>';
         }).join('<span class="d2-blk-sp"> </span>');
-        return '<span class="d2-blk-wrap">' + out + '</span>';
+        return '<span class="d2-blk-wrap d2-blk-interactive">' + out + '</span>';
     }
     function enhanceTitles() {
         document.querySelectorAll('.homeSectionsContainer .section0 > .sectionTitle, .sectionTitleContainer .sectionTitle, .verticalSection:not(.section0) > .sectionTitle').forEach(function (el) {
@@ -1197,18 +1169,24 @@
         if (!card || !itemId || !isDesktopWidth() || card.getAttribute('data-d2-prev') === '1') return;
         var w = card.querySelector('.cardImageContainer'); if (!w) return;
         card.setAttribute('data-d2-prev', '1');
-        var prev = document.createElement('div');
-        prev.className = 'd2-ep-hover-preview';
-        prev.innerHTML = '<span class="d2-ep-preview-tag">EP PREVIEW</span>';
+        var epTitle = ((card.querySelector('.cardText-secondary') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+        var prev = document.createElement('div'); prev.className = 'd2-ep-hover-preview';
+        prev.innerHTML = '<div class="d2-ep-hover-scrim"><span class="d2-ep-preview-tag">EP PREVIEW</span>' + (epTitle ? '<span class="d2-ep-preview-sub">' + escapeHtml(trimText(epTitle, 38)) + '</span>' : '') + '</div>';
         w.appendChild(prev);
         var loaded = false;
         card.addEventListener('mouseenter', function () {
-            if (loaded) return;
-            loaded = true;
-            var url = getApiUrl('Items/' + itemId + '/Images/Primary', { maxWidth: 640, quality: 86 });
+            if (loaded) return; loaded = true;
+            var url = getApiUrl('Items/' + itemId + '/Images/Primary', { maxWidth: 720, quality: 88 });
             var pre = new Image();
             pre.onload = function () { prev.style.backgroundImage = 'url(\'' + url.replace(/'/g, '%27') + '\')'; prev.classList.add('is-loaded'); };
             pre.src = url;
+        });
+    }
+    function attachAllHorizontalPreviews() {
+        if (!isDesktopWidth()) return;
+        document.querySelectorAll('.backdropCard, .overflowBackdropCard').forEach(function (c) {
+            var cid = c.getAttribute('data-id') || '';
+            if (cid) attachEpisodeHoverPreview(c, cid);
         });
     }
     function enhanceHomeBadges() {
@@ -1231,11 +1209,10 @@
             var w = c.querySelector('.cardImageContainer');
             if (w && !w.querySelector('.d2-card-badges')) {
                 var b = document.createElement('div'); b.className = 'd2-card-badges';
-                b.innerHTML = '<span class="d2-status-pill is-resume">' + ICONS.pillPlay + '<span>RESUME</span></span>';
-                w.appendChild(b);
+                b.innerHTML = '<span class="d2-status-pill is-resume">' + ICONS.pillPlay + '<span>RESUME</span></span>'; w.appendChild(b);
             }
             var cid = c.getAttribute('data-id') || '';
-            if (cid && data.rm[cid]) attachEpisodeHoverPreview(c, cid);
+            if (cid) attachEpisodeHoverPreview(c, cid);
         });
         document.querySelectorAll('.homeSectionsContainer .verticalSection:not(.section0)').forEach(function (sec) {
             if ((((sec.querySelector('.sectionTitle') || {}).textContent) || '').toLowerCase().replace(/\s+/g, ' ').indexOf('next up') === -1) return;
@@ -1244,29 +1221,63 @@
                 var w = c.querySelector('.cardImageContainer'), cid = c.getAttribute('data-id') || '', it = data.nm[cid];
                 if (w && !w.querySelector('.d2-card-badges')) {
                     var b = document.createElement('div'); b.className = 'd2-card-badges';
-                    b.innerHTML = (it && isRecentIso(it.DateCreated))
-                        ? '<span class="d2-status-pill is-new">' + ICONS.pillSpark + '<span>NEW EP</span></span>'
-                        : '<span class="d2-status-pill is-next">' + ICONS.pillNext + '<span>NEXT</span></span>';
+                    b.innerHTML = (it && isRecentIso(it.DateCreated)) ? '<span class="d2-status-pill is-new">' + ICONS.pillSpark + '<span>NEW EP</span></span>' : '<span class="d2-status-pill is-next">' + ICONS.pillNext + '<span>NEXT</span></span>';
                     w.appendChild(b);
                 }
-                if (cid && it) attachEpisodeHoverPreview(c, cid);
+                if (cid) attachEpisodeHoverPreview(c, cid);
             });
         });
+        attachAllHorizontalPreviews();
     }
 
-    /* --- Bounded Swipeable Quick-View Modal (max 12 relevant shows + Lucky Filters!) --- */
-    function closeQuickView(fromPop) {
-        var had = !!state.modalEl;
+    /* --- Quick-View Modal: Adjacent Preloading + Full-Sheet Swipe + Railway Bumpers --- */
+    function closeQuickView() {
         if (state.modalEl && state.modalEl.parentNode) state.modalEl.parentNode.removeChild(state.modalEl);
-        state.modalEl = null; state.modalDeck = []; state.modalDeckIndex = -1; state.modalFromLucky = false;
+        state.modalEl = null; state.modalDeck = []; state.modalDeckIndex = -1; state.modalFromLucky = false; state.modalSuppressBackdrop = false;
         if (state.mascotScenario === 'popcorn-watch') setMascotScenario('patrol');
-        if (had && !fromPop) popOverlayHistory();
     }
     function pickDefaultSeasonId(seasons, nextUp) {
         if (!seasons || !seasons.length) return '';
         if (nextUp && nextUp.SeasonId) for (var i = 0; i < seasons.length; i++) if (seasons[i].Id === nextUp.SeasonId) return seasons[i].Id;
         for (var j = 0; j < seasons.length; j++) if (typeof seasons[j].IndexNumber === 'number' && seasons[j].IndexNumber >= 1) return seasons[j].Id;
         return seasons[0].Id;
+    }
+    function preloadUrls(urls) {
+        urls.forEach(function (u) { if (u) { var im = new Image(); im.src = u; } });
+    }
+    function fetchModalData(itemId, itemType) {
+        if (!itemId) return Promise.resolve(null);
+        var cached = state.modalItemCache[itemId];
+        if (cached && cached.data && (Date.now() - cached.at) < 180000) return Promise.resolve(cached.data);
+        if (cached && cached.promise) return cached.promise;
+        var uid = getUserId(), isMov = String(itemType || '').toLowerCase() === 'movie';
+        var pr = Promise.all([
+            getJSON('Users/' + uid + '/Items/' + itemId).catch(function () { return null; }),
+            isMov ? Promise.resolve(null) : getJSON('Shows/' + itemId + '/Seasons', { UserId: uid, Fields: 'ImageTags' }).catch(function () { return null; }),
+            isMov ? Promise.resolve(null) : getJSON('Shows/NextUp', { SeriesId: itemId, UserId: uid, Limit: 1 }).catch(function () { return null; })
+        ]).then(function (res) {
+            var item = res[0]; if (!item) return null;
+            var seasons = (res[1] && res[1].Items) || [], nextUp = (res[2] && res[2].Items && res[2].Items[0]) || null;
+            var activeSid = seasons.length ? pickDefaultSeasonId(seasons, nextUp) : '';
+            var bgInfo = buildBackdropInfo(item), posterUrl = buildPosterUrl(item), logoUrl = buildLogoUrl(item);
+            preloadUrls([bgInfo.url, posterUrl, logoUrl]);
+            var epPr = item.Type === 'Series'
+                ? getJSON('Shows/' + item.Id + '/Episodes', (activeSid ? { UserId: uid, Fields: 'Overview,UserData,RunTimeTicks,Path', SeasonId: activeSid } : { UserId: uid, Fields: 'Overview,UserData,RunTimeTicks,Path' })).catch(function () { return null; })
+                : Promise.resolve(null);
+            return epPr.then(function (epRes) {
+                var eps = (epRes && epRes.Items) || [];
+                var data = { item: item, seasons: seasons, nextUp: nextUp, activeSid: activeSid, episodes: eps };
+                state.modalItemCache[itemId] = { at: Date.now(), data: data };
+                return data;
+            });
+        }).catch(function () { delete state.modalItemCache[itemId]; return null; });
+        state.modalItemCache[itemId] = { at: Date.now(), promise: pr };
+        return pr;
+    }
+    function preloadModalIndex(idx) {
+        if (!state.modalDeck || !state.modalDeck.length) return;
+        var len = state.modalDeck.length, entry = state.modalDeck[((idx % len) + len) % len];
+        if (entry && entry.id) fetchModalData(entry.id, entry.type);
     }
     function paintModalEpisodes(listEl, eps, nextUpId) {
         if (!eps || !eps.length) { listEl.innerHTML = '<div class="d2-search-empty">No episodes found for this season.</div>'; return; }
@@ -1288,7 +1299,7 @@
             row.addEventListener('click', function (ev) { if (ev.target.closest('.d2-ep-info-btn')) return; playItem(row.getAttribute('data-ep-id'), { type: 'Episode', positionTicks: parseInt(row.getAttribute('data-pos') || '0', 10) }); });
         });
         listEl.querySelectorAll('.d2-ep-info-btn').forEach(function (btn) {
-            btn.addEventListener('click', function (ev) { ev.stopPropagation(); var id = btn.getAttribute('data-ep-page'); closeQuickView(true); window.location.hash = '#/details?id=' + encodeURIComponent(id) + '&p5ep=1'; });
+            btn.addEventListener('click', function (ev) { ev.stopPropagation(); var id = btn.getAttribute('data-ep-page'); closeQuickView(); navigateToDetails(id, '&p5ep=1'); });
         });
     }
     function updateDeckChrome() {
@@ -1309,79 +1320,78 @@
             if (pp) pp.style.opacity = '0'; if (np) np.style.opacity = '0';
         }
     }
+    function renderModalData(data, token) {
+        if (!state.modalEl || token !== state.modalReqToken) return;
+        var hero = state.modalEl.querySelector('.d2-qv-hero'), body = state.modalEl.querySelector('.d2-qv-body');
+        if (!data || !data.item) { if (body) body.innerHTML = '<div class="d2-search-empty" style="padding-top:96px;">Could not load details.</div>'; return; }
+        var item = data.item, seasons = data.seasons, nextUp = data.nextUp, nextUpId = nextUp ? nextUp.Id : '', activeSid = data.activeSid;
+        var bgInfo = buildBackdropInfo(item);
+        if (hero && bgInfo.url) {
+            hero.style.backgroundImage = 'url(\'' + bgInfo.url.replace(/'/g, '%27') + '\')';
+            hero.classList.toggle('is-poster-fallback', bgInfo.isFallback);
+            hero.innerHTML = bgInfo.isFallback ? ('<div class="d2-qv-poster-art" style="background-image:url(\'' + bgInfo.url.replace(/'/g, '%27') + '\')"></div>') : '';
+        }
+        var posterUrl = buildPosterUrl(item), logoUrl = buildLogoUrl(item), ud = item.UserData || {};
+        var playId = nextUp ? nextUp.Id : item.Id, playType = nextUp ? 'Episode' : item.Type;
+        var playTicks = (nextUp && nextUp.UserData && nextUp.UserData.PlaybackPositionTicks) || ud.PlaybackPositionTicks || 0;
+        var meta = [];
+        if (typeof item.CommunityRating === 'number' && item.CommunityRating > 0) meta.push('<span class="d2-meta-star">★ ' + item.CommunityRating.toFixed(1) + '</span>');
+        if (item.ProductionYear) meta.push('<span>' + escapeHtml(String(item.ProductionYear)) + '</span>');
+        if (item.OfficialRating) meta.push('<span class="d2-meta-pill">' + escapeHtml(item.OfficialRating) + '</span>');
+        if (hasBdFlag(item)) meta.push('<span class="d2-meta-pill d2-meta-bd">BD</span>');
+        (item.Genres || []).slice(0, 3).forEach(function (g) { meta.push('<span class="d2-meta-pill">' + escapeHtml(g) + '</span>'); });
+
+        var luckyBar = state.modalFromLucky
+            ? '<div class="d2-lucky-filters"><button type="button" class="d2-lucky-pill' + (state.luckyFilter === 'all' ? ' is-active' : '') + '" data-lf="all">All</button><button type="button" class="d2-lucky-pill' + (state.luckyFilter === 'anime' ? ' is-active' : '') + '" data-lf="anime">Anime</button><button type="button" class="d2-lucky-pill' + (state.luckyFilter === 'movies' ? ' is-active' : '') + '" data-lf="movies">Movies</button><button type="button" class="d2-lucky-pill d2-lucky-reroll">Re-roll Lucky</button></div>' : '';
+        var epHtml = item.Type === 'Series' ? '<div class="d2-qv-episodes"><div class="d2-qv-ep-head"><div>' + buildRansomHtml('EPISODES') + '</div><div class="d2-season-tabs">' + (seasons.length > 1 ? seasons.map(function (sn) { return '<button type="button" class="d2-season-tab' + (sn.Id === activeSid ? ' is-active' : '') + '" data-sid="' + escapeHtml(sn.Id) + '">' + escapeHtml(sn.Name || ('Season ' + sn.IndexNumber)) + '</button>'; }).join('') : '') + '</div></div><div class="d2-qv-ep-list"></div></div>' : '';
+
+        body.innerHTML =
+            '<div class="d2-qv-top-row"><div class="d2-qv-poster"' + (posterUrl ? (' style="background-image:url(\'' + posterUrl.replace(/'/g, '%27') + '\')"') : '') + '></div><div class="d2-qv-info">' +
+                (logoUrl ? '<img class="d2-qv-logo" src="' + escapeHtml(logoUrl) + '" alt="' + escapeHtml(item.Name || '') + '" /><h2 class="d2-qv-title" style="display:none;">' + escapeHtml(item.Name || '') + '</h2>' : '<h2 class="d2-qv-title">' + escapeHtml(item.Name || '') + '</h2>') +
+                '<div class="d2-qv-meta">' + meta.join('') + '</div>' +
+                '<div class="d2-qv-actions"><button type="button" class="d2-btn d2-btn-primary d2-qv-play">' + ICONS.play + '<span>' + (playTicks > 0 ? 'Resume' : (nextUp ? 'Play Next' : 'Play')) + '</span></button><button type="button" class="d2-btn d2-btn-glass d2-btn-icon d2-qv-fav' + (ud.IsFavorite ? ' is-fav' : '') + '" aria-label="Favorite">' + (ud.IsFavorite ? ICONS.fav : ICONS.favOutline) + '</button><button type="button" class="d2-btn d2-btn-glass d2-qv-open-page" title="Open full series page">' + ICONS.ext + '</button></div>' +
+            '</div></div>' + luckyBar +
+            (item.Overview ? '<p class="d2-qv-overview">' + escapeHtml(item.Overview) + '</p>' : '') +
+            (state.modalDeck.length > 1 ? '<div class="d2-qv-swipe-hint">← → Swipe anywhere or press Arrow keys to switch shows</div>' : '') + epHtml;
+
+        var mLogo = body.querySelector('.d2-qv-logo'); if (mLogo) { mLogo.onerror = function () { mLogo.style.display = 'none'; var h = body.querySelector('.d2-qv-title'); if (h) h.style.display = ''; }; detectDarkLogo(mLogo); }
+        body.querySelector('.d2-qv-play').addEventListener('click', function () { playItem(playId, { type: playType, positionTicks: playTicks }); });
+        var favBtn = body.querySelector('.d2-qv-fav'), fState = { v: !!ud.IsFavorite };
+        favBtn.addEventListener('click', function () { toggleFavorite(item.Id, fState.v, favBtn, function (nv) { fState.v = nv; }); });
+        body.querySelector('.d2-qv-open-page').addEventListener('click', function () { closeQuickView(); navigateToDetails(item.Id); });
+        var ov = body.querySelector('.d2-qv-overview'); if (ov) ov.addEventListener('click', function () { ov.classList.toggle('is-expanded'); });
+        body.querySelectorAll('.d2-lucky-pill[data-lf]').forEach(function (lp) { lp.addEventListener('click', function () { pickLuckyAndOpen(lp.getAttribute('data-lf')); }); });
+        var rr = body.querySelector('.d2-lucky-reroll'); if (rr) rr.addEventListener('click', function () { pickLuckyAndOpen(); });
+        if (item.Type === 'Series') {
+            var listEl = body.querySelector('.d2-qv-ep-list');
+            paintModalEpisodes(listEl, data.episodes || [], nextUpId);
+            var tBtns = body.querySelectorAll('.d2-season-tab');
+            tBtns.forEach(function (tb) {
+                tb.addEventListener('click', function () {
+                    tBtns.forEach(function (x) { x.classList.toggle('is-active', x === tb); });
+                    listEl.innerHTML = '<div class="d2-search-empty">Loading episodes...</div>';
+                    getJSON('Shows/' + item.Id + '/Episodes', { UserId: getUserId(), Fields: 'Overview,UserData,RunTimeTicks,Path', SeasonId: tb.getAttribute('data-sid') }).then(function (r) { if (state.modalEl && token === state.modalReqToken) paintModalEpisodes(listEl, (r && r.Items) || [], nextUpId); });
+                });
+            });
+        }
+        /* Preload adjacent shows immediately for instant swiping! */
+        if (state.modalDeck.length > 1) {
+            preloadModalIndex(state.modalDeckIndex + 1);
+            preloadModalIndex(state.modalDeckIndex - 1);
+        }
+    }
     function loadModalItem(itemId, itemType) {
         if (!state.modalEl) return;
         var token = ++state.modalReqToken;
+        var cached = state.modalItemCache[itemId];
+        if (cached && cached.data && (Date.now() - cached.at) < 180000) {
+            renderModalData(cached.data, token);
+            return;
+        }
         var hero = state.modalEl.querySelector('.d2-qv-hero'), body = state.modalEl.querySelector('.d2-qv-body');
         if (hero) { hero.style.backgroundImage = 'none'; hero.classList.remove('is-poster-fallback'); hero.innerHTML = ''; }
         if (body) body.innerHTML = '<div class="d2-search-empty" style="padding-top:96px;">Loading...</div>';
-        var uid = getUserId(), isMov = String(itemType || '').toLowerCase() === 'movie';
-        Promise.all([
-            getJSON('Users/' + uid + '/Items/' + itemId).catch(function () { return null; }),
-            isMov ? Promise.resolve(null) : getJSON('Shows/' + itemId + '/Seasons', { UserId: uid, Fields: 'ImageTags' }).catch(function () { return null; }),
-            isMov ? Promise.resolve(null) : getJSON('Shows/NextUp', { SeriesId: itemId, UserId: uid, Limit: 1 }).catch(function () { return null; })
-        ]).then(function (results) {
-            if (!state.modalEl || token !== state.modalReqToken) return;
-            var item = results[0]; if (!item) { body.innerHTML = '<div class="d2-search-empty" style="padding-top:96px;">Could not load details.</div>'; return; }
-            var seasons = (results[1] && results[1].Items) || [], nextUp = (results[2] && results[2].Items && results[2].Items[0]) || null, nextUpId = nextUp ? nextUp.Id : '';
-            var bgInfo = buildBackdropInfo(item);
-            if (hero && bgInfo.url) {
-                hero.style.backgroundImage = 'url(\'' + bgInfo.url.replace(/'/g, '%27') + '\')';
-                hero.classList.toggle('is-poster-fallback', bgInfo.isFallback);
-                if (bgInfo.isFallback) hero.innerHTML = '<div class="d2-qv-poster-art" style="background-image:url(\'' + bgInfo.url.replace(/'/g, '%27') + '\')"></div>';
-            }
-            var posterUrl = buildPosterUrl(item), logoUrl = buildLogoUrl(item), ud = item.UserData || {};
-            var playId = nextUp ? nextUp.Id : item.Id, playType = nextUp ? 'Episode' : item.Type;
-            var playTicks = (nextUp && nextUp.UserData && nextUp.UserData.PlaybackPositionTicks) || ud.PlaybackPositionTicks || 0;
-            var meta = [];
-            if (typeof item.CommunityRating === 'number' && item.CommunityRating > 0) meta.push('<span class="d2-meta-star">★ ' + item.CommunityRating.toFixed(1) + '</span>');
-            if (item.ProductionYear) meta.push('<span>' + escapeHtml(String(item.ProductionYear)) + '</span>');
-            if (item.OfficialRating) meta.push('<span class="d2-meta-pill">' + escapeHtml(item.OfficialRating) + '</span>');
-            if (hasBdFlag(item)) meta.push('<span class="d2-meta-pill d2-meta-bd">BD</span>');
-            (item.Genres || []).slice(0, 3).forEach(function (g) { meta.push('<span class="d2-meta-pill">' + escapeHtml(g) + '</span>'); });
-
-            var luckyBar = state.modalFromLucky
-                ? '<div class="d2-lucky-filters">' +
-                    '<button type="button" class="d2-lucky-pill' + (state.luckyFilter === 'all' ? ' is-active' : '') + '" data-lf="all">All</button>' +
-                    '<button type="button" class="d2-lucky-pill' + (state.luckyFilter === 'anime' ? ' is-active' : '') + '" data-lf="anime">Anime</button>' +
-                    '<button type="button" class="d2-lucky-pill' + (state.luckyFilter === 'movies' ? ' is-active' : '') + '" data-lf="movies">Movies</button>' +
-                    '<button type="button" class="d2-lucky-pill d2-lucky-reroll">Re-roll Lucky</button>' +
-                  '</div>'
-                : '';
-            var activeSid = seasons.length ? pickDefaultSeasonId(seasons, nextUp) : '';
-            var epHtml = item.Type === 'Series' ? '<div class="d2-qv-episodes"><div class="d2-qv-ep-head"><div>' + buildRansomHtml('EPISODES') + '</div><div class="d2-season-tabs">' + (seasons.length > 1 ? seasons.map(function (sn) { return '<button type="button" class="d2-season-tab' + (sn.Id === activeSid ? ' is-active' : '') + '" data-sid="' + escapeHtml(sn.Id) + '">' + escapeHtml(sn.Name || ('Season ' + sn.IndexNumber)) + '</button>'; }).join('') : '') + '</div></div><div class="d2-qv-ep-list"><div class="d2-search-empty">Loading episodes...</div></div></div>' : '';
-
-            body.innerHTML =
-                '<div class="d2-qv-top-row"><div class="d2-qv-poster"' + (posterUrl ? (' style="background-image:url(\'' + posterUrl.replace(/'/g, '%27') + '\')"') : '') + '></div><div class="d2-qv-info">' +
-                    (logoUrl ? '<img class="d2-qv-logo" src="' + escapeHtml(logoUrl) + '" alt="' + escapeHtml(item.Name || '') + '" /><h2 class="d2-qv-title" style="display:none;">' + escapeHtml(item.Name || '') + '</h2>' : '<h2 class="d2-qv-title">' + escapeHtml(item.Name || '') + '</h2>') +
-                    '<div class="d2-qv-meta">' + meta.join('') + '</div>' +
-                    '<div class="d2-qv-actions"><button type="button" class="d2-btn d2-btn-primary d2-qv-play">' + ICONS.play + '<span>' + (playTicks > 0 ? 'Resume' : (nextUp ? 'Play Next' : 'Play')) + '</span></button><button type="button" class="d2-btn d2-btn-glass d2-btn-icon d2-qv-fav' + (ud.IsFavorite ? ' is-fav' : '') + '" aria-label="Favorite">' + (ud.IsFavorite ? ICONS.fav : ICONS.favOutline) + '</button><button type="button" class="d2-btn d2-btn-glass d2-qv-open-page" title="Open full series page">' + ICONS.ext + '</button></div>' +
-                '</div></div>' + luckyBar +
-                (item.Overview ? '<p class="d2-qv-overview">' + escapeHtml(item.Overview) + '</p>' : '') +
-                (state.modalDeck.length > 1 ? '<div class="d2-qv-swipe-hint">← → Swipe header or press Arrow keys to switch related shows</div>' : '') + epHtml;
-
-            var mLogo = body.querySelector('.d2-qv-logo'); if (mLogo) { mLogo.onerror = function () { mLogo.style.display = 'none'; var h = body.querySelector('.d2-qv-title'); if (h) h.style.display = ''; }; detectDarkLogo(mLogo); }
-            body.querySelector('.d2-qv-play').addEventListener('click', function () { playItem(playId, { type: playType, positionTicks: playTicks }); });
-            var favBtn = body.querySelector('.d2-qv-fav'), fState = { v: !!ud.IsFavorite };
-            favBtn.addEventListener('click', function () { toggleFavorite(item.Id, fState.v, favBtn, function (nv) { fState.v = nv; }); });
-            body.querySelector('.d2-qv-open-page').addEventListener('click', function () { closeQuickView(true); window.location.hash = '#/details?id=' + encodeURIComponent(item.Id); });
-            var ov = body.querySelector('.d2-qv-overview'); if (ov) ov.addEventListener('click', function () { ov.classList.toggle('is-expanded'); });
-            body.querySelectorAll('.d2-lucky-pill[data-lf]').forEach(function (lp) {
-                lp.addEventListener('click', function () { pickLuckyAndOpen(lp.getAttribute('data-lf')); });
-            });
-            var rr = body.querySelector('.d2-lucky-reroll'); if (rr) rr.addEventListener('click', function () { pickLuckyAndOpen(); });
-            if (item.Type === 'Series') {
-                var listEl = body.querySelector('.d2-qv-ep-list');
-                function loadSeason(sid) {
-                    listEl.innerHTML = '<div class="d2-search-empty">Loading episodes...</div>';
-                    var p = { UserId: uid, Fields: 'Overview,UserData,RunTimeTicks,Path' }; if (sid) p.SeasonId = sid;
-                    getJSON('Shows/' + item.Id + '/Episodes', p).then(function (r) { if (state.modalEl && token === state.modalReqToken) paintModalEpisodes(listEl, (r && r.Items) || [], nextUpId); });
-                }
-                var tBtns = body.querySelectorAll('.d2-season-tab');
-                tBtns.forEach(function (tb) { tb.addEventListener('click', function () { tBtns.forEach(function (x) { x.classList.toggle('is-active', x === tb); }); loadSeason(tb.getAttribute('data-sid')); }); });
-                loadSeason(activeSid);
-            }
-        });
+        fetchModalData(itemId, itemType).then(function (data) { renderModalData(data, token); });
     }
     function stepModalDeck(dir) {
         if (!state.modalEl || state.modalDeck.length <= 1) return;
@@ -1390,49 +1400,110 @@
         var t = state.modalDeck[state.modalDeckIndex]; updateDeckChrome();
         if (sheet) {
             sheet.classList.add(dir > 0 ? 'is-exit-left' : 'is-exit-right');
-            window.setTimeout(function () { sheet.classList.remove('is-exit-left', 'is-exit-right'); sheet.scrollTop = 0; loadModalItem(t.id, t.type); }, 165);
+            window.setTimeout(function () { sheet.classList.remove('is-exit-left', 'is-exit-right'); sheet.scrollTop = 0; loadModalItem(t.id, t.type); }, 150);
         } else loadModalItem(t.id, t.type);
     }
-    function openQuickView(itemId, itemType, deckItems, deckIdx, fromLucky, reuseHistory) {
+    function triggerRailBumper(sheet, side) {
+        if (Date.now() < state.modalRailCoolUntil || isReducedMotion()) return;
+        state.modalRailCoolUntil = Date.now() + 420;
+        var cls = side === 'top' ? 'd2-rail-hit-top' : 'd2-rail-hit-bottom';
+        sheet.classList.remove('d2-rail-hit-top', 'd2-rail-hit-bottom');
+        void sheet.offsetWidth;
+        sheet.classList.add(cls);
+        window.setTimeout(function () { sheet.classList.remove(cls); }, 440);
+    }
+    function openQuickView(itemId, itemType, deckItems, deckIdx, fromLucky) {
         if (!itemId || !isApiReady() || isVideoPage()) return;
-        closeQuickView(true); closeCatDropdown();
+        closeQuickView(); closeCatDropdown();
         state.modalDeck = Array.isArray(deckItems) && deckItems.length ? deckItems : [{ id: itemId, type: itemType || 'Series', title: '' }];
         state.modalDeckIndex = (typeof deckIdx === 'number' && deckIdx >= 0 && deckIdx < state.modalDeck.length) ? deckIdx : 0;
         state.modalFromLucky = !!fromLucky;
-        if (!reuseHistory) pushOverlayHistory();
 
         var bd = document.createElement('div'); bd.id = 'd2-quickview-backdrop';
-        bd.innerHTML = '<div class="d2-deck-stage"><div class="d2-deck-peek d2-deck-peek-prev"></div><button type="button" class="d2-deck-arrow d2-deck-prev" aria-label="Previous">&#8249;</button><div class="d2-qv-sheet" role="dialog" aria-modal="true"><div class="d2-qv-topbar"><span class="d2-qv-counter"></span><button type="button" class="d2-qv-close" aria-label="Close">&times;</button></div><div class="d2-qv-hero"></div><div class="d2-qv-body"></div></div><button type="button" class="d2-deck-arrow d2-deck-next" aria-label="Next">&#8250;</button><div class="d2-deck-peek d2-deck-peek-next"></div></div>';
+        bd.innerHTML =
+            '<div class="d2-deck-stage">' +
+                '<div class="d2-deck-peek d2-deck-peek-prev"></div>' +
+                '<button type="button" class="d2-deck-arrow d2-deck-prev" aria-label="Previous">&#8249;</button>' +
+                '<div class="d2-qv-sheet" role="dialog" aria-modal="true">' +
+                    '<div class="d2-rail-bumper d2-rail-bumper-top" aria-hidden="true"></div>' +
+                    '<div class="d2-qv-topbar"><span class="d2-qv-counter"></span><button type="button" class="d2-qv-close" aria-label="Close">&times;</button></div>' +
+                    '<div class="d2-qv-hero"></div>' +
+                    '<div class="d2-qv-body"></div>' +
+                    '<div class="d2-rail-bumper d2-rail-bumper-bottom" aria-hidden="true"></div>' +
+                '</div>' +
+                '<button type="button" class="d2-deck-arrow d2-deck-next" aria-label="Next">&#8250;</button>' +
+                '<div class="d2-deck-peek d2-deck-peek-next"></div>' +
+            '</div>';
         document.body.appendChild(bd); state.modalEl = bd;
         setMascotScenario('popcorn-watch'); updateDeckChrome();
-        bd.addEventListener('click', function (ev) { if (ev.target === bd || ev.target.classList.contains('d2-deck-stage')) closeQuickView(false); });
-        bd.querySelector('.d2-qv-close').addEventListener('click', function () { closeQuickView(false); });
+
+        /* Backdrop click NEVER closes after a hard swipe release! */
+        bd.addEventListener('click', function (ev) {
+            if (state.modalSuppressBackdrop) return;
+            if (ev.target === bd || ev.target.classList.contains('d2-deck-stage')) closeQuickView();
+        });
+        bd.querySelector('.d2-qv-close').addEventListener('click', closeQuickView);
         bd.querySelector('.d2-deck-prev').addEventListener('click', function () { stepModalDeck(-1); });
         bd.querySelector('.d2-deck-next').addEventListener('click', function () { stepModalDeck(1); });
 
-        var hero = bd.querySelector('.d2-qv-hero'), sheet = bd.querySelector('.d2-qv-sheet');
-        var dragX0 = 0, dragDX = 0, dragging = false;
-        hero.addEventListener('pointerdown', function (ev) {
-            if (state.modalDeck.length <= 1) return;
-            dragging = true; dragX0 = ev.clientX; dragDX = 0; sheet.classList.add('is-dragging');
-            ev.preventDefault(); clearSelection();
+        /* Full-Sheet Axis-Locked Swipe + Clamped Rubber-Band Resistance */
+        var sheet = bd.querySelector('.d2-qv-sheet');
+        var swActive = false, swMode = '', x0 = 0, y0 = 0, dx = 0;
+        sheet.addEventListener('pointerdown', function (ev) {
+            if (state.modalDeck.length <= 1 || ev.target.closest('button, input, a')) return;
+            swActive = true; swMode = ''; x0 = ev.clientX; y0 = ev.clientY; dx = 0;
         });
         window.addEventListener('pointermove', function (ev) {
-            if (!dragging) return;
-            dragDX = ev.clientX - dragX0; clearSelection();
-            sheet.style.transform = 'translateX(' + (dragDX * 0.55) + 'px) rotate(' + (dragDX * 0.012) + 'deg)';
+            if (!swActive || !state.modalEl) return;
+            var cdx = ev.clientX - x0, cdy = ev.clientY - y0;
+            if (!swMode && (Math.abs(cdx) > 14 || Math.abs(cdy) > 14)) {
+                if (Math.abs(cdx) > Math.abs(cdy) * 1.35) {
+                    swMode = 'h';
+                    state.modalSuppressBackdrop = true;
+                    sheet.classList.add('is-dragging');
+                    clearSelection();
+                } else {
+                    swMode = 'v';
+                }
+            }
+            if (swMode === 'h') {
+                dx = cdx; clearSelection();
+                var clamped = Math.max(-190, Math.min(190, dx * 0.48));
+                sheet.style.transform = 'translateX(' + clamped + 'px) rotate(' + (clamped * 0.022) + 'deg)';
+            }
         });
-        window.addEventListener('pointerup', function () {
-            if (!dragging) return; dragging = false;
-            sheet.classList.remove('is-dragging'); sheet.style.transform = '';
-            if (Math.abs(dragDX) > 76) stepModalDeck(dragDX < 0 ? 1 : -1);
-        });
+        function endSwipe() {
+            if (!swActive) return;
+            var wasH = swMode === 'h', finalDX = dx;
+            swActive = false; swMode = ''; dx = 0;
+            if (wasH) {
+                sheet.classList.remove('is-dragging'); sheet.style.transform = '';
+                if (Math.abs(finalDX) > 64) stepModalDeck(finalDX < 0 ? 1 : -1);
+                window.setTimeout(function () { state.modalSuppressBackdrop = false; }, 260);
+            }
+        }
+        window.addEventListener('pointerup', endSwipe);
+        window.addEventListener('pointercancel', endSwipe);
+
+        /* Railway Bumper Scroll-Boundary Animation */
+        sheet.addEventListener('wheel', function (ev) {
+            if (sheet.scrollTop <= 1 && ev.deltaY < -8) triggerRailBumper(sheet, 'top');
+            else if (sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 2 && ev.deltaY > 8) triggerRailBumper(sheet, 'bottom');
+        }, { passive: true });
+        var touchY0 = 0;
+        sheet.addEventListener('touchstart', function (ev) { if (ev.touches && ev.touches.length) touchY0 = ev.touches[0].clientY; }, { passive: true });
+        sheet.addEventListener('touchmove', function (ev) {
+            if (!ev.touches || !ev.touches.length) return;
+            var dy = ev.touches[0].clientY - touchY0;
+            if (sheet.scrollTop <= 1 && dy > 24) triggerRailBumper(sheet, 'top');
+            else if (sheet.scrollTop + sheet.clientHeight >= sheet.scrollHeight - 2 && dy < -24) triggerRailBumper(sheet, 'bottom');
+        }, { passive: true });
+
         if (!state.modalKeyBound) {
             state.modalKeyBound = true;
             document.addEventListener('keydown', function (ev) {
                 if (!state.modalEl) return;
-                if (ev.key === 'Escape') closeQuickView(false);
-                else if (ev.key === 'ArrowRight') stepModalDeck(1);
+                if (ev.key === 'ArrowRight') stepModalDeck(1);
                 else if (ev.key === 'ArrowLeft') stepModalDeck(-1);
             });
         }
@@ -1463,8 +1534,7 @@
             if (!itemId) return;
             ev.preventDefault(); ev.stopPropagation(); if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
 
-            var parentList = card.closest('.itemsContainer') || card.parentNode;
-            var siblings = parentList ? parentList.querySelectorAll('.card') : [];
+            var parentList = card.closest('.itemsContainer') || card.parentNode, siblings = parentList ? parentList.querySelectorAll('.card') : [];
             var rawDeck = [], seen = {}, clickedIdx = 0;
             for (var i = 0; i < siblings.length; i++) {
                 var sc = siblings[i]; if (sc.style.display === 'none') continue;
@@ -1474,16 +1544,14 @@
                 if (seen[sid]) continue; seen[sid] = true;
                 var imgEl = sc.querySelector('.cardImageContainer');
                 var bgMatch = imgEl ? (imgEl.style.backgroundImage || '').match(/url\(["']?([^"')]+)["']?\)/i) : null;
-                var covImg = imgEl ? imgEl.querySelector('img') : null;
-                var posterUrl = bgMatch ? bgMatch[1] : (covImg ? (covImg.currentSrc || covImg.src || '') : '');
+                var posterUrl = bgMatch ? bgMatch[1] : '';
                 if (sc === card) clickedIdx = rawDeck.length;
                 rawDeck.push({ id: sid, type: st, title: ((sc.querySelector('.cardText-first') || {}).textContent || '').trim(), posterUrl: posterUrl });
             }
             var deck = rawDeck, activeIdx = clickedIdx;
             if (rawDeck.length > DECK_MAX) {
                 var start = Math.max(0, Math.min(rawDeck.length - DECK_MAX, clickedIdx - 4));
-                deck = rawDeck.slice(start, start + DECK_MAX);
-                activeIdx = clickedIdx - start;
+                deck = rawDeck.slice(start, start + DECK_MAX); activeIdx = clickedIdx - start;
             }
             if (cType === 'Episode' || cType === 'Season') {
                 var mapped = state.epSeriesCache[itemId]; if (mapped) { openQuickView(mapped, 'Series', deck, activeIdx); return; }
@@ -1498,7 +1566,7 @@
         }, true);
     }
 
-    /* --- Authentic Flipping P5R Arcana Tarot Card Deck (`My Media`) --- */
+    /* --- Authentic Tall Portrait P5R Arcana Tarot Deck (`My Media`) --- */
     function fetchLibraryShowcase(views) {
         if (state.libShowcasePromise) return state.libShowcasePromise;
         var uid = getUserId();
@@ -1523,27 +1591,21 @@
                 if (!isHomePage() || targetSec.querySelector('.d2-flip-deck')) return;
                 var deck = document.createElement('div'); deck.className = 'd2-flip-deck';
                 deck.innerHTML = state.viewsOrder.map(function (lib, idx) {
-                    var sc = state.libShowcase[lib.id] || {};
-                    var num = ROMAN[idx] || String(idx + 1);
-                    var arcana = ARCANA_NAMES[idx] || 'ARCANA';
-                    var countTxt = sc.count ? (sc.count + ' ' + sc.unit) : 'EXPLORE';
+                    var sc = state.libShowcase[lib.id] || {}, num = ROMAN[idx] || String(idx + 1), arcana = ARCANA_NAMES[idx] || 'ARCANA';
+                    var metaTxt = arcana + (sc.count ? (' · ' + sc.count + ' ' + sc.unit) : '');
                     return '<button type="button" class="d2-flip-card" data-lib-hash="' + escapeHtml(getLibraryHash(lib)) + '">' +
                         '<div class="d2-flip-inner">' +
                             '<div class="d2-flip-face d2-tarot-front">' +
-                                '<div class="d2-tarot-head"><span class="d2-tarot-roman">' + num + '</span><span class="d2-tarot-arcana-name">' + escapeHtml(arcana) + '</span></div>' +
-                                '<div class="d2-tarot-art-win">' +
-                                    '<div class="d2-tarot-art-img"' + (sc.frontArt ? (' style="background-image:url(\'' + sc.frontArt.replace(/'/g, '%27') + '\')"') : '') + '></div>' +
-                                    '<div class="d2-tarot-duotone"></div>' +
-                                '</div>' +
-                                '<div class="d2-tarot-foot"><div class="d2-tarot-title">' + escapeHtml(lib.name) + '</div><div class="d2-tarot-count">' + escapeHtml(countTxt) + '</div></div>' +
+                                '<div class="d2-tarot-top-crest"><span class="d2-tarot-line"></span><span class="d2-tarot-roman">' + num + '</span><span class="d2-tarot-line"></span></div>' +
+                                '<div class="d2-tarot-art-win"><div class="d2-tarot-art-img"' + (sc.frontArt ? (' style="background-image:url(\'' + sc.frontArt.replace(/'/g, '%27') + '\')"') : '') + '></div><div class="d2-tarot-duotone"></div><span class="d2-tarot-corner d2-tarot-corner-tl"></span><span class="d2-tarot-corner d2-tarot-corner-br"></span></div>' +
+                                '<div class="d2-tarot-foot"><div class="d2-tarot-title">' + escapeHtml(lib.name) + '</div><div class="d2-tarot-count">' + escapeHtml(metaTxt) + '</div></div>' +
                             '</div>' +
                             '<div class="d2-flip-face d2-tarot-back">' +
                                 '<div class="d2-tarot-back-head">' + num + ' &middot; ' + escapeHtml(lib.name.toUpperCase()) + '</div>' +
                                 '<div class="d2-tarot-back-preview"' + (sc.backArt ? (' style="background-image:url(\'' + sc.backArt.replace(/'/g, '%27') + '\')"') : '') + '></div>' +
                                 '<div class="d2-tarot-back-copy"><div class="d2-tarot-back-sub">' + escapeHtml(sc.backTitle ? trimText(sc.backTitle, 26) : lib.name) + '</div><span class="d2-tarot-enter">ENTER &rarr;</span></div>' +
                             '</div>' +
-                        '</div>' +
-                    '</button>';
+                        '</div></button>';
                 }).join('');
                 targetSec.classList.add('d2-my-media-replaced'); targetSec.appendChild(deck);
                 deck.querySelectorAll('.d2-flip-card').forEach(function (c) {
@@ -1563,21 +1625,18 @@
         });
     }
 
-    /* --- Streamlined "At-a-Glance" Detail Page (Ported from v9) --- */
+    /* --- Streamlined "At-a-Glance" Detail Page --- */
     function removeDetailEnhancements() {
-        document.querySelectorAll('.d2-detail-backdrop, .d2-episodes-panel, .d2-detail-logo-wrap, .d2-detail-stats, .d2-more-info-btn, .d2-cast-inline').forEach(function (el) {
-            if (el.parentNode) el.parentNode.removeChild(el);
-        });
-        document.querySelectorAll('.d2-has-detail-logo, .d2-details-expanded, .d2-has-inline-episodes, .d2-has-inline-cast').forEach(function (el) {
-            el.classList.remove('d2-has-detail-logo', 'd2-details-expanded', 'd2-has-inline-episodes', 'd2-has-inline-cast');
-        });
+        document.querySelectorAll('.d2-detail-backdrop, .d2-episodes-panel, .d2-detail-logo-wrap, .d2-detail-stats, .d2-more-info-btn, .d2-cast-inline').forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+        document.querySelectorAll('.d2-has-detail-logo, .d2-details-expanded, .d2-has-inline-episodes, .d2-has-inline-cast').forEach(function (el) { el.classList.remove('d2-has-detail-logo', 'd2-details-expanded', 'd2-has-inline-episodes', 'd2-has-inline-cast'); });
         state.currentDetailId = '';
     }
     function swapDetailPoster(dp, seasonObj, fallbackUrl) {
-        var img = dp.querySelector('.detailImageContainer .cardImage');
         var url = (seasonObj && seasonObj.ImageTags && seasonObj.ImageTags.Primary) ? buildPosterUrl(seasonObj) : fallbackUrl;
-        if (!img || !url) return;
-        img.style.backgroundImage = 'url(\'' + url.replace(/'/g, '%27') + '\')';
+        if (!url) return;
+        dp.querySelectorAll('.detailImageContainer .cardImageContainer').forEach(function (img) {
+            img.style.backgroundImage = 'url(\'' + url.replace(/'/g, '%27') + '\')';
+        });
     }
     function paintDetailEpisodes(panel, eps, nextUpId) {
         var strip = panel.querySelector('.d2-ep-strip'); if (!strip) return;
@@ -1592,56 +1651,34 @@
             var rt = formatRuntime(ep.RunTimeTicks);
             return '<div class="d2-ep-card' + (isNext ? ' is-next-up' : '') + '" data-ep-id="' + escapeHtml(ep.Id) + '" data-pos="' + pos + '">' +
                 '<div class="d2-ep-card-thumb"' + (thumb ? (' style="background-image:url(\'' + thumb.replace(/'/g, '%27') + '\')"') : '') + '>' +
-                    '<span class="d2-ep-card-num">' + numLabel + '</span>' +
-                    (isNext ? '<span class="d2-ep-card-next">NEXT UP</span>' : '') +
-                    (ud.Played ? '<span class="d2-ep-check" style="right:36px;">&#10003;</span>' : '') +
-                    (rt ? '<span class="d2-ep-card-rt">' + rt + '</span>' : '') +
+                    '<span class="d2-ep-card-num">' + numLabel + '</span>' + (isNext ? '<span class="d2-ep-card-next">NEXT UP</span>' : '') +
+                    (ud.Played ? '<span class="d2-ep-check" style="right:36px;">&#10003;</span>' : '') + (rt ? '<span class="d2-ep-card-rt">' + rt + '</span>' : '') +
                     '<button type="button" class="d2-ep-card-more" data-ep-page="' + escapeHtml(ep.Id) + '" title="Episode details">i</button>' +
                     (pct > 0 && !ud.Played ? '<div class="d2-ep-progress"><div class="d2-ep-progress-bar" style="width:' + pct + '%"></div></div>' : '') +
-                '</div>' +
-                '<div class="d2-ep-card-meta"><div class="d2-ep-card-title">' + escapeHtml(ep.Name || numLabel) + '</div>' + (ep.Overview ? '<div class="d2-ep-card-desc">' + escapeHtml(ep.Overview) + '</div>' : '') + '</div>' +
-            '</div>';
+                '</div><div class="d2-ep-card-meta"><div class="d2-ep-card-title">' + escapeHtml(ep.Name || numLabel) + '</div>' + (ep.Overview ? '<div class="d2-ep-card-desc">' + escapeHtml(ep.Overview) + '</div>' : '') + '</div></div>';
         }).join('');
         var cards = strip.querySelectorAll('.d2-ep-card');
         if (nextIdx > 0 && cards[nextIdx]) strip.scrollLeft = Math.max(0, cards[nextIdx].offsetLeft - 16);
-        cards.forEach(function (c) {
-            c.addEventListener('click', function (ev) {
-                if (ev.target.closest('.d2-ep-card-more')) return;
-                playItem(c.getAttribute('data-ep-id'), { type: 'Episode', positionTicks: parseInt(c.getAttribute('data-pos') || '0', 10) });
-            });
-        });
-        strip.querySelectorAll('.d2-ep-card-more').forEach(function (b) {
-            b.addEventListener('click', function (ev) { ev.stopPropagation(); window.location.hash = '#/details?id=' + encodeURIComponent(b.getAttribute('data-ep-page')) + '&p5ep=1'; });
-        });
+        cards.forEach(function (c) { c.addEventListener('click', function (ev) { if (ev.target.closest('.d2-ep-card-more')) return; playItem(c.getAttribute('data-ep-id'), { type: 'Episode', positionTicks: parseInt(c.getAttribute('data-pos') || '0', 10) }); }); });
+        strip.querySelectorAll('.d2-ep-card-more').forEach(function (b) { b.addEventListener('click', function (ev) { ev.stopPropagation(); navigateToDetails(b.getAttribute('data-ep-page'), '&p5ep=1'); }); });
     }
     function syncDetailPage() {
         var dp = document.querySelector('#itemDetailPage:not(.hide)');
-        if (!dp || !isApiReady()) {
-            if (state.currentDetailId) removeDetailEnhancements();
-            document.body.classList.remove('d2-allow-backdrop');
-            return;
-        }
-        var itemId = getQueryParam('id');
-        if (!itemId) return;
+        if (!dp || !isApiReady()) { if (state.currentDetailId) removeDetailEnhancements(); document.body.classList.remove('d2-allow-backdrop'); return; }
+        var itemId = getQueryParam('id'); if (!itemId) return;
         if (state.currentDetailId === itemId && dp.querySelector('.d2-detail-backdrop')) return;
-        removeDetailEnhancements();
-        state.currentDetailId = itemId;
+        removeDetailEnhancements(); state.currentDetailId = itemId;
         var uid = getUserId();
         getJSON('Users/' + uid + '/Items/' + itemId).then(function (item) {
             if (!item || state.currentDetailId !== itemId) return;
             if (item.Type === 'Episode' && item.SeriesId && getQueryParam('p5ep') !== '1' && state.lastBouncedEpId !== itemId) {
                 state.lastBouncedEpId = itemId; state.epSeriesCache[itemId] = item.SeriesId; state.currentDetailId = '';
-                window.location.replace('#/details?id=' + encodeURIComponent(item.SeriesId)); return;
+                navigateToDetails(item.SeriesId); return;
             }
             if (item.Type !== 'Episode') state.lastBouncedEpId = '';
             var activeDp = document.querySelector('#itemDetailPage:not(.hide)'); if (!activeDp) return;
-
             var bg = buildBackdropInfo(item);
-            if (bg.url) {
-                var bd = document.createElement('div'); bd.className = 'd2-detail-backdrop';
-                bd.style.backgroundImage = 'url(\'' + bg.url.replace(/'/g, '%27') + '\')';
-                activeDp.insertBefore(bd, activeDp.firstChild);
-            }
+            if (bg.url) { var bd = document.createElement('div'); bd.className = 'd2-detail-backdrop'; bd.style.backgroundImage = 'url(\'' + bg.url.replace(/'/g, '%27') + '\')'; activeDp.insertBefore(bd, activeDp.firstChild); }
             var infoWrap = activeDp.querySelector('.infoWrapper');
             if (infoWrap) {
                 var logoUrl = buildLogoUrl(item);
@@ -1651,10 +1688,8 @@
                     li.onload = function () { infoWrap.classList.add('d2-has-detail-logo'); detectDarkLogo(li); };
                     li.onerror = function () { if (lw.parentNode) lw.parentNode.removeChild(lw); };
                     li.src = logoUrl; lw.appendChild(li);
-                    var nc = infoWrap.querySelector('.nameContainer');
-                    infoWrap.insertBefore(lw, nc || infoWrap.firstChild);
+                    infoWrap.insertBefore(lw, infoWrap.querySelector('.nameContainer') || infoWrap.firstChild);
                 }
-                /* At-a-Glance Stat Strip */
                 var stats = [];
                 if (typeof item.CommunityRating === 'number' && item.CommunityRating > 0) stats.push('<span class="d2-stat-pill is-star">★ ' + item.CommunityRating.toFixed(1) + '</span>');
                 if (item.ProductionYear) stats.push('<span class="d2-stat-pill">' + escapeHtml(String(item.ProductionYear)) + '</span>');
@@ -1663,38 +1698,21 @@
                 if (item.RunTimeTicks && item.Type === 'Movie') stats.push('<span class="d2-stat-pill">' + formatRuntime(item.RunTimeTicks) + '</span>');
                 if (hasBdFlag(item)) stats.push('<span class="d2-stat-pill is-bd">BD</span>');
                 (item.Genres || []).slice(0, 3).forEach(function (g) { stats.push('<span class="d2-stat-pill">' + escapeHtml(g) + '</span>'); });
-                if (stats.length) {
-                    var stEl = document.createElement('div'); stEl.className = 'd2-detail-stats'; stEl.innerHTML = stats.join('');
-                    infoWrap.appendChild(stEl);
-                }
+                if (stats.length) { var stEl = document.createElement('div'); stEl.className = 'd2-detail-stats'; stEl.innerHTML = stats.join(''); infoWrap.appendChild(stEl); }
             }
-            /* Show More Info Toggle + Compact Cast Chips */
             var secContent = activeDp.querySelector('.detailSectionContent');
             if (secContent) {
-                var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'd2-more-info-btn';
-                btn.innerHTML = 'Show More Info &#9662;';
-                btn.addEventListener('click', function () {
-                    var ex = activeDp.classList.toggle('d2-details-expanded');
-                    btn.innerHTML = ex ? 'Show Less Info &#9652;' : 'Show More Info &#9662;';
-                });
-                var ov = secContent.querySelector('.overview');
-                if (ov && ov.nextSibling) secContent.insertBefore(btn, ov.nextSibling); else secContent.appendChild(btn);
-
+                var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'd2-more-info-btn'; btn.innerHTML = 'Show More Info &#9662;';
+                btn.addEventListener('click', function () { var ex = activeDp.classList.toggle('d2-details-expanded'); btn.innerHTML = ex ? 'Show Less Info &#9652;' : 'Show More Info &#9662;'; });
+                var ov = secContent.querySelector('.overview'); if (ov && ov.nextSibling) secContent.insertBefore(btn, ov.nextSibling); else secContent.appendChild(btn);
                 var people = item.People || [];
                 if (people.length) {
                     var castWrap = document.createElement('div'); castWrap.className = 'd2-cast-inline';
                     castWrap.innerHTML = '<div class="d2-cast-label">Cast &amp; Staff</div><div class="d2-cast-chips">' +
-                        people.slice(0, 14).map(function (p, i) {
-                            var img = buildPersonImgUrl(p);
-                            return '<div class="d2-cast-chip' + (i >= 3 ? ' is-extra' : '') + '"><div class="d2-cast-avatar"' + (img ? (' style="background-image:url(\'' + img.replace(/'/g, '%27') + '\')"') : '') + '></div><div><div class="d2-cast-name">' + escapeHtml(p.Name || '') + '</div><div class="d2-cast-role">' + escapeHtml(p.Role || p.Type || '') + '</div></div></div>';
-                        }).join('') + '</div>' + (people.length > 3 ? '<button type="button" class="d2-cast-toggle">+' + (Math.min(14, people.length) - 3) + ' More</button>' : '');
-                    secContent.appendChild(castWrap);
-                    activeDp.classList.add('d2-has-inline-cast');
-                    var ct = castWrap.querySelector('.d2-cast-toggle');
-                    if (ct) ct.addEventListener('click', function () {
-                        var open = castWrap.classList.toggle('is-all-open');
-                        ct.textContent = open ? 'Show Fewer' : ('+' + (Math.min(14, people.length) - 3) + ' More');
-                    });
+                        people.slice(0, 14).map(function (p, i) { var img = buildPersonImgUrl(p); return '<div class="d2-cast-chip' + (i >= 3 ? ' is-extra' : '') + '"><div class="d2-cast-avatar"' + (img ? (' style="background-image:url(\'' + img.replace(/'/g, '%27') + '\')"') : '') + '></div><div><div class="d2-cast-name">' + escapeHtml(p.Name || '') + '</div><div class="d2-cast-role">' + escapeHtml(p.Role || p.Type || '') + '</div></div></div>'; }).join('') +
+                        '</div>' + (people.length > 3 ? '<button type="button" class="d2-cast-toggle">+' + (Math.min(14, people.length) - 3) + ' More</button>' : '');
+                    secContent.appendChild(castWrap); activeDp.classList.add('d2-has-inline-cast');
+                    var ct = castWrap.querySelector('.d2-cast-toggle'); if (ct) ct.addEventListener('click', function () { var open = castWrap.classList.toggle('is-all-open'); ct.textContent = open ? 'Show Fewer' : ('+' + (Math.min(14, people.length) - 3) + ' More'); });
                 }
             }
             if (item.Type !== 'Series') return;
@@ -1708,12 +1726,8 @@
                 var primary = activeDp.querySelector('.detailPagePrimaryContainer'); if (!primary || !primary.parentNode) return;
                 var panel = document.createElement('section'); panel.className = 'd2-episodes-panel';
                 var tabs = seasons.length > 1 ? seasons.map(function (sn, idx) { return '<button type="button" class="d2-season-tab' + (sn.Id === activeSid ? ' is-active' : '') + '" data-sid="' + escapeHtml(sn.Id) + '" data-sidx="' + idx + '">' + escapeHtml(sn.Name || ('Season ' + sn.IndexNumber)) + '</button>'; }).join('') : '';
-                panel.innerHTML =
-                    '<div class="d2-ep-header"><div class="d2-ep-header-left">' + buildRansomHtml('EPISODES') + (tabs ? '<div class="d2-season-tabs">' + tabs + '</div>' : '') + '</div>' +
-                    '<div><button type="button" class="d2-ep-scroll-btn d2-ep-prev" aria-label="Scroll left">&#8249;</button><button type="button" class="d2-ep-scroll-btn d2-ep-next" aria-label="Scroll right">&#8250;</button></div></div>' +
-                    '<div class="d2-ep-strip"><div class="d2-search-empty">Loading episodes...</div></div>';
-                primary.parentNode.insertBefore(panel, primary.nextSibling);
-                activeDp.classList.add('d2-has-inline-episodes');
+                panel.innerHTML = '<div class="d2-ep-header"><div class="d2-ep-header-left">' + buildRansomHtml('EPISODES') + (tabs ? '<div class="d2-season-tabs">' + tabs + '</div>' : '') + '</div><div><button type="button" class="d2-ep-scroll-btn d2-ep-prev" aria-label="Scroll left">&#8249;</button><button type="button" class="d2-ep-scroll-btn d2-ep-next" aria-label="Scroll right">&#8250;</button></div></div><div class="d2-ep-strip"><div class="d2-search-empty">Loading episodes...</div></div>';
+                primary.parentNode.insertBefore(panel, primary.nextSibling); activeDp.classList.add('d2-has-inline-episodes');
                 var fbPoster = buildPosterUrl(item);
                 function loadSeason(sid) {
                     var params = { UserId: uid, Fields: 'Overview,UserData,RunTimeTicks' }; if (sid) params.SeasonId = sid;
@@ -1722,8 +1736,7 @@
                 panel.querySelectorAll('.d2-season-tab').forEach(function (tb) {
                     tb.addEventListener('click', function () {
                         panel.querySelectorAll('.d2-season-tab').forEach(function (x) { x.classList.toggle('is-active', x === tb); });
-                        var si = parseInt(tb.getAttribute('data-sidx') || '-1', 10);
-                        if (si >= 0 && seasons[si]) swapDetailPoster(activeDp, seasons[si], fbPoster);
+                        var si = parseInt(tb.getAttribute('data-sidx') || '-1', 10); if (si >= 0 && seasons[si]) swapDetailPoster(activeDp, seasons[si], fbPoster);
                         loadSeason(tb.getAttribute('data-sid'));
                     });
                 });
@@ -1735,17 +1748,14 @@
         }).catch(function () { /* ignore */ });
     }
 
-    /* --- In-Video Non-Interrupting Episode Switcher Drawer (Ported from v9) --- */
-    function closeOsdEpisodeDrawer(fromPop) {
-        var d = document.getElementById('d2-osd-ep-drawer');
-        if (d && d.parentNode) d.parentNode.removeChild(d);
+    /* --- In-Video Non-Interrupting Episode Switcher Drawer --- */
+    function closeOsdEpisodeDrawer() {
+        var d = document.getElementById('d2-osd-ep-drawer'); if (d && d.parentNode) d.parentNode.removeChild(d);
         document.querySelectorAll('.d2-osd-ep-btn, .d2-osd-ep-header-btn').forEach(function (b) { b.classList.remove('is-open'); });
-        var was = state.osdDrawerOpen; state.osdDrawerOpen = false;
-        if (was && !fromPop) popOverlayHistory();
+        state.osdDrawerOpen = false;
     }
     function resolvePlayingItem() {
-        var r = document.querySelector('#videoOsdPage .btnUserRating');
-        var id = r ? (r.getAttribute('data-id') || '') : '';
+        var r = document.querySelector('#videoOsdPage .btnUserRating'), id = r ? (r.getAttribute('data-id') || '') : '';
         if (id) return getJSON('Users/' + getUserId() + '/Items/' + id).catch(function () { return null; });
         var dev = getDeviceId(), uid = getUserId();
         return getJSON('Sessions').then(function (list) {
@@ -1761,47 +1771,34 @@
         var params = { UserId: getUserId(), Fields: 'Overview,UserData,RunTimeTicks' }; if (seasonId) params.SeasonId = seasonId;
         getJSON('Shows/' + seriesId + '/Episodes', params).then(function (res) {
             if (!state.osdDrawerOpen || !document.body.contains(drawer)) return;
-            var eps = (res && res.Items) || [];
-            if (!eps.length) { listEl.innerHTML = '<div class="d2-search-empty">No episodes found.</div>'; return; }
+            var eps = (res && res.Items) || []; if (!eps.length) { listEl.innerHTML = '<div class="d2-search-empty">No episodes found.</div>'; return; }
             listEl.innerHTML = eps.map(function (ep, i) {
                 var isCur = ep.Id === curEpId, thumb = buildEpisodeThumbUrl(ep), code = 'EP ' + pad2(typeof ep.IndexNumber === 'number' ? ep.IndexNumber : i + 1), rt = formatRuntime(ep.RunTimeTicks);
-                return '<div class="d2-osd-ep-row' + (isCur ? ' is-current-ep' : '') + '" data-ep="' + escapeHtml(ep.Id) + '">' +
-                    '<div class="d2-osd-ep-thumb"' + (thumb ? (' style="background-image:url(\'' + thumb.replace(/'/g, '%27') + '\')"') : '') + '>' + (isCur ? '<span class="d2-osd-playing">PLAYING</span>' : '') + '</div>' +
-                    '<div class="d2-osd-ep-meta"><div class="d2-osd-ep-title">' + escapeHtml(ep.Name || code) + '</div><div class="d2-osd-ep-sub">' + escapeHtml(code + (rt ? (' · ' + rt) : '')) + '</div></div></div>';
+                return '<div class="d2-osd-ep-row' + (isCur ? ' is-current-ep' : '') + '" data-ep="' + escapeHtml(ep.Id) + '"><div class="d2-osd-ep-thumb"' + (thumb ? (' style="background-image:url(\'' + thumb.replace(/'/g, '%27') + '\')"') : '') + '>' + (isCur ? '<span class="d2-osd-playing">PLAYING</span>' : '') + '</div><div class="d2-osd-ep-meta"><div class="d2-osd-ep-title">' + escapeHtml(ep.Name || code) + '</div><div class="d2-osd-ep-sub">' + escapeHtml(code + (rt ? (' · ' + rt) : '')) + '</div></div></div>';
             }).join('');
             listEl.querySelectorAll('.d2-osd-ep-row').forEach(function (rw) {
-                rw.addEventListener('click', function () {
-                    var epId = rw.getAttribute('data-ep');
-                    if (epId && epId !== curEpId) playItem(epId, { type: 'Episode', fromVideo: true });
-                    else closeOsdEpisodeDrawer(false);
-                });
+                rw.addEventListener('click', function () { var epId = rw.getAttribute('data-ep'); if (epId && epId !== curEpId) playItem(epId, { type: 'Episode', fromVideo: true }); else closeOsdEpisodeDrawer(); });
             });
         });
     }
     function openOsdEpisodeDrawer() {
-        if (state.osdDrawerOpen) { closeOsdEpisodeDrawer(false); return; }
-        state.osdDrawerOpen = true; pushOverlayHistory();
+        if (state.osdDrawerOpen) { closeOsdEpisodeDrawer(); return; }
+        state.osdDrawerOpen = true;
         document.querySelectorAll('.d2-osd-ep-btn, .d2-osd-ep-header-btn').forEach(function (b) { b.classList.add('is-open'); });
         var drawer = document.createElement('aside'); drawer.id = 'd2-osd-ep-drawer';
         drawer.innerHTML = '<div class="d2-osd-head"><div class="d2-osd-title">Episodes</div><button type="button" class="d2-osd-close" aria-label="Close">&times;</button></div><div class="d2-osd-seasons"></div><div class="d2-osd-list"><div class="d2-search-empty">Loading...</div></div>';
         document.body.appendChild(drawer);
-        drawer.querySelector('.d2-osd-close').addEventListener('click', function () { closeOsdEpisodeDrawer(false); });
+        drawer.querySelector('.d2-osd-close').addEventListener('click', closeOsdEpisodeDrawer);
         resolvePlayingItem().then(function (playing) {
             if (!state.osdDrawerOpen || !document.body.contains(drawer)) return;
             if (!playing || (!playing.SeriesId && playing.Type !== 'Series')) { drawer.querySelector('.d2-osd-list').innerHTML = '<div class="d2-search-empty">No episode list for this video.</div>'; return; }
             var sid = playing.SeriesId || playing.Id; state.osdSeriesId = sid; state.osdCurrentEpId = playing.Id;
             if (playing.SeriesName) drawer.querySelector('.d2-osd-title').textContent = playing.SeriesName;
             getJSON('Shows/' + sid + '/Seasons', { UserId: getUserId() }).then(function (r) {
-                var seasons = (r && r.Items) || [], act = playing.SeasonId || (seasons.length ? pickDefaultSeasonId(seasons, null) : '');
-                var tw = drawer.querySelector('.d2-osd-seasons');
+                var seasons = (r && r.Items) || [], act = playing.SeasonId || (seasons.length ? pickDefaultSeasonId(seasons, null) : ''), tw = drawer.querySelector('.d2-osd-seasons');
                 if (tw && seasons.length > 1) {
                     tw.innerHTML = seasons.map(function (sn) { return '<button type="button" class="d2-season-tab' + (sn.Id === act ? ' is-active' : '') + '" data-sid="' + escapeHtml(sn.Id) + '">' + escapeHtml(sn.Name || ('Season ' + sn.IndexNumber)) + '</button>'; }).join('');
-                    tw.querySelectorAll('.d2-season-tab').forEach(function (tb) {
-                        tb.addEventListener('click', function () {
-                            tw.querySelectorAll('.d2-season-tab').forEach(function (x) { x.classList.toggle('is-active', x === tb); });
-                            renderOsdEpisodes(drawer, sid, tb.getAttribute('data-sid'), state.osdCurrentEpId);
-                        });
-                    });
+                    tw.querySelectorAll('.d2-season-tab').forEach(function (tb) { tb.addEventListener('click', function () { tw.querySelectorAll('.d2-season-tab').forEach(function (x) { x.classList.toggle('is-active', x === tb); }); renderOsdEpisodes(drawer, sid, tb.getAttribute('data-sid'), state.osdCurrentEpId); }); });
                 } else if (tw) tw.style.display = 'none';
                 renderOsdEpisodes(drawer, sid, act, state.osdCurrentEpId);
             });
@@ -1823,56 +1820,43 @@
     }
 
     /* --- Mobile Pill Dock (+ Bottom Mascot Track!) + Categories Sheet + Romaji Search --- */
-    function closeMobileCatSheet(fromPop) {
-        var bg = document.getElementById('d2-mobile-cat-bg'), sh = document.getElementById('d2-mobile-cat-sheet');
-        if (bg) bg.classList.remove('is-open'); if (sh) sh.classList.remove('is-open');
-        var was = state.catSheetOpen; state.catSheetOpen = false;
-        if (was && !fromPop) popOverlayHistory();
-    }
+    function closeMobileCatSheet() { var bg = document.getElementById('d2-mobile-cat-bg'), sh = document.getElementById('d2-mobile-cat-sheet'); if (bg) bg.classList.remove('is-open'); if (sh) sh.classList.remove('is-open'); state.catSheetOpen = false; }
     function openMobileCatSheet() {
-        closeMobileSearch(true);
+        closeMobileSearch();
         ensureViews().then(function () {
             var bg = document.getElementById('d2-mobile-cat-bg'), sh = document.getElementById('d2-mobile-cat-sheet');
-            if (!bg) { bg = document.createElement('div'); bg.id = 'd2-mobile-cat-bg'; bg.addEventListener('click', function () { closeMobileCatSheet(false); }); document.body.appendChild(bg); }
+            if (!bg) { bg = document.createElement('div'); bg.id = 'd2-mobile-cat-bg'; bg.addEventListener('click', closeMobileCatSheet); document.body.appendChild(bg); }
             if (!sh) { sh = document.createElement('div'); sh.id = 'd2-mobile-cat-sheet'; document.body.appendChild(sh); }
             sh.innerHTML = '<div class="d2-msheet-title">Categories</div><div class="d2-msheet-grid">' +
                 state.viewsOrder.map(function (l, i) { return '<button type="button" class="d2-msheet-tile" data-h="' + escapeHtml(getLibraryHash(l)) + '">' + (ROMAN[i] || i + 1) + ' · ' + escapeHtml(l.name) + '</button>'; }).join('') +
                 '<button type="button" class="d2-msheet-tile" data-h="#/home?tab=1">★ Favorites</button></div>';
-            sh.querySelectorAll('.d2-msheet-tile').forEach(function (t) { t.addEventListener('click', function () { closeMobileCatSheet(true); window.location.hash = t.getAttribute('data-h'); }); });
-            bg.classList.add('is-open'); sh.classList.add('is-open');
-            if (!state.catSheetOpen) { state.catSheetOpen = true; pushOverlayHistory(); }
+            sh.querySelectorAll('.d2-msheet-tile').forEach(function (t) { t.addEventListener('click', function () { closeMobileCatSheet(); window.location.hash = t.getAttribute('data-h'); }); });
+            bg.classList.add('is-open'); sh.classList.add('is-open'); state.catSheetOpen = true;
         });
     }
-    function closeMobileSearch(fromPop) {
-        var ov = document.getElementById('d2-mobile-search'); if (ov) ov.classList.remove('is-open');
-        var was = state.mobileSearchOpen; state.mobileSearchOpen = false;
-        if (was && !fromPop) popOverlayHistory();
-    }
+    function closeMobileSearch() { var ov = document.getElementById('d2-mobile-search'); if (ov) ov.classList.remove('is-open'); state.mobileSearchOpen = false; }
     function openMobileSearch() {
-        closeMobileCatSheet(true);
+        closeMobileCatSheet();
         var ov = document.getElementById('d2-mobile-search');
         if (!ov) {
             ov = document.createElement('div'); ov.id = 'd2-mobile-search';
             ov.innerHTML = '<div class="d2-msearch-head"><input id="d2-mobile-search-input" type="text" placeholder="Search Romaji or title..." /><button type="button" class="d2-msearch-close">Close</button></div><div id="d2-mobile-search-res"></div>';
             document.body.appendChild(ov);
-            ov.querySelector('.d2-msearch-close').addEventListener('click', function () { closeMobileSearch(false); });
+            ov.querySelector('.d2-msearch-close').addEventListener('click', closeMobileSearch);
             var inp = ov.querySelector('#d2-mobile-search-input'), resBox = ov.querySelector('#d2-mobile-search-res');
             function runM() {
-                var q = (inp.value || '').trim();
-                var p = q ? searchRomaji(q) : ensureSearchCatalog().then(function (l) { return l.slice(0, 8); });
+                var q = (inp.value || '').trim(), p = q ? searchRomaji(q) : ensureSearchCatalog().then(function (l) { return l.slice(0, 8); });
                 p.then(function (res) {
                     resBox.innerHTML = renderDropdownRows(res, q ? 'Romaji Matches' : 'Top Picks');
                     var rows = resBox.querySelectorAll('.d2-search-row');
                     var deck = Array.prototype.slice.call(rows).map(function (rw) { return { id: rw.getAttribute('data-s-id'), type: rw.getAttribute('data-s-type'), title: (rw.querySelector('.d2-search-title') || {}).textContent || '' }; });
-                    rows.forEach(function (rw, idx) { rw.addEventListener('click', function () { closeMobileSearch(true); openQuickView(rw.getAttribute('data-s-id'), rw.getAttribute('data-s-type'), deck, idx, false, true); }); });
+                    rows.forEach(function (rw, idx) { rw.addEventListener('click', function () { closeMobileSearch(); openQuickView(rw.getAttribute('data-s-id'), rw.getAttribute('data-s-type'), deck, idx); }); });
                 });
             }
             inp.addEventListener('input', function () { if (state.mobileSearchTimer) window.clearTimeout(state.mobileSearchTimer); state.mobileSearchTimer = window.setTimeout(runM, 160); });
             ov._runM = runM;
         }
-        ov.classList.add('is-open');
-        if (!state.mobileSearchOpen) { state.mobileSearchOpen = true; pushOverlayHistory(); }
-        if (ov._runM) ov._runM();
+        ov.classList.add('is-open'); state.mobileSearchOpen = true; if (ov._runM) ov._runM();
         var f = ov.querySelector('#d2-mobile-search-input'); if (f) window.setTimeout(function () { f.focus(); }, 60);
     }
     function syncMobileDock() {
@@ -1890,10 +1874,10 @@
             nav.querySelectorAll('.d2-mnav-btn').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     var k = btn.getAttribute('data-mnav');
-                    if (k === 'home') { closeMobileCatSheet(true); closeMobileSearch(true); window.location.hash = '#/home'; }
+                    if (k === 'home') { closeMobileCatSheet(); closeMobileSearch(); window.location.hash = '#/home'; }
                     else if (k === 'search') openMobileSearch();
                     else if (k === 'cat') openMobileCatSheet();
-                    else if (k === 'lucky') { closeMobileCatSheet(true); closeMobileSearch(true); pickLuckyAndOpen(); }
+                    else if (k === 'lucky') { closeMobileCatSheet(); closeMobileSearch(); pickLuckyAndOpen(); }
                 });
             });
         }
@@ -1904,12 +1888,10 @@
 
     /* --- Main Route Sync --- */
     function syncUi() {
-        purgeStaleP5Artifacts();
-        ensureBackdrops();
-        enhanceDrawerBrand();
-        if (isLoginPage()) { closeQuickView(true); closeCatDropdown(); closeSearchDropdown(); enhanceLoginPage(); syncDynamicIsland(); return; }
-        if (isVideoPage()) { closeQuickView(true); closeCatDropdown(); closeSearchDropdown(); closeMobileCatSheet(true); closeMobileSearch(true); syncDynamicIsland(); syncMobileDock(); syncVideoOsdEpisodeDrawer(); return; }
-        if (isDashboardRoute()) { closeQuickView(true); closeCatDropdown(); closeSearchDropdown(); removeHero(); syncDynamicIsland(); syncMobileDock(); return; }
+        purgeStaleP5Artifacts(); ensureBackdrops(); enhanceDrawerBrand();
+        if (isLoginPage()) { closeQuickView(); closeCatDropdown(); closeSearchDropdown(); enhanceLoginPage(); syncDynamicIsland(); return; }
+        if (isVideoPage()) { closeQuickView(); closeCatDropdown(); closeSearchDropdown(); closeMobileCatSheet(); closeMobileSearch(); syncDynamicIsland(); syncMobileDock(); syncVideoOsdEpisodeDrawer(); return; }
+        if (isDashboardRoute()) { closeQuickView(); closeCatDropdown(); closeSearchDropdown(); removeHero(); syncDynamicIsland(); syncMobileDock(); return; }
         syncDynamicIsland(); syncMobileDock(); syncMascotHost(); enhanceTitles(); syncDetailPage();
         if (!isApiReady()) return;
 
@@ -1948,14 +1930,13 @@
             window.addEventListener('resize', function () { syncMascotHost(); state.anchorEl = null; state.anchorRestTop = null; });
         }
         function onNav() {
-            closeQuickView(true); closeCatDropdown(); closeSearchDropdown(); closeMobileCatSheet(true); closeMobileSearch(true); closeOsdEpisodeDrawer(true);
+            closeQuickView(); closeCatDropdown(); closeSearchDropdown(); closeMobileCatSheet(); closeMobileSearch(); closeOsdEpisodeDrawer();
             document.body.classList.remove('d2-nav-hidden');
             state.currentRouteKey = ''; state.lastScrollY = 0; state.anchorEl = null; state.anchorRestTop = null;
             try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
             scheduleSync();
         }
         window.addEventListener('hashchange', onNav);
-        window.addEventListener('popstate', function () { if (!hasAnyOverlayOpen()) onNav(); });
         if (!state.observer && document.body) { state.observer = new MutationObserver(scheduleSync); state.observer.observe(document.body, { childList: true, subtree: true }); }
         var tries = 0, poll = window.setInterval(function () {
             tries++;
