@@ -250,22 +250,34 @@ body.d2-shell-active header.MuiAppBar-root .MuiToolbar-root {
     padding-left: 16px !important;
     padding-right: 18px !important;
 }
-/* Hide duplicate native search button, brand mark, and MUI nav links (Favourites, Airing, Anime...) */
-body.d2-shell-active header.MuiAppBar-root a.MuiButton-sizeLarge,
-body.d2-shell-active header.MuiAppBar-root a.MuiButton-root,
-body.d2-shell-active header.MuiAppBar-root button.MuiButton-root:not(.MuiIconButton-root):not([aria-controls="app-user-menu"]),
-body.d2-shell-active header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type,
-body.d2-shell-active header.MuiAppBar-root a[href="#/home"],
-body.d2-shell-active header.MuiAppBar-root a[href="/home"],
-body.d2-shell-active header.MuiAppBar-root a[href="#/"],
-body.d2-shell-active header.MuiAppBar-root a[href="/"],
+/* Hide duplicate native search button, brand mark, and MUI nav links ONLY in the FIRST topbar toolbar */
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type a.MuiButton-sizeLarge,
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type a.MuiButton-root,
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type button.MuiButton-root:not(.MuiIconButton-root):not([aria-controls="app-user-menu"]),
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type > .MuiStack-root:first-of-type,
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type a[href="#/home"],
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type a[href="/home"],
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type a[href="#/"],
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type a[href="/"],
 body.d2-shell-active .skinHeader:not(.osdHeader) .headerButton.headerSearchButton,
-body.d2-shell-active header.MuiAppBar-root button[aria-label*="Search" i],
-body.d2-shell-active header.MuiAppBar-root a[href*="search" i] {
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type button[aria-label*="Search" i],
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type a[href*="search" i] {
     display: none !important;
 }
-body.d2-shell-active header.MuiAppBar-root .MuiToolbar-root > *:last-child {
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:first-of-type > *:last-child {
     margin-left: auto !important;
+}
+/* Give the second MUI toolbar (Library sub-toolbar: Shows, Play All, Shuffle, Filter, Sort) a clean frosted dark bar */
+body.d2-shell-active header.MuiAppBar-root > .MuiToolbar-root:nth-of-type(2) {
+    background: rgba(9, 10, 15, 0.84) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10) !important;
+    pointer-events: auto !important;
+    min-height: 52px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
 }
 /* Hide legacy top section tabs on Home so Dynamic Island owns navigation */
 body.d2-shell-active .headerTabs,
