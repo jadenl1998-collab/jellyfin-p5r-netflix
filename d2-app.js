@@ -301,6 +301,18 @@
                 isFallback: true
             };
         }
+        if (item.SeriesId) {
+            return {
+                url: getApiUrl('Items/' + item.SeriesId + '/Images/Primary', { maxWidth: 960, quality: 86 }),
+                isFallback: true
+            };
+        }
+        if (item.Id) {
+            return {
+                url: getApiUrl('Items/' + item.Id + '/Images/Primary', { maxWidth: 960, quality: 86 }),
+                isFallback: true
+            };
+        }
         return { url: '', isFallback: true };
     }
     function buildLogoUrl(item) {
@@ -633,6 +645,7 @@
             state.mascotPos = o.pos;
             m.style.left = o.pos + '%';
         }
+        m.classList.toggle('bubble-left', state.mascotPos > 62);
 
         if (scenario === 'patrol') {
             showMascotBubble('', '', 0);
@@ -1039,6 +1052,19 @@
     }
 
     /* --- Subway Platform Screen Gate Hero + Passing Train Light-Flash --- */
+    function closeSearchDropdown() {
+        if (state.searchTimer) { window.clearTimeout(state.searchTimer); state.searchTimer = null; }
+        var dd = document.getElementById('d2-search-dropdown');
+        var island = document.getElementById('d2-island');
+        var inp = document.getElementById('d2-search-input');
+        var clr = document.querySelector('.d2-search-clear');
+        if (dd) { dd.classList.remove('is-open'); dd.innerHTML = ''; }
+        if (island) island.classList.remove('is-search-active');
+        if (inp) { inp.value = ''; inp.blur(); }
+        if (clr) clr.classList.remove('is-visible');
+        if (state.mascotScenario === 'search-peek') setMascotScenario('patrol');
+    }
+
     function toSlide(item, mode, libName) {
         var isEp = item.Type === 'Episode';
         var title = isEp ? (item.SeriesName || item.Name || '') : (item.Name || '');
@@ -1071,6 +1097,7 @@
             year: item.ProductionYear ? String(item.ProductionYear) : '',
             genres: (item.Genres || []).slice(0, 2),
             backdropUrl: bgInfo.url,
+            posterUrl: buildPosterUrl(item) || (item.SeriesId ? getApiUrl('Items/' + item.SeriesId + '/Images/Primary', { maxWidth: 960, quality: 86 }) : ''),
             isPosterFallback: bgInfo.isFallback,
             logoUrl: buildLogoUrl(item)
         };
@@ -1319,6 +1346,28 @@
         targetEl.parentNode.insertBefore(hero, targetEl);
         state.heroEl = hero;
 
+        /* Probe every hero slide image; auto-swap broken Backdrop URLs to blurred poster fallback */
+        var slideBgDivs = hero.querySelectorAll('.d2-hero-slide-bg');
+        slides.forEach(function (sl, idx) {
+            var bgDiv = slideBgDivs[idx];
+            if (!bgDiv) return;
+            var testUrl = sl.backdropUrl;
+            var fallback = sl.posterUrl;
+            function applyFallback() {
+                if (fallback && bgDiv.getAttribute('data-fb-applied') !== '1') {
+                    bgDiv.setAttribute('data-fb-applied', '1');
+                    bgDiv.style.backgroundImage = 'url(\'' + fallback.replace(/'/g, '%27') + '\')';
+                    bgDiv.classList.add('is-poster-fallback');
+                    sl.backdropUrl = fallback;
+                    sl.isPosterFallback = true;
+                }
+            }
+            if (!testUrl) { applyFallback(); return; }
+            var probe = new Image();
+            probe.onerror = applyFallback;
+            probe.src = testUrl;
+        });
+
         hero.addEventListener('mouseenter', function () { state.heroPaused = true; });
         hero.addEventListener('mouseleave', function () { state.heroPaused = false; });
 
@@ -1385,6 +1434,40 @@
                 var sp = document.createElement('span');
                 sp.innerHTML = buildMascotSvg().replace('<svg ', '<svg class="d2-cw-mascot" ');
                 if (sp.firstChild) el.appendChild(sp.firstChild);
+            }
+        }
+    }
+
+    /* --- Deduplicate Continue Watching (keep latest SxxExx per show) --- */
+    function parseEpOrder(text) {
+        var m = String(text || '').match(/S(\d+)\s*:?\s*E(\d+)/i);
+        return m ? { s: parseInt(m[1], 10), e: parseInt(m[2], 10) } : null;
+    }
+    function deduplicateContinueWatching() {
+        var cards = document.querySelectorAll('.homeSectionsContainer .section0 .card');
+        if (!cards || !cards.length) return;
+        var groups = {}, order = [], i, j;
+        for (i = 0; i < cards.length; i++) {
+            var tEl = cards[i].querySelector('.cardText-first');
+            var key = tEl ? (tEl.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase() : '';
+            if (!key) continue;
+            if (!groups[key]) { groups[key] = []; order.push(key); }
+            groups[key].push(cards[i]);
+        }
+        for (i = 0; i < order.length; i++) {
+            var list = groups[order[i]];
+            if (list.length <= 1) continue;
+            var bestIdx = 0, bestEp = null;
+            for (j = 0; j < list.length; j++) {
+                var secEl = list[j].querySelector('.cardText-secondary');
+                var parsed = parseEpOrder(secEl ? secEl.textContent : '');
+                if (parsed && (!bestEp || parsed.s > bestEp.s || (parsed.s === bestEp.s && parsed.e > bestEp.e))) {
+                    bestEp = parsed;
+                    bestIdx = j;
+                }
+            }
+            for (j = 0; j < list.length; j++) {
+                list[j].style.display = (j === bestIdx) ? '' : 'none';
             }
         }
     }
@@ -2021,9 +2104,9 @@
     /* --- Main Route Synchronizer --- */
     function syncUi() {
         ensureCityBackdrop();
-        if (isLoginPage()) { enhanceLoginPage(); syncDynamicIsland(); return; }
-        if (isVideoPage()) { closeQuickView(); syncDynamicIsland(); syncMobileDock(); return; }
-        if (isDashboardRoute()) { removeHero(); syncDynamicIsland(); syncMobileDock(); return; }
+        if (isLoginPage()) { closeQuickView(); closeSearchDropdown(); enhanceLoginPage(); syncDynamicIsland(); return; }
+        if (isVideoPage()) { closeQuickView(); closeSearchDropdown(); syncDynamicIsland(); syncMobileDock(); return; }
+        if (isDashboardRoute()) { closeQuickView(); closeSearchDropdown(); removeHero(); syncDynamicIsland(); syncMobileDock(); return; }
 
         syncDynamicIsland();
         syncMobileDock();
@@ -2033,6 +2116,7 @@
         if (!isApiReady()) return;
 
         if (isHomePage()) {
+            deduplicateContinueWatching();
             enhanceHomeBadges();
             syncMyMediaFlipDeck();
             var hc = document.querySelector('.homeSectionsContainer');
@@ -2077,8 +2161,15 @@
     function boot() {
         ensureCityBackdrop();
         initCardInterceptor();
-        window.addEventListener('hashchange', function () { state.currentRouteKey = ''; scheduleSync(); });
-        window.addEventListener('popstate', function () { state.currentRouteKey = ''; scheduleSync(); });
+        function onRouteNav() {
+            closeQuickView();
+            closeSearchDropdown();
+            state.currentRouteKey = '';
+            try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+            scheduleSync();
+        }
+        window.addEventListener('hashchange', onRouteNav);
+        window.addEventListener('popstate', onRouteNav);
         if (!state.observer && document.body) {
             state.observer = new MutationObserver(scheduleSync);
             state.observer.observe(document.body, { childList: true, subtree: true });

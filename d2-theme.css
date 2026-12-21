@@ -57,6 +57,20 @@
 }
 
 /* --- 1. Base Canvas, Cityscape Atmosphere & MPV Video Transparency --- */
+#d2-island-shell,
+#d2-island-shell *,
+.d2-brand-btn,
+.d2-brand-btn *,
+.d2-hero-gate,
+.d2-hero-gate *,
+#d2-quickview-backdrop,
+#d2-quickview-backdrop *,
+.d2-flip-deck,
+.d2-flip-deck *,
+#d2-mobile-nav,
+#d2-mobile-nav * {
+    box-sizing: border-box !important;
+}
 html:not(.transparentDocument) {
     background-color: var(--d2-obsidian) !important;
     color: var(--d2-text) !important;
@@ -236,8 +250,11 @@ body.d2-shell-active header.MuiAppBar-root .MuiToolbar-root {
     padding-left: 16px !important;
     padding-right: 18px !important;
 }
-/* Hide duplicate native search button and native brand mark when our Dynamic Island is active */
+/* Hide duplicate native search button, brand mark, and MUI nav links (Favourites, Airing, Anime...) */
 body.d2-shell-active header.MuiAppBar-root a.MuiButton-sizeLarge,
+body.d2-shell-active header.MuiAppBar-root a.MuiButton-root,
+body.d2-shell-active header.MuiAppBar-root button.MuiButton-root:not(.MuiIconButton-root):not([aria-controls="app-user-menu"]),
+body.d2-shell-active header.MuiAppBar-root .MuiToolbar-root > .MuiStack-root:first-of-type,
 body.d2-shell-active header.MuiAppBar-root a[href="#/home"],
 body.d2-shell-active header.MuiAppBar-root a[href="/home"],
 body.d2-shell-active header.MuiAppBar-root a[href="#/"],
@@ -246,6 +263,9 @@ body.d2-shell-active .skinHeader:not(.osdHeader) .headerButton.headerSearchButto
 body.d2-shell-active header.MuiAppBar-root button[aria-label*="Search" i],
 body.d2-shell-active header.MuiAppBar-root a[href*="search" i] {
     display: none !important;
+}
+body.d2-shell-active header.MuiAppBar-root .MuiToolbar-root > *:last-child {
+    margin-left: auto !important;
 }
 /* Hide legacy top section tabs on Home so Dynamic Island owns navigation */
 body.d2-shell-active .headerTabs,
@@ -659,13 +679,13 @@ body.d2-shell-active::before {
 #d2-mascot.is-facing-left svg {
     transform: scaleX(-1);
 }
-/* Comic speech bubble appears cleanly below mascot when near top edge so it never clips! */
+/* Comic speech bubble floats cleanly beside Morgana above the Dynamic Island (never covers nav!) */
 #d2-mascot-bubble {
     position: absolute;
-    top: 32px;
-    bottom: auto;
-    left: 50%;
-    transform: translateX(-50%) translateY(-4px) scale(0.88) rotate(-2deg);
+    bottom: 4px;
+    top: auto;
+    left: calc(100% + 10px);
+    transform: translateX(-4px) scale(0.9);
     background: var(--d2-white);
     color: #0b0c12;
     font-family: var(--d2-font-display);
@@ -673,34 +693,50 @@ body.d2-shell-active::before {
     font-weight: 800;
     letter-spacing: 0.03em;
     line-height: 1.15;
-    padding: 5px 10px;
+    padding: 5px 11px;
     border: 2px solid #090a0f;
     border-radius: 9px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.72);
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
     z-index: 1005;
-    transition: opacity 0.2s ease, transform 0.28s var(--d2-ease-spring);
+    transition: opacity 0.2s ease, transform 0.26s var(--d2-ease-spring);
 }
 #d2-mascot-bubble::after {
     content: "";
     position: absolute;
-    top: -6px;
+    top: 50%;
+    left: -6px;
     bottom: auto;
-    left: 50%;
     width: 9px;
     height: 9px;
     background: var(--d2-white);
     border-left: 2px solid #090a0f;
-    border-top: 2px solid #090a0f;
+    border-bottom: 2px solid #090a0f;
     border-right: none;
-    border-bottom: none;
-    transform: translateX(-50%) rotate(45deg);
+    border-top: none;
+    transform: translateY(-50%) rotate(45deg);
 }
 #d2-mascot.show-bubble #d2-mascot-bubble {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1) rotate(-2deg);
+    transform: translateX(0) scale(1);
+}
+#d2-mascot.bubble-left #d2-mascot-bubble {
+    left: auto;
+    right: calc(100% + 10px);
+    transform: translateX(4px) scale(0.9);
+}
+#d2-mascot.bubble-left.show-bubble #d2-mascot-bubble {
+    transform: translateX(0) scale(1);
+}
+#d2-mascot.bubble-left #d2-mascot-bubble::after {
+    left: auto;
+    right: -6px;
+    border-left: none;
+    border-bottom: none;
+    border-right: 2px solid #090a0f;
+    border-top: 2px solid #090a0f;
 }
 
 /* Floating comic SFX tag (Zzz, !!, ♥, ★, ☽, popcorn) */
@@ -1031,8 +1067,8 @@ body.d2-shell-active #itemDetailPage {
     height: 100%;
     display: flex;
     align-items: stretch;
-    padding: 36px 0 14px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 18%);
+    padding: 38px 0 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, transparent 18%);
 }
 
 /* Left & right translucent glass safety gate panels (reveal passing train behind!) */
@@ -1042,11 +1078,11 @@ body.d2-shell-active #itemDetailPage {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(180deg, rgba(16, 20, 30, 0.42), rgba(10, 12, 18, 0.62));
+    background: linear-gradient(180deg, rgba(14, 18, 28, 0.30), rgba(10, 12, 18, 0.46));
     border-top: 1px solid rgba(255, 255, 255, 0.16);
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     flex-shrink: 0;
 }
 .d2-gate-wing-left {
@@ -1283,6 +1319,9 @@ body.d2-shell-active #itemDetailPage {
     letter-spacing: 0.05em;
     color: #f4f5fa;
     opacity: 0.92;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .d2-hero-overview {
     margin: 0;
@@ -2173,6 +2212,39 @@ body.d2-shell-active #itemDetailPage {
 /* --- 9. Library Browse Toolbar Harmonization --- */
 .listTopPaging {
     padding: 8px var(--d2-gutter) !important;
+}
+.libraryPage .padded-top-focusscale,
+.libraryPage .itemsViewSettingsContainer,
+.libraryPage .MuiStack-root[class*="css-"] > .MuiToolbar-root,
+#tvshowsPage .listTopPaging,
+#moviesPage .listTopPaging {
+    background: rgba(9, 10, 15, 0.86) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border-radius: 14px !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    margin: 0 var(--d2-gutter) 12px !important;
+    padding: 6px 14px !important;
+}
+.libraryPage .MuiButton-containedPrimary,
+.libraryPage .MuiButtonGroup-root .MuiButton-contained,
+.libraryPage .MuiButtonGroup-root .MuiButton-root:first-of-type {
+    background: linear-gradient(135deg, #e51428 0%, #b50c1d 100%) !important;
+    color: var(--d2-white) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    box-shadow: 0 6px 18px rgba(220, 20, 40, 0.36) !important;
+    font-family: var(--d2-font-display) !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.05em !important;
+}
+.libraryPage .MuiButtonGroup-root .MuiButton-contained:not(:first-of-type),
+.libraryPage .MuiButtonGroup-root .MuiButton-outlined {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: var(--d2-white) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+.alphaPicker {
+    top: 112px !important;
 }
 .viewControlsButton,
 .btnSelectView,
