@@ -240,12 +240,15 @@
         function handleScroll(ev) {
             if (isVideoPage() || isDashboardRoute() || isLoginPage()) return;
             var el = ev && ev.target;
-            var y = 0;
-            if (el && el !== document && typeof el.scrollTop === 'number' && el.scrollTop >= 0 && el.classList && (el.classList.contains('mainAnimatedPage') || el.classList.contains('scrollFrameY'))) {
-                y = el.scrollTop;
-            } else {
-                y = window.scrollY || document.documentElement.scrollTop || 0;
-            }
+            /* Ignore internal scrolls inside dropdowns, search, or Quick-View modal */
+            if (el && el.closest && (el.closest('#d2-quickview-backdrop') || el.closest('#d2-search-dropdown') || el.closest('#d2-cat-dropdown') || el.closest('#d2-mobile-search'))) return;
+            var docY = Math.max(
+                window.scrollY || 0,
+                (document.documentElement && document.documentElement.scrollTop) || 0,
+                (document.body && document.body.scrollTop) || 0
+            );
+            var elY = (el && el !== document && el !== window && typeof el.scrollTop === 'number') ? el.scrollTop : 0;
+            var y = Math.max(docY, elY);
             var city = document.getElementById('d2-city-backdrop');
             if (city && !isReducedMotion()) {
                 city.style.setProperty('--d2-city-parallax', Math.min(28, Math.round(y * 0.04)) + 'px');
@@ -260,8 +263,8 @@
                 return;
             }
             var delta = y - state.lastScrollY;
-            if (Math.abs(delta) < 10) return;
-            if (delta > 0 && y > 88) {
+            if (Math.abs(delta) < 8) return;
+            if (delta > 0 && y > 80) {
                 document.body.classList.add('d2-nav-hidden');
             } else if (delta < 0) {
                 document.body.classList.remove('d2-nav-hidden');

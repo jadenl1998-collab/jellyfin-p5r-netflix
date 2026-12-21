@@ -778,6 +778,10 @@ body.d2-nav-hidden header.MuiAppBar-root {
 body.d2-shell-active .page:not(#videoOsdPage):not(#loginPage) {
     padding-top: 74px !important;
 }
+body.d2-shell-active #tvshowsPage,
+body.d2-shell-active #moviesPage {
+    padding-top: 124px !important;
+}
 body.d2-shell-active #itemDetailPage {
     padding-top: 72px !important;
 }
