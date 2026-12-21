@@ -233,17 +233,50 @@
     }
     function hasBdFlag(item) { return /\b(BD|BDRip|Blu-?ray)\b/i.test(String((item && (item.Path || item.Name)) || '')); }
     function detectDarkLogo(imgEl) {
-        try {
-            imgEl.addEventListener('load', function () {
-                try {
-                    var c = document.createElement('canvas'); c.width = 48; c.height = 24;
-                    var ctx = c.getContext('2d'); ctx.drawImage(imgEl, 0, 0, 48, 24);
-                    var d = ctx.getImageData(0, 0, 48, 24).data, sum = 0, cnt = 0;
-                    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 140) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; cnt++; }
-                    if (cnt > 20 && (sum / cnt) < 62) imgEl.classList.add('is-dark-logo');
-                } catch (e) { /* ok */ }
-            });
-        } catch (e) { /* ignore */ }
+        if (!imgEl) return;
+        function analyze() {
+            try {
+                var c = document.createElement('canvas'); c.width = 48; c.height = 24;
+                var ctx = c.getContext('2d'); ctx.drawImage(imgEl, 0, 0, 48, 24);
+                var d = ctx.getImageData(0, 0, 48, 24).data, sum = 0, cnt = 0;
+                for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 140) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; cnt++; }
+                if (cnt > 20 && (sum / cnt) < 80) imgEl.classList.add('is-dark-logo');
+            } catch (e) {
+                imgEl.style.filter = 'drop-shadow(0 0 12px rgba(255, 255, 255, 0.35)) drop-shadow(0 6px 18px rgba(0, 0, 0, 0.9))';
+            }
+        }
+        if (imgEl.complete && imgEl.naturalWidth > 0) analyze();
+        else imgEl.addEventListener('load', analyze);
+    }
+
+    /* Exact Hero Top-Gap Compensator (14-18px below island / toolbar / mobile header) */
+    function alignHeroTopGap(heroEl) {
+        var el = heroEl || state.heroEl;
+        if (!el || !document.body.contains(el)) return;
+        var winY = Math.max(window.scrollY || 0, window.pageYOffset || 0, (document.documentElement && document.documentElement.scrollTop) || 0);
+        if (winY > 4) return;
+        var desiredTop = 86;
+        if (isDesktopWidth()) {
+            var tb = document.querySelector('header.MuiAppBar-root > .MuiToolbar-root:nth-of-type(2)');
+            var isl = document.getElementById('d2-island');
+            if (getCurrentLibraryId() && tb && tb.getBoundingClientRect().height > 8) {
+                desiredTop = Math.round(tb.getBoundingClientRect().bottom + 14);
+            } else if (isl && isl.getBoundingClientRect().height > 8) {
+                desiredTop = Math.round(isl.getBoundingClientRect().bottom + 18);
+            } else {
+                desiredTop = 96;
+            }
+        } else {
+            var hdr = document.querySelector('header.MuiAppBar-root, .skinHeader:not(.osdHeader)');
+            desiredTop = (hdr && hdr.getBoundingClientRect().height > 8) ? Math.round(hdr.getBoundingClientRect().bottom + 10) : 70;
+        }
+        el.style.marginTop = '';
+        var rect = el.getBoundingClientRect();
+        var excess = Math.round(rect.top - desiredTop);
+        if (excess > 6) el.style.marginTop = (-Math.min(excess, 220)) + 'px';
+        else if (excess < -4) el.style.marginTop = Math.min(-excess, 120) + 'px';
+        state.anchorEl = null;
+        state.anchorRestTop = null;
     }
 
     /* --- Backdrops --- */
@@ -843,8 +876,11 @@
     }
 
     /* --- Compact Dynamic Island --- */
-    function renderDropdownRows(results, label) {
-        if (!results || !results.length) return '<div class="d2-search-empty">No Romaji matches found.</div>';
+    function renderDropdownRows(results, label, query) {
+        if (!results || !results.length) {
+            var qMsg = query ? (' "' + escapeHtml(query) + '"') : '';
+            return '<div class="d2-search-empty">No titles matched' + qMsg + '. Try Romaji, Japanese, or English &mdash; or press Enter for full search.</div>';
+        }
         return '<div class="d2-dd-label">' + escapeHtml(label) + '</div>' + results.map(function (r) {
             var imgStyle = r.posterUrl ? (' style="background-image:url(\'' + r.posterUrl.replace(/'/g, '%27') + '\')"') : '';
             var sub = [r.romaji && r.romaji !== r.title ? r.romaji : '', r.year, r.rating ? ('★ ' + r.rating) : '', r.type === 'Movie' ? 'Movie' : 'Series'].filter(Boolean).join(' · ');
@@ -884,7 +920,7 @@
                     '<div id="d2-mascot-track"><button type="button" id="d2-mascot" data-scenario="patrol" title="Click or drag Morgana!"><span id="d2-mascot-bubble"></span><span id="d2-mascot-sfx"></span>' + buildMascotSvg() + '</button></div>' +
                     '<button type="button" class="d2-nav-btn" data-d2-nav="home">' + ICONS.home + '<span>Home</span></button>' +
                     '<button type="button" class="d2-nav-btn" id="d2-cat-toggle">' + ICONS.cat + '<span>Categories</span><span class="d2-cat-caret">&#9662;</span></button>' +
-                    '<div class="d2-search-box"><span class="d2-search-icon">' + ICONS.search + '</span><input id="d2-search-input" type="text" placeholder="Search Romaji or title..." autocomplete="off" /><span class="d2-search-kbd">Ctrl K</span><button type="button" class="d2-search-clear" aria-label="Clear">&times;</button></div>' +
+                    '<div class="d2-search-box"><span class="d2-search-icon">' + ICONS.search + '</span><input id="d2-search-input" type="text" placeholder="Search Romaji, JP, or English..." autocomplete="off" /><span class="d2-search-kbd">Ctrl K</span><button type="button" class="d2-search-clear" aria-label="Clear">&times;</button></div>' +
                     '<button type="button" class="d2-lucky-btn" title="Random unwatched Tarot pick">' + ICONS.dice + '<span>Lucky</span></button>' +
                     '<div id="d2-cat-dropdown"></div>' +
                     '<div id="d2-search-dropdown"></div>' +
@@ -931,7 +967,7 @@
                 if (!val) { renderRecs(); return; }
                 searchRomaji(val).then(function (res) {
                     if (document.activeElement !== input || (input.value || '').trim() !== val) return;
-                    dd.innerHTML = renderDropdownRows(res, 'Romaji Matches'); dd.classList.add('is-open'); wireDD();
+                    dd.innerHTML = renderDropdownRows(res, 'Search Matches', val); dd.classList.add('is-open'); wireDD();
                     setMascotScenario('search-peek', { pos: 52, bubble: res.length ? ('Found ' + res.length + '!') : 'Nothing found' });
                 });
             }
@@ -983,9 +1019,9 @@
             id: item.Id, itemType: item.Type || 'Series', detailsId: isEp ? (item.SeriesId || item.Id) : item.Id, favTargetId: isEp ? (item.SeriesId || item.Id) : item.Id, playId: item.Id, positionTicks: pos,
             isFav: !!ud.IsFavorite, isBd: hasBdFlag(item), title: title,
             badge: isEp ? (pos > 0 ? ('RESUME · ' + code) : ('LATEST · ' + (code || 'EP'))) : (libName ? ('FEATURED · ' + libName.toUpperCase()) : 'DOUBLE2 PICK'),
-            epSub: isEp ? trimText((code ? (code + ' — ') : '') + (item.Name || ''), 56) : (pos > 0 ? ('RESUME · ' + pct + '% Watched') : (mode === 'movie' ? 'Film · Ready to stream' : 'Series · Select any episode')),
+            epSub: isEp ? trimText((code ? (code + ' — ') : '') + (item.Name || ''), 56) : (pos > 0 ? ('RESUME · ' + pct + '% Watched') : (item.ChildCount ? (item.ChildCount + (item.ChildCount === 1 ? ' Season' : ' Seasons')) : '')),
             playLabel: pos > 0 ? 'Resume' : (isEp ? 'Play Latest' : 'Play'),
-            overview: item.Overview ? trimText(item.Overview, 170) : 'Open Quick View to pick a season or episode immediately.',
+            overview: item.Overview ? trimText(item.Overview, 170) : '',
             rating: (typeof item.CommunityRating === 'number' && item.CommunityRating > 0) ? item.CommunityRating.toFixed(1) : '',
             cert: item.OfficialRating ? trimText(item.OfficialRating, 10) : '', year: item.ProductionYear ? String(item.ProductionYear) : '', genres: (item.Genres || []).slice(0, 2),
             backdropUrl: bgInfo.url, posterUrl: buildPosterUrl(item) || (item.SeriesId ? getApiUrl('Items/' + item.SeriesId + '/Images/Primary', { maxWidth: 960, quality: 86 }) : ''),
@@ -1041,7 +1077,9 @@
         var titleHtml = s.logoUrl ? '<img class="d2-hero-logo" src="' + escapeHtml(s.logoUrl) + '" alt="' + escapeHtml(s.title) + '" /><h1 class="d2-hero-title" style="display:none;">' + escapeHtml(s.title) + '</h1>' : '<h1 class="d2-hero-title">' + escapeHtml(s.title) + '</h1>';
         content.innerHTML =
             '<div class="d2-hero-badge"><span class="d2-hero-badge-dot"></span><span>' + escapeHtml(s.badge) + '</span></div>' +
-            titleHtml + '<div class="d2-hero-meta">' + meta.join('') + '</div><p class="d2-hero-ep-sub">' + escapeHtml(s.epSub) + '</p><p class="d2-hero-overview">' + escapeHtml(s.overview) + '</p>' +
+            titleHtml + '<div class="d2-hero-meta">' + meta.join('') + '</div>' +
+            (s.epSub ? '<p class="d2-hero-ep-sub">' + escapeHtml(s.epSub) + '</p>' : '') +
+            (s.overview ? '<p class="d2-hero-overview">' + escapeHtml(s.overview) + '</p>' : '') +
             '<div class="d2-hero-actions">' +
                 '<button type="button" class="d2-btn d2-btn-primary d2-h-play">' + ICONS.play + '<span>' + escapeHtml(s.playLabel) + '</span></button>' +
                 '<button type="button" class="d2-btn d2-btn-glass d2-h-info">' + ICONS.info + '<span>Quick View</span></button>' +
@@ -1119,6 +1157,8 @@
         });
         hero.querySelectorAll('.d2-hero-dot').forEach(function (d) { d.addEventListener('click', function (e) { e.stopPropagation(); var i = parseInt(d.getAttribute('data-didx'), 10); if (!isNaN(i) && i !== state.activeIndex) triggerTrainSwap(i, i > state.activeIndex ? 1 : -1); }); });
         renderHeroContent(0); startHeroTimer();
+        alignHeroTopGap(hero);
+        window.setTimeout(function () { alignHeroTopGap(hero); }, 300);
     }
 
     /* --- Animated Ransom-Note Hover Wave Titles + Ep Hover Preview + Badges --- */
@@ -1171,10 +1211,16 @@
         card.setAttribute('data-d2-prev', '1');
         var epTitle = ((card.querySelector('.cardText-secondary') || {}).textContent || '').replace(/\s+/g, ' ').trim();
         var prev = document.createElement('div'); prev.className = 'd2-ep-hover-preview';
-        prev.innerHTML = '<div class="d2-ep-hover-scrim"><span class="d2-ep-preview-tag">EP PREVIEW</span>' + (epTitle ? '<span class="d2-ep-preview-sub">' + escapeHtml(trimText(epTitle, 38)) + '</span>' : '') + '</div>';
+        var scrim = document.createElement('div'); scrim.className = 'd2-ep-hover-scrim';
+        scrim.innerHTML = '<span class="d2-ep-preview-tag">EP PREVIEW</span>' + (epTitle ? '<span class="d2-ep-preview-sub">' + escapeHtml(trimText(epTitle, 34)) + '</span>' : '');
         w.appendChild(prev);
+        w.appendChild(scrim);
         var loaded = false;
         card.addEventListener('mouseenter', function () {
+            if (!prev.style.backgroundImage && w.style.backgroundImage) {
+                prev.style.backgroundImage = w.style.backgroundImage;
+                prev.classList.add('is-loaded');
+            }
             if (loaded) return; loaded = true;
             var url = getApiUrl('Items/' + itemId + '/Images/Primary', { maxWidth: 720, quality: 88 });
             var pre = new Image();
@@ -1293,7 +1339,7 @@
                     '<div class="d2-ep-play-overlay">&#9654;</div>' + (pct > 0 && !ud.Played ? '<div class="d2-ep-progress"><div class="d2-ep-progress-bar" style="width:' + pct + '%"></div></div>' : '') +
                 '</div>' +
                 '<div class="d2-ep-info"><div class="d2-ep-title-line"><div class="d2-ep-title">' + escapeHtml(ep.Name || ('Episode ' + (i + 1))) + (hasBdFlag(ep) ? ' <span class="d2-meta-pill d2-meta-bd">BD</span>' : '') + '</div><span class="d2-ep-runtime">' + escapeHtml(formatRuntime(ep.RunTimeTicks)) + '</span></div>' + (ep.Overview ? '<p class="d2-ep-desc">' + escapeHtml(ep.Overview) + '</p>' : '') + '</div>' +
-                '<button type="button" class="d2-ep-info-btn" data-ep-page="' + escapeHtml(ep.Id) + '" title="Episode page">i</button></div>';
+                '<button type="button" class="d2-ep-info-btn" data-ep-page="' + escapeHtml(ep.Id) + '" title="Episode details page" aria-label="Open episode details page">i</button></div>';
         }).join('');
         listEl.querySelectorAll('.d2-ep-row').forEach(function (row) {
             row.addEventListener('click', function (ev) { if (ev.target.closest('.d2-ep-info-btn')) return; playItem(row.getAttribute('data-ep-id'), { type: 'Episode', positionTicks: parseInt(row.getAttribute('data-pos') || '0', 10) }); });
@@ -1349,10 +1395,12 @@
             '<div class="d2-qv-top-row"><div class="d2-qv-poster"' + (posterUrl ? (' style="background-image:url(\'' + posterUrl.replace(/'/g, '%27') + '\')"') : '') + '></div><div class="d2-qv-info">' +
                 (logoUrl ? '<img class="d2-qv-logo" src="' + escapeHtml(logoUrl) + '" alt="' + escapeHtml(item.Name || '') + '" /><h2 class="d2-qv-title" style="display:none;">' + escapeHtml(item.Name || '') + '</h2>' : '<h2 class="d2-qv-title">' + escapeHtml(item.Name || '') + '</h2>') +
                 '<div class="d2-qv-meta">' + meta.join('') + '</div>' +
-                '<div class="d2-qv-actions"><button type="button" class="d2-btn d2-btn-primary d2-qv-play">' + ICONS.play + '<span>' + (playTicks > 0 ? 'Resume' : (nextUp ? 'Play Next' : 'Play')) + '</span></button><button type="button" class="d2-btn d2-btn-glass d2-btn-icon d2-qv-fav' + (ud.IsFavorite ? ' is-fav' : '') + '" aria-label="Favorite">' + (ud.IsFavorite ? ICONS.fav : ICONS.favOutline) + '</button><button type="button" class="d2-btn d2-btn-glass d2-qv-open-page" title="Open full series page">' + ICONS.ext + '</button></div>' +
+                '<div class="d2-qv-actions"><button type="button" class="d2-btn d2-btn-primary d2-qv-play">' + ICONS.play + '<span>' + (playTicks > 0 ? 'Resume' : (nextUp ? 'Play Next' : 'Play')) + '</span></button><button type="button" class="d2-btn d2-btn-glass d2-btn-icon d2-qv-fav' + (ud.IsFavorite ? ' is-fav' : '') + '" aria-label="Favorite">' + (ud.IsFavorite ? ICONS.fav : ICONS.favOutline) + '</button><button type="button" class="d2-btn d2-btn-glass d2-qv-open-page" title="Open full page">' + ICONS.ext + '<span>' + (item.Type === 'Movie' ? 'Details' : 'Series Page') + '</span></button></div>' +
             '</div></div>' + luckyBar +
             (item.Overview ? '<p class="d2-qv-overview">' + escapeHtml(item.Overview) + '</p>' : '') +
-            (state.modalDeck.length > 1 ? '<div class="d2-qv-swipe-hint">← → Swipe anywhere or press Arrow keys to switch shows</div>' : '') + epHtml;
+            (state.modalDeck.length > 1 ? (isDesktopWidth()
+                ? '<div class="d2-qv-swipe-hint"><span class="d2-kbd">&larr;</span><span class="d2-kbd">&rarr;</span><span>Switch show or drag card</span><span class="d2-qv-hint-sep">&middot;</span><span class="d2-kbd">Esc</span><span>Close</span></div>'
+                : '<div class="d2-qv-swipe-hint"><span>&larr; Swipe left or right anywhere to switch shows &rarr;</span></div>') : '') + epHtml;
 
         var mLogo = body.querySelector('.d2-qv-logo'); if (mLogo) { mLogo.onerror = function () { mLogo.style.display = 'none'; var h = body.querySelector('.d2-qv-title'); if (h) h.style.display = ''; }; detectDarkLogo(mLogo); }
         body.querySelector('.d2-qv-play').addEventListener('click', function () { playItem(playId, { type: playType, positionTicks: playTicks }); });
@@ -1653,7 +1701,7 @@
                 '<div class="d2-ep-card-thumb"' + (thumb ? (' style="background-image:url(\'' + thumb.replace(/'/g, '%27') + '\')"') : '') + '>' +
                     '<span class="d2-ep-card-num">' + numLabel + '</span>' + (isNext ? '<span class="d2-ep-card-next">NEXT UP</span>' : '') +
                     (ud.Played ? '<span class="d2-ep-check" style="right:36px;">&#10003;</span>' : '') + (rt ? '<span class="d2-ep-card-rt">' + rt + '</span>' : '') +
-                    '<button type="button" class="d2-ep-card-more" data-ep-page="' + escapeHtml(ep.Id) + '" title="Episode details">i</button>' +
+                    '<button type="button" class="d2-ep-card-more" data-ep-page="' + escapeHtml(ep.Id) + '" title="Episode details" aria-label="Open episode details page">i</button>' +
                     (pct > 0 && !ud.Played ? '<div class="d2-ep-progress"><div class="d2-ep-progress-bar" style="width:' + pct + '%"></div></div>' : '') +
                 '</div><div class="d2-ep-card-meta"><div class="d2-ep-card-title">' + escapeHtml(ep.Name || numLabel) + '</div>' + (ep.Overview ? '<div class="d2-ep-card-desc">' + escapeHtml(ep.Overview) + '</div>' : '') + '</div></div>';
         }).join('');
@@ -1685,8 +1733,9 @@
                 if (logoUrl) {
                     var lw = document.createElement('div'); lw.className = 'd2-detail-logo-wrap';
                     var li = document.createElement('img'); li.className = 'd2-detail-logo'; li.alt = item.Name || '';
-                    li.onload = function () { infoWrap.classList.add('d2-has-detail-logo'); detectDarkLogo(li); };
+                    li.onload = function () { infoWrap.classList.add('d2-has-detail-logo'); };
                     li.onerror = function () { if (lw.parentNode) lw.parentNode.removeChild(lw); };
+                    detectDarkLogo(li);
                     li.src = logoUrl; lw.appendChild(li);
                     infoWrap.insertBefore(lw, infoWrap.querySelector('.nameContainer') || infoWrap.firstChild);
                 }
@@ -1702,8 +1751,8 @@
             }
             var secContent = activeDp.querySelector('.detailSectionContent');
             if (secContent) {
-                var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'd2-more-info-btn'; btn.innerHTML = 'Show More Info &#9662;';
-                btn.addEventListener('click', function () { var ex = activeDp.classList.toggle('d2-details-expanded'); btn.innerHTML = ex ? 'Show Less Info &#9652;' : 'Show More Info &#9662;'; });
+                var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'd2-more-info-btn'; btn.innerHTML = 'Cast &amp; Details &#9662;';
+                btn.addEventListener('click', function () { var ex = activeDp.classList.toggle('d2-details-expanded'); btn.innerHTML = ex ? 'Hide Details &#9652;' : 'Cast &amp; Details &#9662;'; });
                 var ov = secContent.querySelector('.overview'); if (ov && ov.nextSibling) secContent.insertBefore(btn, ov.nextSibling); else secContent.appendChild(btn);
                 var people = item.People || [];
                 if (people.length) {
@@ -1840,14 +1889,14 @@
         var ov = document.getElementById('d2-mobile-search');
         if (!ov) {
             ov = document.createElement('div'); ov.id = 'd2-mobile-search';
-            ov.innerHTML = '<div class="d2-msearch-head"><input id="d2-mobile-search-input" type="text" placeholder="Search Romaji or title..." /><button type="button" class="d2-msearch-close">Close</button></div><div id="d2-mobile-search-res"></div>';
+            ov.innerHTML = '<div class="d2-msearch-head"><input id="d2-mobile-search-input" type="text" placeholder="Search Romaji, JP, or English..." /><button type="button" class="d2-msearch-close">Close</button></div><div id="d2-mobile-search-res"></div>';
             document.body.appendChild(ov);
             ov.querySelector('.d2-msearch-close').addEventListener('click', closeMobileSearch);
             var inp = ov.querySelector('#d2-mobile-search-input'), resBox = ov.querySelector('#d2-mobile-search-res');
             function runM() {
                 var q = (inp.value || '').trim(), p = q ? searchRomaji(q) : ensureSearchCatalog().then(function (l) { return l.slice(0, 8); });
                 p.then(function (res) {
-                    resBox.innerHTML = renderDropdownRows(res, q ? 'Romaji Matches' : 'Top Picks');
+                    resBox.innerHTML = renderDropdownRows(res, q ? 'Search Matches' : 'Top Picks', q);
                     var rows = resBox.querySelectorAll('.d2-search-row');
                     var deck = Array.prototype.slice.call(rows).map(function (rw) { return { id: rw.getAttribute('data-s-id'), type: rw.getAttribute('data-s-type'), title: (rw.querySelector('.d2-search-title') || {}).textContent || '' }; });
                     rows.forEach(function (rw, idx) { rw.addEventListener('click', function () { closeMobileSearch(); openQuickView(rw.getAttribute('data-s-id'), rw.getAttribute('data-s-type'), deck, idx); }); });
@@ -1898,7 +1947,7 @@
         if (isHomePage()) {
             deduplicateContinueWatching(); enhanceHomeBadges(); syncMyMediaFlipDeck();
             var hc = document.querySelector('.homeSectionsContainer'); if (!hc) return;
-            if (state.currentRouteKey === 'home' && document.getElementById('d2-hero-home')) return;
+            if (state.currentRouteKey === 'home' && document.getElementById('d2-hero-home')) { alignHeroTopGap(); return; }
             state.currentRouteKey = 'home';
             fetchHomeSlides().then(function (slides) { if (state.currentRouteKey === 'home' && slides.length) { var t = document.querySelector('.homeSectionsContainer'); if (t) mountHeroGate('d2-hero-home', t, slides, ''); } });
             return;
@@ -1906,7 +1955,7 @@
         var libId = getCurrentLibraryId();
         if (libId) {
             var key = 'lib:' + libId;
-            if (state.currentRouteKey === key && document.getElementById('d2-hero-lib')) return;
+            if (state.currentRouteKey === key && document.getElementById('d2-hero-lib')) { alignHeroTopGap(); return; }
             state.currentRouteKey = key;
             ensureViews().then(function (views) {
                 if (state.currentRouteKey !== key) return;
@@ -1927,7 +1976,7 @@
         ensureBackdrops(); bindScrollNav(); initCardInterceptor();
         if (!state.resizeBound) {
             state.resizeBound = true;
-            window.addEventListener('resize', function () { syncMascotHost(); state.anchorEl = null; state.anchorRestTop = null; });
+            window.addEventListener('resize', function () { syncMascotHost(); state.anchorEl = null; state.anchorRestTop = null; alignHeroTopGap(); });
         }
         function onNav() {
             closeQuickView(); closeCatDropdown(); closeSearchDropdown(); closeMobileCatSheet(); closeMobileSearch(); closeOsdEpisodeDrawer();
